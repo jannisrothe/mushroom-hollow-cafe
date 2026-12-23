@@ -35,6 +35,13 @@ const storage = (() => {
   }
 })();
 
+// What the browser remembers with this page in this tab, also when it stores nothing else.
+const tabStorage = {
+  getItem: (key) => history.state?.[key] ?? null,
+  setItem: (key, value) => history.replaceState({ ...history.state, [key]: value }, ''),
+  removeItem: (key) => history.state?.[key] && history.replaceState({ ...history.state, [key]: undefined }, ''),
+};
+
 async function readData() {
   const names = ['items', 'recipes', 'guests', 'text', 'levels', 'managing', 'evenings', 'festivals', 'sprites'];
   const files = await Promise.all(names.map(async (name) => {
@@ -49,7 +56,7 @@ function play({ sprites, ...data }, catalog, art) {
   const { text } = catalog;
   // The walking pictures without any outfit stay in art, Pip wears a copy.
   const plain = { ...art };
-  const save = createSave(storage, catalog);
+  const save = createSave(storage, catalog, tabStorage);
   const { state, note } = save.load();
   const cafe = createCafe(catalog, state);
   const places = createPlaces(catalog, state, cafe);
@@ -61,7 +68,8 @@ function play({ sprites, ...data }, catalog, art) {
   const still = matchMedia('(prefers-reduced-motion: reduce)');
   let talking = false;
   let sayLeft = 0;
-  let warned = false;
+  // The browser keeps nothing: only a game file is safe.
+  let unsafe = false;
   let leaving = false;
   let elsewhere = false;
 
@@ -74,9 +82,22 @@ function play({ sprites, ...data }, catalog, art) {
     sayLeft = seconds;
   }
   function store() {
-    if (leaving || save.store(state) || warned) return;
-    warned = true;
-    say(text('save_failed'), 12);
+    if (leaving) return;
+    const before = unsafe;
+    unsafe = save.store(state) !== true;
+    if (unsafe === before) return;
+    $('#save').classList.toggle('red', unsafe);
+    if (unsafe) say(text('save_failed'), 20);
+  }
+  // Downloads the café as a file.
+  function makeFile() {
+    state.copied = Date.now();
+    const [date, time] = new Date(state.copied - new Date().getTimezoneOffset() * 60000).toISOString().split('T');
+    const href = URL.createObjectURL(new Blob([save.file(state)], { type: 'application/json' }));
+    el('a', { href, download: `mushroom-hollow-${date}-${time.slice(0, 5).replace(':', '')}.json` }).click();
+    setTimeout(() => URL.revokeObjectURL(href), 60000);
+    audio.play('end');
+    store();
   }
 
   // ---------- talking ----------
@@ -160,6 +181,10 @@ function play({ sprites, ...data }, catalog, art) {
         // Sound simply starts on again next time.
       }
     },
+    makeFile,
+    get unsafe() {
+      return unsafe;
+    },
     restart(next) {
       if (next && !save.store(next)) return false;
       if (!next) save.clear();
@@ -206,6 +231,8 @@ function play({ sprites, ...data }, catalog, art) {
     }
   }
   function dayOver(summary) {
+    // Asks the browser not to clear the café when it runs out of room.
+    navigator.storage?.persist?.().catch(() => {});
     panels.later('closing', summary);
     store();
   }
@@ -240,6 +267,7 @@ function play({ sprites, ...data }, catalog, art) {
   $('#stock').onclick = () => act('pantry');
   $('#close-up').onclick = () => (state.closed ? openUp() : closeUp());
   $('#travel').onclick = setOff;
+  $('#save').onclick = () => panels.saving();
   $('#settings').onclick = () => panels.settings();
   $('#now').onclick = () => say(whatNow(catalog, state).text, 7);
   const zoomText = () => { $('#zoom').textContent = text(view.cam.out ? 'zoom_in' : 'zoom_out'); };
@@ -354,6 +382,10 @@ function play({ sprites, ...data }, catalog, art) {
     if (document.hidden) store();
   });
   addEventListener('pagehide', store);
+  // Without a file made just now, closing the page would lose the café.
+  addEventListener('beforeunload', (e) => {
+    if (unsafe && !leaving && Date.now() - state.copied > 120000) e.preventDefault();
+  });
   // Two tabs would overwrite each other, so the one that hasn't just saved stops.
   addEventListener('storage', (e) => {
     if (leaving || !save.isOurs(e)) return;
@@ -466,6 +498,7 @@ function play({ sprites, ...data }, catalog, art) {
     // No storage, no memory of the sound setting.
   }
   zoomText();
+  store();
   if (note) say(text(`save_${note}`), 12);
   $('.loading').remove();
   $('#ui').hidden = false;

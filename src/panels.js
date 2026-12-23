@@ -188,33 +188,48 @@ export function createPanels(game) {
   const manage = createManage({ ...game, open, close, redraw, button });
 
   // ---------- settings ----------
-  function settings({ message = null, sure = false, use = null } = {}) {
-    if (use) {
-      return open(text('use_code'), [el('p', { textContent: text('use_code_sure') }), el('div', { className: 'stack' },
-        button(text('yes_use'), () => game.restart(use) || settings({ message: text('code_unsaved') }), 'red'), button(text('cancel'), () => settings()))], { card: true });
-    }
+  function settings({ sure = false } = {}) {
     if (sure) {
       return open(text('start_again'), [el('p', { textContent: text('start_again_sure') }), el('div', { className: 'stack' },
         button(text('yes_clear'), () => game.restart(null), 'red'), button(text('cancel'), () => settings()))], { card: true });
     }
-    const code = el('textarea', { value: save.code(state), spellcheck: false, ariaLabel: text('save_code') });
-    const note = el('p', { className: message ? 'error' : '', role: 'status', textContent: message ?? '' });
     return open(text('settings'), [el('div', { className: 'stack' },
       button(text(audio.muted ? 'sound_off' : 'sound_on'), () => { audio.setMuted(!audio.muted); game.keepSound(); settings(); }),
       button(text(state.notesOff ? 'notes_off' : 'notes_on'), () => { state.notesOff = !state.notesOff; game.changed(); settings(); }),
-      button(text('replay'), () => { Object.assign(state, { steps: 0, did: {}, notesOff: false, hushed: [] }); game.changed(); close(); })),
-    el('h3', { textContent: text('save_code') }), el('p', { textContent: text('save_code_help') }), code, note,
-    el('div', { className: 'row' }, button(text('copy'), () => {
-      code.value = save.code(state);
-      code.select();
-      navigator.clipboard?.writeText(code.value).then(() => { note.textContent = text('copied'); }, () => {});
-    }), button(text('use_code'), () => {
-      const result = save.fromCode(code.value);
-      if (result.ok) settings({ use: result.state });
-      else Object.assign(note, { className: 'error', textContent: text('bad_code') });
-    })),
+      button(text('replay'), () => { Object.assign(state, { steps: 0, did: {}, notesOff: false, hushed: [] }); game.changed(); close(); }),
+      button(text('save_title'), () => saving())),
     button(text('start_again'), () => settings({ sure: true })),
     el('a', { href: 'licences.html', target: '_blank', rel: 'noopener', textContent: text('fonts') })]);
+  }
+
+  // ---------- saving ----------
+  const lastFile = () => (state.copied ? text('file_last', { when: new Date(state.copied).toLocaleString('en-GB', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }) }) : text('file_never'));
+  function saving({ message = null, use = null } = {}) {
+    if (use) {
+      return open(text('use_title'), [el('p', { textContent: text('use_about', { day: use.day, level: level(catalog, use.renown), coins: use.coins }) }), el('p', { textContent: text('use_code_sure') }), el('div', { className: 'stack' },
+        button(text('yes_use'), () => game.restart(use) || saving({ message: text('code_unsaved') }), 'red'), button(text('cancel'), () => saving()))], { card: true });
+    }
+    const note = el('p', { className: message ? 'error' : '', role: 'status', textContent: message ?? lastFile() });
+    const load = (content) => {
+      const result = save.fromCode(content);
+      if (result.ok) saving({ use: result.state });
+      else Object.assign(note, { className: 'error', textContent: text('bad_code') });
+    };
+    // Without a list of allowed kinds: some phones would grey out the file.
+    const pick = el('input', { type: 'file', hidden: true, onchange: () => pick.files[0]?.text().then(load, () => load('')) });
+    const code = el('textarea', { value: save.code(state), spellcheck: false, ariaLabel: text('save_code') });
+    return open(text('save_title'), [el('p', { className: game.unsafe ? 'error' : '', textContent: text(game.unsafe ? 'save_unsafe' : 'save_safe') }),
+      el('div', { className: 'row' }, button(text('file_make'), () => {
+        game.makeFile();
+        Object.assign(note, { className: '', textContent: lastFile() });
+      }, 'green'), button(text('file_open'), () => pick.click())), pick, note,
+      el('p', { textContent: text('save_brave') }),
+      el('h3', { textContent: text('save_code') }), el('p', { textContent: text('save_code_help') }), code,
+      el('div', { className: 'row' }, button(text('copy'), () => {
+        code.value = save.code(state);
+        code.select();
+        navigator.clipboard?.writeText(code.value).then(() => Object.assign(note, { className: '', textContent: text('copied') }), () => {});
+      }), button(text('use_code'), () => load(code.value)))]);
   }
 
   // ---------- cards ----------
@@ -235,11 +250,13 @@ export function createPanels(game) {
     const { feast } = summary;
     const party = feast && el('p', { className: 'party', textContent: text(feast.prize ? 'feast_done_prize' : feast.done ? 'feast_done' : 'feast_quiet', { name: catalog.festivals.find((f) => f.id === feast.id).name, n: feast.reward, prize: feast.prize && catalog.item(feast.prize).name.toLowerCase() }) });
     const guest = nextEvening(catalog, state);
+    const file = button(text('file_make'), () => { game.makeFile(); file.textContent = text('file_made'); });
     open(text('day_done', { n: summary.day }), [...(party ? [party] : []), el('p', { textContent: guest ? text('stays_card', guest) : text('closing_text') }), el('div', { className: 'facts' }, ...facts), el('div', { className: 'stack' },
       ...(guest ? [button(text('sit_with', guest), () => { close(); game.evening(); }, 'honey')] : []),
       button(text('shop'), () => { close(); shop(); }),
       button(text('decorate'), () => { close(); game.decorate(); }, 'green'),
       button(text('next_day'), () => { close(); game.openUp(); }, 'red'),
+      file,
       button(text('back'), close))], { card: true });
   }
 
@@ -285,6 +302,7 @@ export function createPanels(game) {
     wardrobe,
     manage,
     settings,
+    saving,
     get open() {
       return dialog.open;
     },

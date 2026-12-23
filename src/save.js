@@ -112,6 +112,7 @@ function unpack(all, raw, before = []) {
     did: isObject(raw.did) ? raw.did : {},
     notesOff: raw.notesOff === true,
     hushed: raw.hushed?.filter?.((key) => typeof key === 'string') ?? [],
+    copied: count(raw.copied),
     today: Object.fromEntries(Object.keys(fresh.today).map((k) => [k, count(raw.today?.[k])])),
     // Older saves know fewer ingredients.
     stock: Object.fromEntries(Object.keys(catalog.stock).map((k) => [k, k in raw.stock ? count(raw.stock[k]) : 10])),
@@ -203,7 +204,8 @@ function read(catalog, text) {
   }
 }
 
-export function createSave(storage, catalog) {
+// tab: holds the café over a reload when the browser lets nothing be stored. It is gone when the tab closes.
+export function createSave(storage, catalog, tab = null) {
   const attempt = (action, fallback) => {
     try {
       return action();
@@ -213,25 +215,37 @@ export function createSave(storage, catalog) {
   };
   return {
     load() {
-      const text = attempt(() => storage.getItem(KEY), null);
+      const text = attempt(() => tab.getItem(KEY), null) ?? attempt(() => storage.getItem(KEY), null);
       if (!text) return { state: newState(catalog), note: null };
       const { state, why } = read(catalog, text);
       if (state) return { state, note: null };
       attempt(() => storage.setItem(ASIDE, text));
       return { state: newState(catalog), note: why };
     },
-    store: (state) => attempt(() => {
-      storage.setItem(KEY, JSON.stringify(pack(catalog, state)));
+    // true, or 'tab' when only the tab could keep it, or false.
+    store(state) {
+      const text = JSON.stringify(pack(catalog, state));
+      const put = (where, done) => attempt(() => {
+        where.setItem(KEY, text);
+        // Some browsers take it without a word and keep nothing.
+        return where.getItem(KEY) === text && done;
+      }, false);
+      if (!put(storage, true)) return put(tab, 'tab');
+      attempt(() => tab.removeItem(KEY));
       return true;
-    }, false),
+    },
+    file: (state) => JSON.stringify(pack(catalog, state)),
     code: (state) => btoa(Array.from(new TextEncoder().encode(JSON.stringify(pack(catalog, state))), (n) => String.fromCharCode(n)).join('')),
+    // Takes what is in a game file as well.
     fromCode(text) {
-      const json = attempt(() => new TextDecoder().decode(Uint8Array.from(atob(text.replace(/\s/g, '')), (c) => c.charCodeAt(0))), '');
+      const json = text.trim().startsWith('{') ? text.trim() : attempt(() => new TextDecoder().decode(Uint8Array.from(atob(text.replace(/\s/g, '')), (c) => c.charCodeAt(0))), '');
       const { state } = read(catalog, json);
       return state ? { ok: true, state } : { ok: false, why: 'bad_code' };
     },
     // Whether a change made in another tab was to the café (key null: everything was cleared).
     isOurs: ({ key }) => key === KEY || key === null,
-    clear: () => attempt(() => storage.removeItem(KEY)),
+    clear() {
+      for (const where of [storage, tab]) attempt(() => where.removeItem(KEY));
+    },
   };
 }

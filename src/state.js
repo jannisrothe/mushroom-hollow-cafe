@@ -71,6 +71,8 @@ export function newState(catalog) {
     notesOff: false,
     // Notes from Old Moss that were closed.
     hushed: [],
+    // When the last game file was made, in milliseconds. 0: never.
+    copied: 0,
     today: { served: 0, earned: 0, spent: 0 },
   };
 }
