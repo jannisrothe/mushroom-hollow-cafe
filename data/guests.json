@@ -1,0 +1,750 @@
+{
+ "guests": [
+  {
+   "id": "bramble",
+   "favourite": "acorn_coffee",
+   "name": "Bramble",
+   "kind": "badger",
+   "level": 1,
+   "chats": [
+    {
+     "line": "The old bridge lost a plank last night. I had it fixed before breakfast.",
+     "replies": [
+      "Does anyone help you?",
+      "When did you last sleep in?"
+     ],
+     "answers": [
+      "They would, if I asked. I keep forgetting to ask.",
+      "Sleep in what? Oh. Hm. Spring, I think."
+     ]
+    },
+    {
+     "line": "The crew did the north rail without me. Did it well, too.",
+     "replies": [
+      "You taught them.",
+      "So take the afternoon."
+     ],
+     "answers": [
+      "I suppose I did. That's a nice thought to have with coffee.",
+      "And do what? Sit by the river, maybe."
+     ]
+    },
+    {
+     "line": "I sat down before I was tired today. Strange feeling.",
+     "replies": [
+      "Good strange?",
+      "Stay as long as you like."
+     ],
+     "answers": [
+      "I'll tell you when I've got used to it.",
+      "Careful. I might."
+     ]
+    },
+    {
+     "line": "If the bridge creaks, it can creak for an hour.",
+     "replies": [
+      "Very wise.",
+      "It'll still be there."
+     ],
+     "answers": [
+      "Don't tell the crew I said it.",
+      "It had better be."
+     ]
+    },
+    {
+     "line": "I've got a list in my pocket. I'm not looking at it.",
+     "replies": [
+      "I'm proud of you.",
+      "What's at the top?"
+     ],
+     "answers": [
+      "It's making my pocket itch.",
+      "\"Have a sit down.\" Clover wrote that one."
+     ]
+    },
+    {
+     "line": "You turn that grinder like a good hinge. Smooth.",
+     "replies": [
+      "High praise.",
+      "Want a go?"
+     ],
+     "answers": [
+      "The highest I've got.",
+      "No, no. I'd only tighten something."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "clover",
+   "favourite": "mushroom_latte",
+   "name": "Clover",
+   "kind": "rabbit",
+   "level": 2,
+   "chats": [
+    {
+     "line": "My cousin wrote from the city. She says the lamps stay on all night.",
+     "replies": [
+      "Would you like to see it?",
+      "We've got fireflies."
+     ],
+     "answers": [
+      "Some days. Then I smell the moss after rain and forget to pack.",
+      "True. And nobody has to light them."
+     ]
+    },
+    {
+     "line": "I like this seat. You can see the door and the kettle from here.",
+     "replies": [
+      "It's yours, then.",
+      "Which one do you watch?"
+     ],
+     "answers": [
+      "My own seat! Now I can't move to the city. Well. Not this week.",
+      "The kettle. Doors are for leaving."
+     ]
+    },
+    {
+     "line": "Three seats were free. I picked one. Well, the third one I tried.",
+     "replies": [
+      "Good choice.",
+      "Third time lucky."
+     ],
+     "answers": [
+      "Is it? Should I try the others again?",
+      "That's what I told the other two."
+     ]
+    },
+    {
+     "line": "A city postcard came. The trees there have little fences.",
+     "replies": [
+      "To keep them in?",
+      "Poor trees."
+     ],
+     "answers": [
+      "Maybe they were thinking of leaving too.",
+      "I waved at ours on the way here."
+     ]
+    },
+    {
+     "line": "I decided something today. I've forgotten what, but it felt lovely.",
+     "replies": [
+      "It'll come back.",
+      "Decide something else."
+     ],
+     "answers": [
+      "If it doesn't, I'll have it again tomorrow.",
+      "I'll stay for the whole cup. There."
+     ]
+    },
+    {
+     "line": "Do you ever wonder what's past the ridge?",
+     "replies": [
+      "Sometimes.",
+      "I've all I need here."
+     ],
+     "answers": [
+      "Me too. Mostly on Tuesdays.",
+      "You make that sound easy."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "moss",
+   "favourite": "berry_tea",
+   "name": "Old Moss",
+   "kind": "tortoise",
+   "level": 3,
+   "chats": [
+    {
+     "line": "There was one table here once. It wobbled. We all loved it.",
+     "replies": [
+      "What happened to it?",
+      "I'll keep one wobbly."
+     ],
+     "answers": [
+      "It retired. So did the wobble.",
+      "That's the spirit."
+     ]
+    },
+    {
+     "line": "I started walking here after breakfast. Yesterday.",
+     "replies": [
+      "Worth the trip?",
+      "I'd have met you halfway."
+     ],
+     "answers": [
+      "Ask me when I've finished the cup.",
+      "You'd have waited a while."
+     ]
+    },
+    {
+     "line": "The one before you hummed while the kettle boiled.",
+     "replies": [
+      "What tune?",
+      "I'll have to learn it."
+     ],
+     "answers": [
+      "Always the same three notes. I never asked for the fourth.",
+      "It'll find you. Kettles remember."
+     ]
+    },
+    {
+     "line": "The door used to stick in autumn. You had to lift it a little.",
+     "replies": [
+      "It still does.",
+      "I mended it."
+     ],
+     "answers": [
+      "Good. A door should ask something of you.",
+      "Ah. I'll miss the lifting."
+     ]
+    },
+    {
+     "line": "Same tea, forty years. I'm nearly sure I like it.",
+     "replies": [
+      "Take your time deciding.",
+      "Want to try another?"
+     ],
+     "answers": [
+      "I shall.",
+      "Let's not rush."
+     ]
+    },
+    {
+     "line": "You've moved something. No, don't tell me.",
+     "replies": [
+      "The table?",
+      "I'll give you a week."
+     ],
+     "answers": [
+      "I said don't tell me.",
+      "A week. Generous."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "fern",
+   "favourite": "moss_matcha",
+   "name": "Fern",
+   "kind": "fox",
+   "level": 4,
+   "chats": [
+    {
+     "line": "I counted your shelves. Only for fun. Mostly.",
+     "replies": [
+      "How many?",
+      "Are you planning something?"
+     ],
+     "answers": [
+      "Enough. You leave space between things. That's clever.",
+      "No. Maybe. It's very small, the plan."
+     ]
+    },
+    {
+     "line": "If I had a shop it would be tiny. One chair, maybe.",
+     "replies": [
+      "Small is lovely.",
+      "Who sits in the chair?"
+     ],
+     "answers": [
+      "Do you think so? I'll write that down.",
+      "Whoever's tired. Or me, if nobody comes."
+     ]
+    },
+    {
+     "line": "How did you know you were ready to open?",
+     "replies": [
+      "I didn't.",
+      "I opened the door and hoped."
+     ],
+     "answers": [
+      "Oh. That helps, somehow.",
+      "And somebody came in. Imagine."
+     ]
+    },
+    {
+     "line": "I said good morning to four people on the way here.",
+     "replies": [
+      "That's a lot!",
+      "Did they say it back?"
+     ],
+     "answers": [
+      "I practised on a tree first.",
+      "Three did. The fourth was a scarecrow."
+     ]
+    },
+    {
+     "line": "I made a sign. It doesn't say anything yet.",
+     "replies": [
+      "What might it say?",
+      "Hang it anyway."
+     ],
+     "answers": [
+      "\"Open\", one day. I've done the O.",
+      "A quiet sign. I like that."
+     ]
+    },
+    {
+     "line": "Can I sit here until I stop being nervous?",
+     "replies": [
+      "Of course.",
+      "What about?"
+     ],
+     "answers": [
+      "It's already a bit better.",
+      "Everything with a door on it."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "mouse",
+   "name": "Pim",
+   "others": [
+    "Nib",
+    "Tilly",
+    "Figgy",
+    "Bristle",
+    "Crumb",
+    "Thimble",
+    "Pepper",
+    "Hazelnut",
+    "Button"
+   ],
+   "kind": "mouse",
+   "level": 1
+  },
+  {
+   "id": "duck",
+   "name": "Posy",
+   "others": [
+    "Puddle",
+    "Wren",
+    "Dot",
+    "Waddle",
+    "Marigold",
+    "Paddy",
+    "Drizzle",
+    "Mrs Quill",
+    "Bubbles"
+   ],
+   "kind": "duck",
+   "level": 1
+  },
+  {
+   "id": "squirrel",
+   "name": "Hickory",
+   "others": [
+    "Rusty",
+    "Conker",
+    "Maple",
+    "Chestnut",
+    "Russet",
+    "Skitter",
+    "Beechy",
+    "Mr Tail",
+    "Poplar"
+   ],
+   "kind": "squirrel",
+   "level": 2
+  },
+  {
+   "id": "owl",
+   "name": "Barnaby",
+   "others": [
+    "Olive",
+    "Mr Hoot",
+    "Luna",
+    "Minerva",
+    "Dusk",
+    "Mrs Plume",
+    "Orla",
+    "Whit",
+    "Auntie Ooh"
+   ],
+   "kind": "owl",
+   "level": 3
+  },
+  {
+   "id": "frog",
+   "name": "Tad",
+   "others": [
+    "Lily",
+    "Mr Croke",
+    "Splash",
+    "Pond",
+    "Bogart",
+    "Mrs Leap",
+    "Minnow",
+    "Reed",
+    "Clip"
+   ],
+   "kind": "frog",
+   "level": 5
+  },
+  {
+   "id": "mole",
+   "name": "Burrow",
+   "others": [
+    "Velvet",
+    "Mr Diggs",
+    "Clod",
+    "Loam",
+    "Pebble",
+    "Mrs Tunnel",
+    "Rootsy",
+    "Umber",
+    "Tuck"
+   ],
+   "kind": "mole",
+   "level": 6
+  },
+  {
+   "id": "otter",
+   "name": "Brook",
+   "others": [
+    "Ripple",
+    "Sedge",
+    "Marnie",
+    "Pike",
+    "Current",
+    "Mrs Weir",
+    "Skipper",
+    "Delta",
+    "Shale"
+   ],
+   "kind": "otter",
+   "level": 7
+  },
+  {
+   "id": "bear",
+   "name": "Granny Umber",
+   "kind": "bear",
+   "level": 15,
+   "special": {
+    "times": 2,
+    "tip": 25,
+    "gift": "quilt_rack"
+   },
+   "chats": [
+    {
+     "line": "I walked two valleys for this chair. It had better be a good one.",
+     "replies": [
+      "It's the best we have.",
+      "Two valleys?"
+     ],
+     "answers": [
+      "Then I'll have it warm in no time.",
+      "Three, if you count the one I got lost in."
+     ]
+    },
+    {
+     "line": "My knees say snow. My knees are usually right.",
+     "replies": [
+      "Something hot, then.",
+      "Mine never say anything."
+     ],
+     "answers": [
+      "You were raised well.",
+      "Give them time, dear."
+     ]
+    },
+    {
+     "line": "Somebody should be knitting in here. I'll start.",
+     "replies": [
+      "Please do.",
+      "What will it be?"
+     ],
+     "answers": [
+      "Hold this end.",
+      "Too big. They always are. Then somebody grows."
+     ]
+    },
+    {
+     "line": "I had a café once. It was a kettle and a log.",
+     "replies": [
+      "That sounds lovely.",
+      "What happened to it?"
+     ],
+     "answers": [
+      "It was. The log was the good part.",
+      "The log became a bridge. Good for the log."
+     ]
+    },
+    {
+     "line": "You look tired and happy. That's the right way round.",
+     "replies": [
+      "It's been a day.",
+      "Do I?"
+     ],
+     "answers": [
+      "The good ones are.",
+      "About the ears."
+     ]
+    },
+    {
+     "line": "Everything tastes better when somebody else washes up.",
+     "replies": [
+      "I'll remember that.",
+      "Leave it to us."
+     ],
+     "answers": [
+      "Write it on the wall.",
+      "I was going to."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "heron",
+   "name": "Mr Stilt",
+   "kind": "heron",
+   "level": 15,
+   "special": {
+    "times": 4,
+    "tip": 5,
+    "gift": "five_star_review"
+   },
+   "chats": [
+    {
+     "line": "I write about cafés. Pretend I'm not here.",
+     "replies": [
+      "Pretend who isn't?",
+      "That's hard. You're very tall."
+     ],
+     "answers": [
+      "Excellent. That goes in the notes.",
+      "It has been mentioned."
+     ]
+    },
+    {
+     "line": "The last place served soup in a hat.",
+     "replies": [
+      "Was it good soup?",
+      "Whose hat?"
+     ],
+     "answers": [
+      "Regrettably, yes.",
+      "Mine."
+     ]
+    },
+    {
+     "line": "I never smile on duty. This is just my beak.",
+     "replies": [
+      "Of course.",
+      "It suits you."
+     ],
+     "answers": [
+      "Thank you for understanding.",
+      "Hm. I'll have to cross that out."
+     ]
+    },
+    {
+     "line": "Five stars is a great many stars.",
+     "replies": [
+      "We only need a few.",
+      "How many have you given?"
+     ],
+     "answers": [
+      "Modest. I distrust it, but I like it.",
+      "Four. Not four times. Four stars, once."
+     ]
+    },
+    {
+     "line": "I came early, to see what you do when nobody is looking.",
+     "replies": [
+      "And?",
+      "The same as now, mostly."
+     ],
+     "answers": [
+      "You hummed. It was in tune.",
+      "That is rarer than you think."
+     ]
+    },
+    {
+     "line": "My editor is a pike. Very strict about commas.",
+     "replies": [
+      "Does she like cafés?",
+      "I'd be nervous."
+     ],
+     "answers": [
+      "She likes being read to. Slowly.",
+      "One gets used to the teeth."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "raccoon",
+   "name": "Tock",
+   "kind": "raccoon",
+   "level": 15,
+   "special": {
+    "times": 2,
+    "tip": 12,
+    "gift": "clockwork_bird"
+   },
+   "chats": [
+    {
+     "line": "Your door squeaks in B flat. Don't fix it.",
+     "replies": [
+      "I wasn't going to.",
+      "Is that good?"
+     ],
+     "answers": [
+      "Good. It goes with the kettle.",
+      "It's the best a door can do."
+     ]
+    },
+    {
+     "line": "I invented a spoon that stirs by itself. It won't stop.",
+     "replies": [
+      "Where is it now?",
+      "Could I buy one?"
+     ],
+     "answers": [
+      "Somewhere south. Still going.",
+      "When I catch it."
+     ]
+    },
+    {
+     "line": "Everything in here ticks if you listen.",
+     "replies": [
+      "Even the bread?",
+      "I only hear the clock."
+     ],
+     "answers": [
+      "Bread more than most.",
+      "That's how it starts."
+     ]
+    },
+    {
+     "line": "I take things apart to see how they feel about it.",
+     "replies": [
+      "And how do they feel?",
+      "Please leave the oven."
+     ],
+     "answers": [
+      "Lighter, mainly.",
+      "I only looked. Briefly. With a small screwdriver."
+     ]
+    },
+    {
+     "line": "There are eleven cogs in my pocket and I need ten.",
+     "replies": [
+      "What's the last one for?",
+      "Keep it for luck."
+     ],
+     "answers": [
+      "That's what worries me.",
+      "Oh, that's a proper use. Thank you."
+     ]
+    },
+    {
+     "line": "Do you ever build something and then just sit next to it?",
+     "replies": [
+      "Every evening.",
+      "This café, I think."
+     ],
+     "answers": [
+      "Then you know.",
+      "It's a good one to sit next to."
+     ]
+    }
+   ]
+  }
+ ],
+ "shared": [
+  {
+   "line": "Lovely and warm in here.",
+   "replies": [
+    "Stay a while.",
+    "That's the kettle."
+   ],
+   "answers": [
+    "I think I will.",
+    "Clever kettle."
+   ]
+  },
+  {
+   "line": "I told my whole burrow about this place.",
+   "replies": [
+    "That's kind of you.",
+    "Are they all coming?"
+   ],
+   "answers": [
+    "They wouldn't stop asking where I'd been.",
+    "Only the hungry ones. So yes."
+   ]
+  },
+  {
+   "line": "I could sit here until the leaves turn.",
+   "replies": [
+    "They're lovely when they do.",
+    "I'll bring a blanket."
+   ],
+   "answers": [
+    "Best seat for it, too.",
+    "Now you're spoiling me."
+   ]
+  },
+  {
+   "line": "It smells of toast and rain.",
+   "replies": [
+    "Good rain or bad rain?",
+    "Best smell there is."
+   ],
+   "answers": [
+    "The good kind. The kind you watch.",
+    "After acorns, yes."
+   ]
+  },
+  {
+   "line": "I found a button on the path. Is it yours?",
+   "replies": [
+    "Not mine, keep it.",
+    "Lucky find."
+   ],
+   "answers": [
+    "I'll start a collection.",
+    "That makes three this week."
+   ]
+  },
+  {
+   "line": "Did you move the furniture? I like it.",
+   "replies": [
+    "I keep trying things.",
+    "Better for elbows."
+   ],
+   "answers": [
+    "Try the corner next. Corners are cosy.",
+    "My elbows agree."
+   ]
+  },
+  {
+   "line": "My feet were cold. They aren't now.",
+   "replies": [
+    "Job done.",
+    "Come back tomorrow."
+   ],
+   "answers": [
+    "Tell the floor thank you.",
+    "With the same feet."
+   ]
+  },
+  {
+   "line": "Nobody hurries in here. I noticed that.",
+   "replies": [
+    "House rule.",
+    "Where would we go?"
+   ],
+   "answers": [
+    "It's a good one.",
+    "Exactly."
+   ]
+  }
+ ]
+}

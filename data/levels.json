@@ -1,0 +1,531 @@
+{
+  "levels": [
+    0,
+    12,
+    28,
+    46,
+    64,
+    84,
+    128,
+    170,
+    235,
+    320,
+    430,
+    560,
+    710,
+    880,
+    1070,
+    1280,
+    1510,
+    1760,
+    2030,
+    2320
+  ],
+  "stock": {
+    "acorns": {
+      "name": "Acorns",
+      "crate": 18,
+      "size": 10
+    },
+    "leaves": {
+      "name": "Tea leaves",
+      "crate": 16,
+      "size": 10
+    },
+    "bread": {
+      "name": "Loaves",
+      "crate": 18,
+      "size": 10
+    },
+    "flour": {
+      "name": "Flour bags",
+      "crate": 22,
+      "size": 10
+    },
+    "cocoa": {
+      "name": "Cocoa",
+      "crate": 10,
+      "size": 10
+    },
+    "honey": {
+      "name": "Honey",
+      "crate": 12,
+      "size": 10
+    },
+    "moss": {
+      "name": "Moss powder",
+      "crate": 8,
+      "size": 10
+    },
+    "mint": {
+      "name": "Mint",
+      "crate": 8,
+      "size": 10
+    },
+    "jam": {
+      "name": "Berry jam",
+      "crate": 10,
+      "size": 10
+    },
+    "butter": {
+      "name": "Butter",
+      "crate": 10,
+      "size": 10
+    },
+    "mushrooms": {
+      "name": "Mushrooms",
+      "crate": 14,
+      "size": 10
+    },
+    "nuts": {
+      "name": "Nuts",
+      "crate": 14,
+      "size": 10
+    },
+    "syrup": {
+      "name": "Maple syrup",
+      "crate": 16,
+      "size": 10
+    },
+    "fruit": {
+      "name": "Apples and pears",
+      "crate": 18,
+      "size": 10
+    },
+    "pumpkins": {
+      "name": "Pumpkins",
+      "crate": 18,
+      "size": 10
+    },
+    "dandelions": {
+      "name": "Dandelions",
+      "crate": 12,
+      "size": 10
+    }
+  },
+  "start": {
+    "coins": 60,
+    "stock": {
+      "acorns": 10,
+      "leaves": 0,
+      "bread": 0,
+      "flour": 0,
+      "cocoa": 0,
+      "honey": 0,
+      "moss": 0,
+      "mint": 0,
+      "jam": 0,
+      "butter": 0,
+      "mushrooms": 0,
+      "nuts": 0,
+      "syrup": 0,
+      "fruit": 0,
+      "pumpkins": 0,
+      "dandelions": 0
+    },
+    "recipes": [
+      "acorn_coffee"
+    ],
+    "floor": "oak",
+    "wallpaper": "cream",
+    "pip": [
+      13,
+      5
+    ],
+    "placed": [
+      [
+        "coffee_machine",
+        9,
+        0,
+        0
+      ],
+      [
+        "pantry",
+        19,
+        0,
+        0
+      ],
+      [
+        "small_round",
+        12,
+        8,
+        0
+      ],
+      [
+        "moss_stool",
+        10,
+        8,
+        0
+      ]
+    ]
+  },
+  "rooms": [
+    {
+      "w": 24,
+      "d": 14,
+      "door": {
+        "x": 0,
+        "y": 8,
+        "w": 2,
+        "d": 4
+      },
+      "windows": [
+        {
+          "x": 5,
+          "w": 4
+        },
+        {
+          "x": 15,
+          "w": 4
+        }
+      ]
+    },
+    {
+      "w": 32,
+      "d": 18,
+      "door": {
+        "x": 0,
+        "y": 8,
+        "w": 2,
+        "d": 4
+      },
+      "windows": [
+        {
+          "x": 5,
+          "w": 4
+        },
+        {
+          "x": 15,
+          "w": 4
+        },
+        {
+          "x": 25,
+          "w": 4
+        }
+      ]
+    },
+    {
+      "w": 85,
+      "d": 22,
+      "door": {
+        "x": 0,
+        "y": 8,
+        "w": 2,
+        "d": 4
+      },
+      "windows": [
+        {
+          "x": 5,
+          "w": 4
+        },
+        {
+          "x": 15,
+          "w": 4
+        },
+        {
+          "x": 25,
+          "w": 4
+        },
+        {
+          "x": 35,
+          "w": 4
+        }
+      ],
+      "wall": {
+        "x": 42,
+        "y": 8,
+        "d": 7
+      }
+    },
+    {
+      "w": 85,
+      "d": 44,
+      "door": {
+        "x": 0,
+        "y": 8,
+        "w": 2,
+        "d": 4
+      },
+      "windows": [
+        {
+          "x": 5,
+          "w": 4
+        },
+        {
+          "x": 15,
+          "w": 4
+        },
+        {
+          "x": 25,
+          "w": 4
+        },
+        {
+          "x": 35,
+          "w": 4
+        }
+      ],
+      "wall": {
+        "x": 42,
+        "y": 8,
+        "d": 7
+      }
+    }
+  ],
+  "kitchen": {
+    "top": -16,
+    "wall": -6,
+    "w": 42,
+    "doors": [
+      {
+        "x": 10,
+        "w": 4
+      },
+      {
+        "x": 30,
+        "w": 4
+      }
+    ],
+    "hatch": {
+      "x": 20,
+      "w": 5
+    }
+  },
+  "lake": {
+    "placed": [
+      [
+        "coffee_machine",
+        4,
+        -16,
+        0
+      ],
+      [
+        "tea_station",
+        11,
+        -16,
+        0
+      ],
+      [
+        "bread_counter",
+        18,
+        -16,
+        0
+      ],
+      [
+        "oven",
+        25,
+        -16,
+        0
+      ],
+      [
+        "pantry",
+        34,
+        -16,
+        0
+      ],
+      [
+        "small_round",
+        10,
+        6,
+        0
+      ],
+      [
+        "moss_stool",
+        8,
+        6,
+        0
+      ],
+      [
+        "moss_stool",
+        12,
+        6,
+        0
+      ],
+      [
+        "small_round",
+        20,
+        6,
+        0
+      ],
+      [
+        "moss_stool",
+        18,
+        6,
+        0
+      ],
+      [
+        "moss_stool",
+        22,
+        6,
+        0
+      ],
+      [
+        "small_round",
+        30,
+        6,
+        0
+      ],
+      [
+        "moss_stool",
+        28,
+        6,
+        0
+      ],
+      [
+        "moss_stool",
+        32,
+        6,
+        0
+      ],
+      [
+        "small_round",
+        15,
+        13,
+        0
+      ],
+      [
+        "moss_stool",
+        13,
+        13,
+        0
+      ],
+      [
+        "moss_stool",
+        17,
+        13,
+        0
+      ],
+      [
+        "small_round",
+        25,
+        13,
+        0
+      ],
+      [
+        "moss_stool",
+        23,
+        13,
+        0
+      ],
+      [
+        "moss_stool",
+        27,
+        13,
+        0
+      ],
+      [
+        "string_lights",
+        3,
+        0,
+        0
+      ],
+      [
+        "painting",
+        15,
+        0,
+        0
+      ],
+      [
+        "menu_board",
+        26,
+        0,
+        0
+      ],
+      [
+        "bunting",
+        36,
+        0,
+        0
+      ],
+      [
+        "fern",
+        1,
+        12,
+        0
+      ],
+      [
+        "fern",
+        38,
+        3,
+        0
+      ]
+    ]
+  },
+  "deep": {
+    "floors": [
+      "root",
+      "clay_tiles",
+      "walnut",
+      "pale_oak",
+      "oak"
+    ],
+    "hatch": {
+      "x": 30,
+      "w": 5
+    },
+    "kitchen": {
+      "hatch": {
+        "x": 7,
+        "w": 5
+      }
+    }
+  },
+  "places": {
+    "hollow": {
+      "name": "the hollow",
+      "ground": "grass",
+      "roof": "roof",
+      "earth": "roots"
+    },
+    "lake": {
+      "name": "the lake café",
+      "ground": "pond",
+      "roof": "roof_lake",
+      "earth": "pond",
+      "water": true,
+      "floor": "pale_oak",
+      "wallpaper": "sage"
+    }
+  },
+  "sites": [
+    {
+      "name": "the birch café",
+      "ground": "ground_birch",
+      "roof": "roof_birch",
+      "earth": "roots",
+      "floor": "oak",
+      "wallpaper": "cream"
+    },
+    {
+      "name": "the maple café",
+      "ground": "ground_maple",
+      "roof": "roof_maple",
+      "earth": "roots",
+      "floor": "walnut",
+      "wallpaper": "berry"
+    },
+    {
+      "name": "the heath café",
+      "ground": "ground_heath",
+      "roof": "roof_heath",
+      "earth": "roots",
+      "floor": "pale_oak",
+      "wallpaper": "dusk"
+    },
+    {
+      "name": "the winter café",
+      "ground": "ground_winter",
+      "roof": "roof_winter",
+      "earth": "roots",
+      "floor": "walnut",
+      "wallpaper": "forest"
+    },
+    {
+      "name": "the beach café",
+      "ground": "ground_beach",
+      "roof": "roof_beach",
+      "earth": "roots",
+      "floor": "pale_oak",
+      "wallpaper": "sage"
+    }
+  ]
+}

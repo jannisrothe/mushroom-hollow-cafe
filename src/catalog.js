@@ -1,0 +1,90 @@
+import { TILE, fill, links } from './plan.js';
+
+// Looks things up in the data files. Unknown ids fail loudly, so a typo shows up at once.
+function index(kind, list) {
+  const byId = new Map(list.map((entry) => [entry.id, entry]));
+  return (id) => {
+    if (!byId.has(id)) throw new Error(`Unknown ${kind}: ${id}`);
+    return byId.get(id);
+  };
+}
+
+export function createCatalog({ items, recipes, guests, text, levels, managing, evenings, festivals }) {
+  const guest = index('guest', guests.guests);
+  const item = index('item', items);
+  const known = index('helper', managing.helpers);
+  const { more } = managing;
+  // After the first ones there is always somebody else who would like to work here: more_0, more_1 and so on.
+  function helper(id) {
+    const n = Number(/^more_(\d+)$/.exec(id)?.[1] ?? NaN);
+    if (Number.isNaN(n)) return known(id);
+    const round = Math.floor(n / more.names.length);
+    const [a, b, c] = [0.6, 0.55, 0.5].map((low, i) => low + ((n * 0.618 + i * 0.09) % 1) * 0.8);
+    return { id, name: more.names[n % more.names.length] + (round ? ` ${round + 1}` : ''), best: 'serve', text: more.texts[n % more.texts.length], scarf: more.scarves[n % more.scarves.length], spines: [a, b, c] };
+  }
+  // The hollow, the lake, and after them as many sites as anybody likes: site_1, site_2 and so on.
+  // They take turns with their looks, and from the second round on they have a number.
+  function place(id) {
+    if (levels.places[id]) return levels.places[id];
+    const n = Number(/^site_(\d+)$/.exec(id)[1]) - 1;
+    const round = Math.floor(n / levels.sites.length);
+    const site = levels.sites[n % levels.sites.length];
+    return round ? { ...site, name: `${site.name} ${round + 1}` } : site;
+  }
+  // The room of a café: the building, a kitchen behind the back wall, and any number of tiles beside and below it.
+  // One and the same object for the same room, because its walls are remembered.
+  const built = new Map();
+  function roomFor({ place: at, size, upgrades, rooms = 0, kitchens = 0, spots = null }) {
+    const home = at === 'hollow';
+    const kitchen = !home || upgrades.includes('back_kitchen');
+    const deep = (home ? Number(size === 3) : 0) + rooms;
+    const id = JSON.stringify([at, size, kitchen, deep, kitchens, deep ? spots : null]);
+    if (!built.has(id)) {
+      const room = levels.rooms[home ? Math.min(size, 2) : 2];
+      const plan = fill(deep, deep ? kitchens : 0, spots);
+      const tile = ([c, r], hatch) => ({ c, r, x: c * TILE.w, top: r * TILE.d, y: r * TILE.d + TILE.wall, end: (r + 1) * TILE.d, w: TILE.room, hatch: { x: c * TILE.w + hatch.x, w: hatch.w } });
+      const lowers = plan.rooms.map((s, i) => ({ ...tile(s, levels.deep.hatch), floor: levels.deep.floors[i % levels.deep.floors.length] }));
+      const sides = plan.kitchens.map((s) => tile(s, levels.deep.kitchen.hatch));
+      const all = [...lowers, ...sides];
+      built.set(id, {
+        ...room, plan, lowers, sides, links: links(plan), depth: room.d,
+        left: Math.min(0, ...all.map((t) => t.x)), w: Math.max(room.w, ...all.map((t) => t.x + t.w)),
+        top: Math.min(kitchen ? levels.kitchen.top : 0, ...all.map((t) => t.y)), d: Math.max(room.d, ...all.map((t) => t.end)),
+        // With a kitchen behind the wall there is nothing to look out at.
+        ...(kitchen ? { windows: [], kitchen: levels.kitchen } : {}), look: place(at),
+      });
+    }
+    return built.get(id);
+  }
+  return {
+    items,
+    recipes,
+    guests: guests.guests,
+    item,
+    // The station a piece is, whatever its size: 'oven' for the double oven too.
+    station: (id) => item(id).station ?? null,
+    recipe: index('recipe', recipes),
+    guest,
+    chats: (id) => guest(id).chats ?? guests.shared,
+    levels: levels.levels,
+    stock: levels.stock,
+    rooms: levels.rooms,
+    lake: levels.lake,
+    place,
+    roomFor,
+    // The room as it is now, see enter() in state.js.
+    room: roomFor({ place: 'hollow', size: 0, upgrades: [] }),
+    helpers: managing.helpers,
+    fees: managing.fees,
+    wage: managing.wage,
+    helper,
+    news: managing.news,
+    evenings,
+    festivals,
+    start: levels.start,
+    text(key, values = {}) {
+      if (!(key in text)) throw new Error(`Unknown text: ${key}`);
+      return text[key].replace(/\{(\w+)\}/g, (_, name) => values[name]);
+    },
+  };
+}

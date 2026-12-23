@@ -1,0 +1,317 @@
+{
+ "hearts": [3, 5, 8, 11, 15],
+ "moods": { "warming": "Warming", "calming": "Calming", "energising": "Energising", "sweet": "Sweet" },
+ "stories": [
+  {
+   "who": "clover",
+   "evenings": [
+    {
+     "title": "The long letter",
+     "steps": [
+      "(The last cup is washed. Clover is still in the seat by the window, holding an envelope.)",
+      "You don't mind? I can go. Or I can stay. I've been standing up and sitting down for a while.",
+      "It's from my cousin in the city. Four pages. I've read the first one eleven times.",
+      "My paws are cold. I think it's the letter. Letters from far away feel cold, don't they?",
+      { "drink": "warming", "match": ["Oh. That goes all the way down to my feet.", "All right. Page two. \"There's a room next to mine. It has a window. Say yes, and it's yours.\""], "other": ["That's kind of you. I'll hold it with both paws.", "Page two says there's a room free. I peeked."] },
+      { "ask": [["What do you want to say?", "That's just it. I write \"yes\" and it looks strange. I write \"no\" and that looks strange too."], ["You'd be missed here.", "Would I? You'd have a free seat by the window.", "stay"], ["A room with a window!", "I know! I wonder what's outside it. Maybe another window.", "go"]] },
+      "I don't have to answer tonight. She writes slowly. She gets it from our side of the family.",
+      "(Clover folds the letter along the old lines, and then once more for luck.)",
+      "I'll read page three next time. Can I read it here?"
+     ],
+     "gift": { "stock": "mint", "n": 10, "text": "I picked too much mint on the way. I couldn't decide when to stop." }
+    },
+    {
+     "title": "Postcards",
+     "steps": [
+      "(Clover has laid six postcards on the table and keeps swapping two of them.)",
+      "This one's the big market. This one's the river, only they've put a wall on each side so it knows where to go.",
+      "And this is the street with the lamps. My heart goes quick when I look at it. Too quick.",
+      { "drink": "calming", "match": ["There. It's slowing down. Thank you.", "You know, I thought quick meant excited. I think some of it is just scared."], "other": ["Mm, lovely. Still quick, though. It's a quick sort of evening."] },
+      { "ask": [["Which one would you visit first?", "The lamps. No, the river. I'd tell it about ours.", "go"], ["Which one looks like home?", "None of them. That's not their fault. They're only cards.", "stay"]] },
+      "My cousin says nobody there knows your name at first. You can be anybody for a whole week.",
+      { "ask": [["That sounds lonely.", "It does, a bit. Then somebody learns it, I suppose. That's how it starts."], ["That sounds like fun.", "Doesn't it? I'd be somebody who picks the first chair."]] },
+      "I can't keep these at home. I look at them instead of sleeping."
+     ],
+     "gift": { "item": "postcard_board", "text": "Would you hang them up here? Then I can visit the city and still get my latte." }
+    },
+    {
+     "title": "Past the ridge",
+     "steps": [
+      "(There is mud on Clover's boots, right up to the laces.)",
+      "I went to the ridge today. Past it! Well. To it. I put one foot past it.",
+      "It took all day and now I can hardly keep my ears up. But I don't want to sleep yet.",
+      { "drink": "energising", "match": ["Oh! My ears are up again. Look at them.", "From up there you see both. The road to the city, and your chimney. I didn't know you could see both."], "other": ["That's nice. One ear is up. That's enough to listen with.", "You can see a long way from up there."] },
+      { "ask": [["What did the road look like?", "Long. But only one road. I'd been picturing dozens, all with signs.", "go"], ["Could you see me?", "I saw your smoke. I waved at it. A crow waved back.", "stay"]] },
+      "A pedlar was up there with a cart. She sold me a bottle of what they drink under the lamps.",
+      "She told me how it's made. Twice, because I asked if there was another way."
+     ],
+     "gift": { "item": "lantern_cordial", "text": "It's pink and gold and it tastes like staying up late. You should have it on your menu." }
+    },
+    {
+     "title": "One suitcase",
+     "steps": [
+      "(A small suitcase stands by Clover's chair. It is open. It is empty.)",
+      "I've been packing. I put in my scarf, and then I took it out, because what if I'm cold tonight?",
+      "Then I put in a stone from the stream. Then I took that out too. It looked homesick already.",
+      "I'd like something that tastes like a treat. I haven't done anything to earn it.",
+      { "drink": "sweet", "match": ["You didn't even ask what it was for.", "My cousin said the same thing once. \"You don't have to earn a nice day, Clover.\" I'd forgotten that."], "other": ["Thank you. It's not what I thought I wanted. That happens to me a lot."] },
+      { "ask": [["Pack the scarf and see how it feels.", "It feels like a scarf in a suitcase. That's not so bad.", "go"], ["You could leave it empty.", "An empty suitcase. That's a thing you can sit on.", "stay"], ["What would you miss most?", "This. The bit after closing, when the chairs are all friends."]] },
+      { "ask": [["Do you want me to tell you what to do?", "No! Yes. No. Everybody's told me. You're the only one who just puts the kettle on."], ["You'll know when you know.", "Is that how it works? I thought you had to do it with a list."]] },
+      "I've told my cousin she'll have an answer by Tuesday. I underlined Tuesday."
+     ],
+     "gift": { "stock": "honey", "n": 12, "text": "These jars were in the suitcase. They weighed more than everything I own." }
+    },
+    {
+     "title": "Tuesday",
+     "steps": [
+      "(It is Tuesday. Clover came in, sat down in the first chair and stayed there.)",
+      "Did you see that? The first one. I didn't try any others.",
+      "My tummy's full of moths. The nice kind, with the soft wings. They won't sit down, though.",
+      { "drink": "calming", "match": ["They're landing. One by one.", "I made a list after all. On one side I wrote \"city\" and on the other \"here\". And then I noticed I'd drawn your kettle in the middle."], "other": ["They like it, I think. They're flying in circles now.", "I made a list. It had two sides and I kept turning it over."] },
+      "So I've got to say it out loud to somebody, and I'd like it to be you.",
+      { "ask": [["Go and see the lamps.", "You said it so easily. Say it again? No, don't. I heard it.", "go"], ["Stay where the moss is.", "I do love the moss.", "stay"]] },
+      "I'm having one more before I say it.",
+      { "drink": "warming", "match": ["That's the one from the first evening. You remembered.", "Right. Paws warm, moths asleep."], "other": ["Good. That's a brave sort of drink. I'm a brave sort of rabbit. Today."] }
+     ],
+     "endings": {
+      "go": { "title": "The room with a window", "steps": ["I'm going. For a season. My cousin's meeting me by the river with walls.", "And I'm coming back for the summer, and for every second Sunday. I've told her that's not me being undecided. That's me having two places.", "(She writes it on the back of the letter, in ink. She does not cross it out.)", "Keep my seat warm on Sundays. Tell the kettle I'll tell it everything."] },
+      "stay": { "title": "The seat by the window", "steps": ["I'm staying. I've written it down. In ink!", "I told my cousin to come here instead. I said we've got lamps, only ours fly.", "(She puts the pen away. Her ears are very still.)", "It isn't that I couldn't go. I could. I stood on the ridge and I could. I just like what's on this side.", "I'll have the window seat. For good, please."] }
+     },
+     "gift": { "item": "suitcase_garden", "text": "I won't need the old suitcase. I've planted it. It's going nowhere, very happily." }
+    }
+   ]
+  },
+  {
+   "who": "bramble",
+   "evenings": [
+    {
+     "title": "The list",
+     "steps": [
+      "(Bramble has mended the wobble in the coat stand and is looking round for something else.)",
+      "Don't mind me. I'll just do the hinge. And the other hinge. Then I'll sit.",
+      { "ask": [["Sit first.", "Hm. Never tried it in that order."], ["The hinges are fine.", "They are. I did them last week. I was hoping one had slipped."]] },
+      "I've been up since the first bird. Before it, really. I woke the bird.",
+      "My shoulders are up by my ears. I noticed just now. How long have they been there?",
+      { "drink": "calming", "match": ["There they go. Down a bit. Down a bit more.", "It's the list. It used to be a page. Now it's a roll. I do one thing and two more grow on the end."], "other": ["Good, that. Hot. Or wet, anyway. I drank it too fast.", "It's the list, you see. It keeps growing."] },
+      { "ask": [["Who else is on the crew?", "Teasel and Moth. Good paws, both. I should let them hold something heavier than my hammer.", "share"], ["What if you lost the list?", "I'd write it again from memory. That's the trouble.", "rest"]] },
+      "(Bramble looks at the door hinge once more, and then at the cup.)",
+      "I'll finish this first."
+     ],
+     "gift": { "stock": "nuts", "n": 12, "text": "Found these under the bridge. Somebody's winter store, from about three winters ago. They won't miss them." }
+    },
+    {
+     "title": "The night rail",
+     "steps": [
+      "(It has rained since noon. Bramble drips quietly onto the doormat.)",
+      "River's high. I checked the posts. Then I checked them again so they'd know I meant it.",
+      "I'm wet through to the stripes.",
+      { "drink": "warming", "match": ["Ah. That's got under the wet.", "I'll tell you something. The year of the big flood, I held the rail all night. By myself. I was sure if I let go it'd wash off."], "other": ["Thank you. I'll drip less in a minute.", "There was a big flood once. I held the rail all night."] },
+      { "ask": [["And did it hold?", "It did. In the morning I let go and it stood there just the same. I've thought about that a lot."], ["Did nobody come?", "Teasel came. I sent her home. She stood on the bank with a lamp the whole time anyway.", "share"], ["You must have been so tired.", "I don't think I've sat down properly since.", "rest"]] },
+      "That bridge has forty planks. I could tell you which ones are oak in the dark.",
+      "I made a small one, evenings, when my paws wouldn't stop. It hasn't got a river. It's the only one I don't worry about."
+     ],
+     "gift": { "item": "little_bridge", "text": "You have it. If it creaks, that's the cat. You don't have a cat? Then that's odd." }
+    },
+    {
+     "title": "What the pot is for",
+     "steps": [
+      "(Bramble has brought a pot. It is a very large pot.)",
+      "Teasel said something today. She said, \"You never eat with us.\" I said I'd eaten. I had. Standing up, on a ladder.",
+      "I'm not sad. I'm just flat. Like a plank with the spring gone out.",
+      { "drink": "energising", "match": ["That's put the spring back.", "My gran cooked for the whole crew in this pot. Nobody was allowed to lift a tool until it was empty. She said a bridge is only a table that got long."], "other": ["That's a kind cup. I'm still a bit of a plank.", "My gran cooked for the crew in this pot, you know."] },
+      { "ask": [["Cook for them tomorrow.", "Me? I burn water. But I know how it goes. Mushrooms first. Then you wait. The waiting's the hard bit.", "share"], ["Let somebody cook for you.", "Hm. I'd have to sit there and be cooked for. What do you do with your paws?", "rest"]] },
+      "It's all written inside the lid. Gran scratched it in with a nail."
+     ],
+     "gift": { "item": "bridge_stew", "text": "Copy it down. A pot like that shouldn't sit on a shelf. You've got more hungry folk than I have." }
+    },
+    {
+     "title": "A day off",
+     "steps": [
+      "(Bramble is dry, on time and has no tools. It looks a little frightening.)",
+      "I took a day off. Today. All of it.",
+      "I got up. I had breakfast. Then it was still morning, so I had it again.",
+      { "ask": [["Did you like it?", "The second breakfast, yes. After that I got a bit lost."], ["Did the bridge survive?", "I went and looked from behind a tree. Moth was up there, whistling. Did the whole north side. Whistling!"]] },
+      "I'd like something daft now. With a bit of sugar in it. It's still my day off for two hours.",
+      { "drink": "sweet", "match": ["Ha! That's gone right up my nose.", "I sat by the river for a bit. On the bank, I mean, not under it. I've lived there all my life and I'd never seen it from the side."], "other": ["That's very sensible of you. I'll be daft next time.", "I sat by the river today. Not under it. It's nice from the side."] },
+      { "ask": [["You could do that every week.", "Every week. Say it slower, so I get used to it.", "rest"], ["Did you tell Moth it was good work?", "I nodded from behind the tree. No. You're right. That isn't telling.", "share"]] },
+      "I've crossed something off the list that I never did. It felt wonderful. Don't tell anyone."
+     ],
+     "gift": { "stock": "mushrooms", "n": 12, "text": "There's a lot growing on the bank, once you sit down and look. I brought you some." }
+    },
+    {
+     "title": "The crossing",
+     "steps": [
+      "(Bramble puts the list on the table. The whole roll. It takes a while to stop unrolling.)",
+      "The council wants a second bridge. Upstream. Two years' work, they say. They want me to say how we'll do it.",
+      "Before, I'd have been there already with a plank under each arm. And today I came here first.",
+      "I need my head clear for this. Wide awake and clear.",
+      { "drink": "energising", "match": ["That's opened all the windows.", "Here's what I see. I can build a bridge. But I built this one so tight round me that nobody else could get on it."], "other": ["Good. That's a good thing to hold while you think.", "I can build it. I'm just not sure I should be the one holding every nail."] },
+      { "ask": [["Build it together, all three of you.", "Three names on the plan. Teasel, Moth, me. In that order, I think.", "share"], ["Let the others build this one.", "Let them. Those are two very heavy words, for being so short.", "rest"]] },
+      "One more, and then I'll tear this up. Something quiet. I want to do it slowly.",
+      { "drink": "calming", "match": ["Listen to that. That's paper. And the rain, a long way off.", "It's only a sound, isn't it?"], "other": ["That'll do nicely. Right. Here goes."] }
+     ],
+     "endings": {
+      "share": { "title": "Three names on the plan", "steps": ["(The list goes into three pieces. Bramble keeps the smallest.)", "Teasel gets the posts. Moth gets the rails. I get the middle bit, where you stand and look at the water.", "We'll eat at noon. Sitting down. I've put it in the plan, so it has to happen.", "First time I've looked forward to a Monday without wanting it to be Sunday night already."] },
+      "rest": { "title": "The bench on the bank", "steps": ["(The list goes into the stove. It burns for a surprisingly long time.)", "I'll teach them the first week. After that I'm on the bank, on a bench, being asked things.", "Teasel says I'm allowed to shout twice a day. I got her up from once.", "I might fish. I might only hold the rod. I slept until seven this morning, you know. The bird woke me."] }
+     },
+     "gift": { "item": "tool_seat", "text": "My tool chest. I've put a cushion on the lid. Turns out it was a seat this whole time." }
+    }
+   ]
+  },
+  {
+   "who": "moss",
+   "evenings": [
+    {
+     "title": "Three notes",
+     "steps": [
+      "(Everyone has gone. Old Moss has not finished the first cup yet, so it is hard to call it staying behind.)",
+      "Ah. Closed, is it. I thought it had got quiet.",
+      { "ask": [["Take your time.", "I always do. It's nobody else's."], ["Shall I walk you home?", "Oh, no. You'd be back by breakfast and I'd still be on the path."]] },
+      "Her name was Maud. She had this place before you. She had it before the roof was red.",
+      "It gets into the bones, this time of year. The cold and the remembering, both.",
+      { "drink": "warming", "match": ["Mm. She'd pour just like that. High up, to make it sing.", "She hummed while the kettle boiled. Three notes. Hm, hm, hmm. And then the kettle would take over. Every morning for thirty years."], "other": ["Not my usual. Well. That's the first new thing since spring.", "She hummed, you know. Three notes, while the kettle boiled."] },
+      { "ask": [["What came after the three notes?", "I never asked. You think there's time.", "keep"], ["Hum it for me?", "Hm, hm, hmm. There. Now two of us have it.", "tell"]] },
+      "(Old Moss puts the cup down. It is empty. It is nearly midnight.)"
+     ],
+     "gift": { "stock": "honey", "n": 12, "text": "Maud's bees are still at it. Nobody told them she'd stopped. Here." }
+    },
+    {
+     "title": "The wobble",
+     "steps": [
+      "(Old Moss is tapping the table with one claw, listening.)",
+      "Too steady. A steady table has nothing to say.",
+      "Her first one wobbled. Whoever sat there had to hold it, both sides. So you'd get talking. Half the weddings in this wood began with that table.",
+      { "ask": [["Did you ever sit there?", "Every Thursday. She'd hold the other side, when it was quiet.", "keep"], ["She did it on purpose!", "I've wondered. She owned a hammer.", "tell"]] },
+      "I've something sweet on my mind. Not a cake. I couldn't manage a cake.",
+      { "drink": "sweet", "match": ["That's it. That's exactly the Thursday taste.", "One Thursday I nearly said something to her. I'd been working up to it for some years. Then the kettle boiled."], "other": ["No. But it's a nice walk past the right door.", "There was a Thursday I nearly said something."] },
+      "It's in my shed, the table. She gave it to me when she closed. The leg still has the paper under it, folded up small."
+     ],
+     "gift": { "item": "maud_table", "text": "Bring it back in. It's been long enough in the dark. Don't you dare mend it." }
+    },
+    {
+     "title": "Maud's tea",
+     "steps": [
+      "(Old Moss has come with a small tin. It has been held so often that the picture on it is gone.)",
+      "Forty years I've had the berry tea. I'll tell you why. She was out of the other one.",
+      "The other one was hers. Three flowers. She made it only when someone had a bad day.",
+      "I'd like to think clearly about it. My thoughts are all sitting down.",
+      { "drink": "energising", "match": ["Up they get. One after the other.", "Elderflower first. Then the little white one by the well. The third she wouldn't say. But I saw her, in the lane, with her apron full of clover blossom."], "other": ["They've opened one eye. That'll do.", "Three flowers. I believe I know all three. Nearly all three."] },
+      { "ask": [["Let's put it on the menu.", "On the board? In chalk, where anyone could read it? Hm. She'd laugh. She had a very big laugh.", "tell"], ["I'll keep it for bad days.", "Yes. That's how she had it. Not on any board.", "keep"]] },
+      "One day I had a very bad day, and she put it down in front of me and said nothing at all. I've never had a better conversation."
+     ],
+     "gift": { "item": "three_flower_tea", "text": "Here. The tin, and the three flowers. You've the hands for it." }
+    },
+    {
+     "title": "The door in autumn",
+     "steps": [
+      "(Old Moss stands at the door and lifts it a little before closing it. It did not need lifting.)",
+      "Habit.",
+      "It was autumn when she shut. She lifted the door, and she locked it, and she gave me the paper to hold while she found her gloves.",
+      { "ask": [["Which paper?", "The one from under the table leg. She'd taken it out. Then the table wobbled so sadly that she put it back."], ["Where did she go?", "To her sister, by the sea. She wrote twice. The second letter was mostly about gulls."]] },
+      "I've been awake since Sunday. At my age that's a lot of days.",
+      { "drink": "calming", "match": ["That's slowed even me. I didn't know there was any room left.", "I've never unfolded it. The paper. I told myself it was only holding up a table. But it has my name on the outside. It's always had my name on the outside."], "other": ["Thank you. I'll be awake a little longer, then.", "I never unfolded that paper. It says \"Moss\" on it."] },
+      { "ask": [["Shall we read it together?", "Together. Next time. I'd like to walk round it first.", "tell"], ["You should read it alone.", "Yes. Perhaps. And then come and sit here and not say anything.", "keep"]] },
+      "Forty years is no time to keep a letter waiting. Well. It is some time."
+     ],
+     "gift": { "stock": "fruit", "n": 12, "text": "From the old tree behind the door. She planted it so there'd be a reason to go outside." }
+    },
+    {
+     "title": "The fourth note",
+     "steps": [
+      "(The folded paper lies on the table. Next to it is a small box with a crank.)",
+      "I found this at the back of the shed, behind the table. She must have put it in when I wasn't looking. I wasn't looking for forty years.",
+      "My claws are cold tonight.",
+      { "drink": "warming", "match": ["High up, to make it sing. You've got it exactly.", "Right. I'll unfold it now. You may look at the lamp, if you like."], "other": ["Thank you. Good to have something to hold on to.", "I'll unfold it, then."] },
+      "\"Dear Moss. If you are reading this, the table has fallen over, or you have finally got curious. The tune has four notes. I always stopped at three, in case you asked.\"",
+      "(It is very quiet. A moth goes round the lamp.)",
+      { "ask": [["Turn the crank.", "Hm, hm, hmm. Hm. Oh. It goes up. All this time I thought it went down."], ["She was waiting for you to ask.", "And I was waiting for the kettle. What a pair."]] },
+      "What do I do with it now? A thing like that.",
+      { "ask": [["Let everybody hear it.", "In the mornings, perhaps. While your kettle boils.", "tell"], ["It's yours. Keep it.", "Mine. Yes. I believe it always was.", "keep"]] },
+      { "drink": "sweet", "match": ["The Thursday taste.", "What day is it? Thursday. Of course it is."], "other": ["Mm. That will go nicely with four notes."] }
+     ],
+     "endings": {
+      "tell": { "title": "Four notes in the morning", "steps": ["I'll come at opening time. I'll have to set off tonight.", "I'm going to teach it to the mouse. And the mouse will teach it to everyone, there's no stopping a mouse.", "(Old Moss hums it at the door, all four notes. Somewhere down the lane somebody hums it back.)", "There she is."] },
+      "keep": { "title": "A quiet Thursday", "steps": ["Then we'll say nothing about it, you and I. We'll just know.", "I'll write to the sea. She'll be a hundred and four. She'll want to know about the gulls.", "(Old Moss folds the paper along its old lines and puts it back under the leg of the table.)", "It wasn't holding the table up, you know. The table was holding it down."] }
+     },
+     "gift": { "item": "music_box", "text": "It should live here. It never liked the shed. Turn it now and then, while the kettle boils." }
+    }
+   ]
+  },
+  {
+   "who": "fern",
+   "evenings": [
+    {
+     "title": "The O",
+     "steps": [
+      "(Fern is behind the coat stand. After a while Fern comes out from behind the coat stand.)",
+      "I wasn't hiding. I was waiting until it was less full. It's very good now. It's just you.",
+      { "ask": [["I'm glad you stayed.", "Really? I had three reasons ready, in case you asked why."], ["You can always come at closing time.", "Closing time is my favourite. All the noise goes home."]] },
+      "Everything in me is humming. Like when you've held a teacup too tight.",
+      { "drink": "calming", "match": ["It stopped. The humming. How did you know?", "I want to have a shop. There. I've never said it to someone with ears. It would sell small things that need somebody. Buttons. One-of-a-pair things."], "other": ["Thank you. I'll hum quietly.", "I want to have a shop. A tiny one. I've only told a tree."] },
+      { "ask": [["Where would it be?", "There's an empty door on the lane, by the well. I walk past it slowly. Then I walk past it again.", "lane"], ["You could start with one shelf.", "One shelf. That's a size I can think about.", "shelf"]] },
+      "I've painted the O. For the sign. It took four days. It's a very round O."
+     ],
+     "gift": { "stock": "jam", "n": 12, "text": "I make too much jam when I'm nervous. I've been nervous since August." }
+    },
+    {
+     "title": "The rest of the word",
+     "steps": [
+      "(Fern has brought a flat parcel, and sits down on it, and gets up again quickly.)",
+      "It's the sign. I wanted to show you and then I wanted to not show you, so I sat on it.",
+      "I've tried to do the P. It came out as another O. I think I'm only good at the one.",
+      { "ask": [["An O is a good start.", "It's what you say when you find something you like. Oh!"], ["What if the shop is just called O?", "O. You'd have to say it with a surprised face. Everyone who came in would look surprised."]] },
+      "I need a bit of push. Not a shove. A small push.",
+      { "drink": "energising", "match": ["Oh! See? It works. That's the face.", "I'll tell you why I stopped at the O. If I finish the word, then it's open. And then someone could come in. Or nobody could."], "other": ["That's more of a pat. I like pats.", "If I finish the word, then it's really open. That's why I'm so slow."] },
+      { "ask": [["Somebody will come in.", "You say it like it's weather. \"Somebody will come.\" With a chance of two.", "lane"], ["I'll be your first customer.", "Then I only need to be ready for you. I can be ready for you.", "shelf"]] }
+     ],
+     "gift": { "item": "o_sign", "text": "Would you hang it here for now? It's practising being looked at. So am I." }
+    },
+    {
+     "title": "Practice customers",
+     "steps": [
+      "(Fern has put buttons, a bell and one mitten on the table, each with a tiny price.)",
+      "Could you pretend to be a customer? You come in, and I don't run away.",
+      { "ask": [["Good evening! What a lovely mitten.", "It's looking for the other one! Three coins. Or two. Or you can just have it."], ["How much is the bell?", "It's, um. It's nice. Four. It rings, if you're kind to it."]] },
+      "I did it! My tail's shaking. It's cold and it's shaking and I did it.",
+      { "drink": "warming", "match": ["Mm. That's got into my tail.", "You know what I noticed? When you picked up the mitten I forgot to be scared. I was only thinking about the mitten."], "other": ["Thank you. My tail says thank you as well.", "I wasn't scared the whole time, you know. There was a gap in the middle."] },
+      { "ask": [["That gap will get bigger.", "Do you think so? I'll go and look for it on the lane.", "lane"], ["Practise on my guests, if you like.", "On real ones? From your counter? With you right there?", "shelf"]] },
+      "My mother says you should always have something warm on the counter. Then people stay, and you don't have to talk as much."
+     ],
+     "gift": { "item": "o_buns", "text": "These are hers. They came out like O's as well. Everything I touch does." }
+    },
+    {
+     "title": "The key",
+     "steps": [
+      "(Fern puts a key on the table and looks at it as if it might say something.)",
+      "The owl who owns the empty door gave it to me. Only to try. She said, \"See if it fits you.\"",
+      "It's dusty in there. There's a spider. I said good evening and she let me stay.",
+      "I'm proud, I think. I don't know what it tastes like. Is it a sweet thing?",
+      { "drink": "sweet", "match": ["Yes. That's it. That's what it tastes like.", "I stood in the middle and turned round once. And I could see it. One chair. A shelf. The bell on the door."], "other": ["Maybe it tastes like this. I'll have to be proud again, to compare.", "I stood in the middle of the room and turned round once."] },
+      { "ask": [["It sounds like it fits.", "It did fit. It was a bit big at the shoulders. Do shops shrink?", "lane"], ["You don't have to hurry.", "No. A key keeps. That's the best thing about keys.", "shelf"]] },
+      { "ask": [["What worries you most?", "The quiet. Between one customer and the next. What if the next doesn't come?"], ["What are you looking forward to?", "The bell. When it rings and I don't know yet who it is."]] },
+      "In a quiet hour, what do you do? You always look so calm."
+     ],
+     "gift": { "stock": "flour", "n": 12, "text": "There was a sack of flour in the shop. The spider doesn't bake. It's for you." }
+    },
+    {
+     "title": "Open",
+     "steps": [
+      "(Fern comes in by the front, through the middle of the door, and says good evening out loud.)",
+      "Good evening! I practised that. On four people and no trees.",
+      "It's tomorrow. I said a date and now it's tomorrow. I finished the word. P. E. N. The N is backwards but I like it.",
+      "I'm wide awake and I need to be asleep. Could you do something about that?",
+      { "drink": "calming", "match": ["Oh. Everything has gone soft at the edges.", "Do you remember what you said, when I asked how you knew you were ready? You weren't. You opened the door and hoped. I wrote it on the wall. Small, behind the shelf."], "other": ["That's nice. I'll be awake in a nicer way.", "I wrote something you once said on the wall. Behind the shelf, where only I can see it."] },
+      { "ask": [["Open your own door tomorrow.", "My own door. With the bell. Yes. I've even oiled it.", "lane"], ["Open here first, on my shelf.", "Here first. With the kettle on. And then the lane, when I've used up the scared.", "shelf"]] },
+      "One for the road? It's a short road. It should be a brave drink, though.",
+      { "drink": "energising", "match": ["O! There's the face again.", "I'm keeping that one for the morning."], "other": ["That's brave in a quiet way. That's my kind."] }
+     ],
+     "endings": {
+      "lane": { "title": "The door by the well", "steps": ["(The next evening there is a light on in the lane that was never there before.)", "Eleven people! One of them only wanted to know the time. I sold him a button.", "And there was a quiet hour, and I sat in the chair, and it was just nice. Nobody told me it could just be nice.", "Somebody bought the mitten. She had the other one. She'd had it for years!"] },
+      "shelf": { "title": "The shelf by the door", "steps": ["(The next evening one shelf by your door has buttons on it, and a bell, and a very small fox beside it.)", "Seven people talked to me. I talked back to six. The seventh was the coat stand.", "I didn't look at the way out once. I had the kettle to listen to.", "Somebody bought the mitten. She had the other one! In spring I'll take the key and do it on the lane. I'm not even scared of spring."] }
+     },
+     "gift": { "item": "tiny_shop", "text": "I made it before I dared to make the real one. You can have the small one now. I've got the big one." }
+    }
+   ]
+  }
+ ]
+}

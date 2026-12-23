@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Mushroom Hollow Café</title>
+  <meta name="description" content="A cosy woodland café game. Brew warm drinks with Pip the hedgehog and arrange the café your way.">
+  <meta name="theme-color" content="#4a6230">
+  <link rel="icon" href="assets/share/favicon.png">
+  <link rel="apple-touch-icon" href="assets/share/favicon.png">
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="src/main.js"></script>
+</head>
+<body>
+  <!-- Words come from data/text.json: data-text fills an element, data-label names a button. -->
+  <canvas id="room" tabindex="0" data-label="room_label"></canvas>
+  <p class="loading">Warming the kettle...</p>
+
+  <div id="ui" hidden>
+    <header>
+      <div class="pill" data-label="coins"><img src="assets/pixel/coin.webp" alt=""><strong id="coins"></strong></div>
+      <button class="pill" id="stock" data-label="stock"></button>
+      <button class="pill" id="stars"><span><i></i></span></button>
+      <div class="pill" id="level" tabindex="0"><strong></strong><i><b></b></i></div>
+      <span class="grow"></span>
+      <div class="pill" id="day"></div>
+      <button class="small" id="zoom"></button>
+      <button class="small" id="settings" data-text="settings"></button>
+    </header>
+
+    <ul id="board" data-label="board"></ul>
+    <ul id="trips" data-label="delivery"></ul>
+
+    <div id="low">
+      <p id="say" role="status" hidden></p>
+      <section id="note" hidden>
+        <canvas width="96" height="96"></canvas>
+        <div><strong data-text="moss"></strong><p aria-live="polite"></p></div>
+      </section>
+      <section id="talk" role="dialog" aria-labelledby="talk-name" hidden>
+        <canvas width="168" height="168"></canvas>
+        <div><strong id="talk-name"></strong><p aria-live="polite"></p><div class="replies"></div></div>
+      </section>
+      <nav id="bar">
+        <button class="red" id="shop" data-text="shop"></button>
+        <button class="green" id="decorate" data-text="decorate"></button>
+        <button id="manage" data-text="manage" hidden></button>
+        <button class="honey" id="travel" hidden></button>
+        <button id="now" data-text="what_now"></button>
+        <button class="honey" id="close-up" data-text="close_up" hidden></button>
+      </nav>
+      <section id="area" aria-labelledby="area-title" hidden>
+        <h2 id="area-title"></h2>
+        <p role="status"></p>
+        <div class="tools">
+          <button data-area="smaller" data-text="area_smaller"></button>
+          <button data-area="bigger" data-text="area_bigger"></button>
+          <button data-area="all" data-text="area_whole"></button>
+          <button data-area="next" data-text="area_next"></button>
+          <button class="green" data-area="done" data-text="done"></button>
+        </div>
+      </section>
+      <section id="decor" hidden>
+        <p id="reason" role="status"></p>
+        <div class="tools">
+          <button data-tool="turn" data-text="turn"></button>
+          <button data-tool="putAway" data-text="put_away"></button>
+          <button data-tool="sell"></button>
+          <button data-tool="undo" data-text="undo"></button>
+          <button class="green" data-tool="done" data-text="done"></button>
+        </div>
+        <div id="store"></div>
+      </section>
+    </div>
+  </div>
+
+  <dialog id="making" aria-labelledby="making-title">
+    <h2 id="making-title"></h2>
+    <p id="making-help"></p>
+    <canvas id="bench" tabindex="0" aria-labelledby="making-title" width="960" height="600"></canvas>
+    <div class="row">
+      <button class="honey" id="act"></button>
+      <button class="green" id="next"></button>
+      <button id="step-away" data-text="step_away"></button>
+    </div>
+  </dialog>
+
+  <dialog id="evening" aria-labelledby="evening-title">
+    <canvas width="1024" height="688"></canvas>
+    <h2 id="evening-title"></h2>
+    <div id="evening-low">
+      <section>
+        <strong></strong>
+        <p aria-live="polite"></p>
+        <div class="replies"></div>
+      </section>
+    </div>
+    <button class="small" id="evening-leave" data-text="evening_leave"></button>
+  </dialog>
+
+  <dialog id="sheet" aria-labelledby="sheet-title">
+    <header><h2 id="sheet-title"></h2><button class="small" id="sheet-close" data-text="close"></button></header>
+    <div id="sheet-body"></div>
+  </dialog>
+</body>
+</html>

@@ -1,0 +1,397 @@
+{
+ "helpers": [
+  {
+   "id": "hazel",
+   "name": "Hazel",
+   "best": "serve",
+   "text": "Never drops a plate. Hums while walking.",
+   "scarf": "#c8452f",
+   "spines": [
+    1.25,
+    1.0,
+    0.8
+   ]
+  },
+  {
+   "id": "digby",
+   "name": "Digby",
+   "best": "drinks",
+   "text": "Up before the birds, mostly for the coffee.",
+   "scarf": "#e2a93b",
+   "spines": [
+    0.75,
+    0.75,
+    0.8
+   ]
+  },
+  {
+   "id": "tansy",
+   "name": "Tansy",
+   "best": "serve",
+   "text": "Can hear a crumb land.",
+   "scarf": "#6f9a3f",
+   "spines": [
+    1.45,
+    1.4,
+    1.3
+   ]
+  },
+  {
+   "id": "rook",
+   "name": "Rook",
+   "best": "drinks",
+   "text": "Says little. Warms every cup first.",
+   "scarf": "#7a5aa6",
+   "spines": [
+    0.55,
+    0.6,
+    0.75
+   ]
+  },
+  {
+   "id": "juniper",
+   "name": "Juniper",
+   "best": "kitchen",
+   "text": "Has flour behind one ear. Always the same ear.",
+   "scarf": "#d77f9b",
+   "spines": [
+    1.4,
+    0.9,
+    0.7
+   ]
+  },
+  {
+   "id": "fennel",
+   "name": "Fennel",
+   "best": "kitchen",
+   "text": "Cuts bread so straight it looks drawn.",
+   "scarf": "#3d9c96",
+   "spines": [
+    1.0,
+    1.05,
+    1.0
+   ]
+  },
+  {
+   "id": "sorrel",
+   "name": "Sorrel",
+   "text": "Counts the steps to every table. There are eleven.",
+   "scarf": "#8fb33a",
+   "spines": [
+    1.1,
+    0.8,
+    0.6
+   ],
+   "best": "serve"
+  },
+  {
+   "id": "pippa",
+   "name": "Pippa",
+   "text": "Pip's cousin. Please don't mix them up.",
+   "scarf": "#e58a3c",
+   "spines": [
+    0.9,
+    0.9,
+    0.95
+   ],
+   "best": "kitchen"
+  },
+  {
+   "id": "bracken",
+   "name": "Bracken",
+   "text": "Slow to speak, quick with a cloth.",
+   "scarf": "#5b7fb5",
+   "spines": [
+    0.65,
+    0.7,
+    0.6
+   ],
+   "best": "serve"
+  },
+  {
+   "id": "maple",
+   "name": "Maple",
+   "text": "Knows everybody's birthday.",
+   "scarf": "#b5493a",
+   "spines": [
+    1.35,
+    1.15,
+    0.95
+   ],
+   "best": "kitchen"
+  },
+  {
+   "id": "thistle",
+   "name": "Thistle",
+   "text": "A little prickly before the first cup.",
+   "scarf": "#a35fa0",
+   "spines": [
+    0.8,
+    0.85,
+    1.0
+   ],
+   "best": "drinks"
+  },
+  {
+   "id": "wren",
+   "name": "Wren",
+   "text": "Whistles when something is nearly done.",
+   "scarf": "#d9b64a",
+   "spines": [
+    1.2,
+    1.1,
+    1.05
+   ],
+   "best": "drinks"
+  },
+  {
+   "id": "alder",
+   "name": "Alder",
+   "best": "serve",
+   "text": "Bows a little when nobody is looking.",
+   "scarf": "#4f8f6a",
+   "spines": [
+    0.7,
+    0.65,
+    0.7
+   ]
+  },
+  {
+   "id": "poppy",
+   "name": "Poppy",
+   "best": "serve",
+   "text": "Folds every napkin into something. Mostly boats.",
+   "scarf": "#d8543f",
+   "spines": [
+    1.4,
+    1.25,
+    1.05
+   ]
+  },
+  {
+   "id": "burr",
+   "name": "Burr",
+   "best": "drinks",
+   "text": "Talks to the machine. Says it answers.",
+   "scarf": "#8a6fc0",
+   "spines": [
+    0.9,
+    0.85,
+    0.75
+   ]
+  },
+  {
+   "id": "nettle",
+   "name": "Nettle",
+   "best": "drinks",
+   "text": "Knows forty kinds of leaves and has a favourite.",
+   "scarf": "#c7a23a",
+   "spines": [
+    0.6,
+    0.7,
+    0.65
+   ]
+  },
+  {
+   "id": "oats",
+   "name": "Oats",
+   "best": "kitchen",
+   "text": "Gives the crusts to the sparrows.",
+   "scarf": "#4a7fb8",
+   "spines": [
+    1.3,
+    1.2,
+    1.1
+   ]
+  },
+  {
+   "id": "ember",
+   "name": "Ember",
+   "best": "kitchen",
+   "text": "Never needs a clock for a cake.",
+   "scarf": "#e07b39",
+   "spines": [
+    1.15,
+    0.85,
+    0.75
+   ]
+  },
+  {
+   "id": "quill",
+   "name": "Quill",
+   "best": "manage",
+   "text": "Has a list. The list has a list.",
+   "scarf": "#3f5f8f",
+   "spines": [
+    0.85,
+    0.8,
+    0.95
+   ]
+  },
+  {
+   "id": "saffron",
+   "name": "Saffron",
+   "best": "manage",
+   "text": "Ran the harvest fair for nine years. Nobody noticed, that is how good it was.",
+   "scarf": "#e0a526",
+   "spines": [
+    1.35,
+    1.1,
+    0.8
+   ]
+  }
+ ],
+ "news": [
+  {
+   "id": "frost",
+   "text": "Frost on the moss this morning. Everybody wants tea.",
+   "likes": [
+    "tea_station"
+   ],
+   "busy": 1
+  },
+  {
+   "id": "bridge",
+   "text": "The bridge crew has a day off. They'll be hungry.",
+   "likes": [
+    "bread_counter",
+    "oven"
+   ],
+   "busy": 1.15
+  },
+  {
+   "id": "rain",
+   "text": "Soft rain all day. Fewer guests, and they want something baked.",
+   "likes": [
+    "oven"
+   ],
+   "busy": 0.85
+  },
+  {
+   "id": "market",
+   "text": "Market day by the river. Expect a few more guests.",
+   "likes": [],
+   "busy": 1.25
+  },
+  {
+   "id": "late_owls",
+   "text": "The owls had a long night. Coffee, please.",
+   "likes": [
+    "coffee_machine"
+   ],
+   "busy": 1
+  },
+  {
+   "id": "still",
+   "text": "A quiet, sunny day. Nothing special, and that is nice too.",
+   "likes": [],
+   "busy": 1
+  }
+ ],
+ "fees": [
+  45,
+  45,
+  60,
+  80,
+  100,
+  130,
+  160,
+  190,
+  220,
+  250,
+  280,
+  310,
+  340,
+  370,
+  400,
+  430
+ ],
+ "wage": 13,
+ "more": {
+  "names": [
+   "Acorn",
+   "Barley",
+   "Beech",
+   "Birdie",
+   "Bilberry",
+   "Briar",
+   "Button",
+   "Catkin",
+   "Chestnut",
+   "Clary",
+   "Cob",
+   "Comfrey",
+   "Conker",
+   "Cricket",
+   "Damson",
+   "Dill",
+   "Dusk",
+   "Elder",
+   "Fawn",
+   "Figgy",
+   "Filbert",
+   "Flax",
+   "Gorse",
+   "Heather",
+   "Hops",
+   "Hyssop",
+   "Ivy",
+   "Kernel",
+   "Larch",
+   "Laurel",
+   "Lichen",
+   "Linden",
+   "Mallow",
+   "Marjoram",
+   "Midge",
+   "Millet",
+   "Moth",
+   "Mulberry",
+   "Nutkin",
+   "Olive",
+   "Parsley",
+   "Pebble",
+   "Pepper",
+   "Pinecone",
+   "Plum",
+   "Quince",
+   "Reed",
+   "Rowan",
+   "Rue",
+   "Rye",
+   "Sage",
+   "Sloe",
+   "Speck",
+   "Spruce",
+   "Sprout",
+   "Tarragon",
+   "Teasel",
+   "Thimble",
+   "Thyme",
+   "Tuppence",
+   "Twig",
+   "Verbena",
+   "Willow",
+   "Yarrow"
+  ],
+  "texts": [
+   "Heard there was room, and came running.",
+   "Has worked in three kitchens and one lighthouse.",
+   "Brought their own apron.",
+   "Tells very short jokes.",
+   "Likes the smell of a full café.",
+   "Always first to put the chairs up.",
+   "Is somebody's cousin. Nobody is sure whose.",
+   "Never late, often early."
+  ],
+  "scarves": [
+   "#c8452f",
+   "#6f9a3f",
+   "#3d9c96",
+   "#7a5aa6",
+   "#d77f9b",
+   "#e2a93b",
+   "#5b7fb5"
+  ]
+ }
+}

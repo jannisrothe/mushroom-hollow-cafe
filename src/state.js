@@ -1,0 +1,74 @@
+// The room grows with the café.
+export function enter(catalog, state) {
+  catalog.room = catalog.roomFor(state);
+}
+
+// A brand new café.
+export function newState(catalog) {
+  const { start } = catalog;
+  const [x, y] = start.pip;
+  return {
+    version: 1,
+    // Where Pip is: the hollow, the lake or site_1, site_2 and so on. others: all the other cafés, see places.js.
+    place: 'hollow',
+    others: [],
+    // How many more cafés there are after the lake, and rooms added to this one.
+    sites: 0,
+    rooms: 0,
+    kitchens: 0,
+    // Where they are on the plan (see plan.js): { rooms, kitchens }, the root room first. null: where they always were.
+    spots: null,
+    coins: start.coins,
+    renown: 0,
+    day: 1,
+    clock: 0,
+    closed: false,
+    // The door is shut, and the last guests are still here.
+    closing: false,
+    size: 0,
+    staff: [],
+    ready: [],
+    off: [],
+    prices: {},
+    mood: 50,
+    news: null,
+    asked: {},
+    sold: {},
+    last: null,
+    stock: { ...start.stock },
+    // How much of everything went out lately, so the manager knows what is needed.
+    used: {},
+    // What the manager has done today.
+    deeds: {},
+    deliveries: [],
+    courier: null,
+    friends: {},
+    // How fond the regulars are of the café, their evenings so far, and the day somebody last stayed.
+    hearts: {},
+    evenings: {},
+    stayed: 0,
+    // The festival that comes next, the one today, the day of the last one, and how often each went well.
+    feast: { next: null, today: null, last: 0, held: {} },
+    // The special guest who comes today and when, the day of the last visit, and how often each liked it.
+    visit: { who: null, at: 0, last: 0, met: {} },
+    outfit: null,
+    // What the manager looks after, when there is one.
+    managing: { stock: true, move: true, guests: true, hire: true, train: true, door: false },
+    placed: start.placed.map(([item, px, py, dir], i) => ({ id: i + 1, item, x: px, y: py, dir, on: null })),
+    storeroom: {},
+    upgrades: [],
+    recipes: [...start.recipes],
+    owned: [],
+    floor: start.floor,
+    wallpaper: start.wallpaper,
+    nextId: start.placed.length + 1,
+    pip: { x, y, dir: 0, path: [], tray: [] },
+    guests: [],
+    tables: {},
+    steps: 0,
+    did: {},
+    fresh: [],
+    notesOff: false,
+    today: { served: 0, earned: 0, spent: 0 },
+  };
+}

@@ -1,0 +1,616 @@
+{
+ "pieces": {
+  "postcard_board": {
+   "height": 60
+  },
+  "suitcase_garden": {
+   "height": 58
+  },
+  "little_bridge": {
+   "height": 50
+  },
+  "tool_seat": {
+   "height": 52,
+   "lift": 30
+  },
+  "maud_table": {
+   "height": 60,
+   "lift": 38
+  },
+  "music_box": {
+   "height": 32
+  },
+  "o_sign": {
+   "height": 60
+  },
+  "tiny_shop": {
+   "height": 78,
+   "glow": 16
+  },
+  "coffee_machine": {
+   "height": 138
+  },
+  "pantry": {
+   "height": 142
+  },
+  "tea_station": {
+   "height": 128
+  },
+  "bread_counter": {
+   "height": 124
+  },
+  "bookshelf": {
+   "height": 138
+  },
+  "small_round": {
+   "height": 52,
+   "lift": 31
+  },
+  "square_oak": {
+   "height": 62,
+   "lift": 34
+  },
+  "toadstool_table": {
+   "height": 62,
+   "lift": 35
+  },
+  "long_shared": {
+   "height": [
+    46,
+    88,
+    46,
+    88
+   ],
+   "lift": 25
+  },
+  "moss_stool": {
+   "height": 42,
+   "lift": 26
+  },
+  "toadstool_stool": {
+   "height": 38,
+   "lift": 24
+  },
+  "oak_chair": {
+   "height": 68,
+   "lift": 23
+  },
+  "spindle_chair": {
+   "height": 68,
+   "lift": 23
+  },
+  "painted_chair": {
+   "height": 66,
+   "lift": 24
+  },
+  "cushioned_chair": {
+   "height": 64,
+   "lift": 22
+  },
+  "fern": {
+   "height": 58
+  },
+  "birch": {
+   "height": 108
+  },
+  "mushroom_lamp": {
+   "height": 86,
+   "glow": 60
+  },
+  "flower_vase": {
+   "height": 32
+  },
+  "candle": {
+   "height": 20,
+   "glow": 14
+  },
+  "ivy_basket": {
+   "height": 62
+  },
+  "lantern": {
+   "height": 54,
+   "glow": 20
+  },
+  "wall_clock": {
+   "height": 48
+  },
+  "painting": {
+   "height": 58
+  },
+  "oven": {
+   "height": 150
+  },
+  "marble_table": {
+   "height": 58,
+   "lift": 34
+  },
+  "barrel_table": {
+   "height": 58,
+   "lift": 36
+  },
+  "leaf_stool": {
+   "height": 46,
+   "lift": 28
+  },
+  "wicker_chair": {
+   "height": 68,
+   "lift": 23
+  },
+  "tulip_chair": {
+   "height": 72,
+   "lift": 23
+  },
+  "herb_box": {
+   "height": 46
+  },
+  "firefly_jar": {
+   "height": 28,
+   "glow": 22
+  },
+  "string_lights": {
+   "height": 34,
+   "glow": 40
+  },
+  "paper_lantern": {
+   "height": 62,
+   "glow": 28
+  },
+  "menu_board": {
+   "height": 66
+  },
+  "coat_stand": {
+   "height": 96
+  },
+  "tea_shelf": {
+   "height": 62
+  },
+  "gramophone": {
+   "height": 84
+  },
+  "fireplace": {
+   "height": 84,
+   "glow": 60
+  },
+  "red_rug": {
+   "height": 76,
+   "width": 146
+  },
+  "moss_rug": {
+   "height": 76,
+   "width": 146
+  },
+  "log_table": {
+   "height": 46,
+   "lift": 28
+  },
+  "garden_table": {
+   "height": 62,
+   "lift": 36
+  },
+  "parasol_table": {
+   "height": 112,
+   "lift": 46,
+   "top": 65
+  },
+  "oak_bench": {
+   "height": [
+    70,
+    118,
+    70,
+    118
+   ],
+   "lift": 24,
+   "deep": {
+    "lift": 30,
+    "arm": [
+     [
+      0,
+      0.3
+     ],
+     [
+      0.14,
+      0.49
+     ],
+     [
+      0.94,
+      0.49
+     ],
+     [
+      1,
+      0.55
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      0,
+      1
+     ]
+    ]
+   }
+  },
+  "bar_stool": {
+   "height": 62,
+   "lift": 46
+  },
+  "stump_seat": {
+   "height": 60,
+   "lift": 26
+  },
+  "moss_sofa": {
+   "height": [
+    72,
+    120,
+    72,
+    120
+   ],
+   "lift": 24,
+   "deep": {
+    "lift": 34,
+    "arm": [
+     [
+      0,
+      0.2
+     ],
+     [
+      0.1,
+      0.3
+     ],
+     [
+      0.2,
+      0.42
+     ],
+     [
+      0.35,
+      0.46
+     ],
+     [
+      0.6,
+      0.47
+     ],
+     [
+      0.75,
+      0.53
+     ],
+     [
+      0.87,
+      0.66
+     ],
+     [
+      0.9,
+      0.75
+     ],
+     [
+      0.92,
+      1
+     ],
+     [
+      0,
+      1
+     ]
+    ]
+   }
+  },
+  "armchair": {
+   "height": 74,
+   "lift": 24,
+   "deep": {
+    "lift": 36,
+    "arm": [
+     [
+      0,
+      0.12
+     ],
+     [
+      0.16,
+      0.17
+     ],
+     [
+      0.26,
+      0.4
+     ],
+     [
+      0.82,
+      0.385
+     ],
+     [
+      0.9,
+      0.43
+     ],
+     [
+      0.94,
+      0.54
+     ],
+     [
+      1,
+      0.6
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      0,
+      1
+     ]
+    ]
+   }
+  },
+  "swing_bench": {
+   "height": [
+    108,
+    156,
+    108,
+    156
+   ],
+   "lift": 28,
+   "deep": {
+    "lift": 38,
+    "arm": [
+     [
+      0.3,
+      0.2
+     ],
+     [
+      0.44,
+      0.2
+     ],
+     [
+      0.36,
+      0.65
+     ],
+     [
+      0.9,
+      0.655
+     ],
+     [
+      1,
+      1
+     ],
+     [
+      0,
+      1
+     ]
+    ]
+   }
+  },
+  "bunting": {
+   "height": 50
+  },
+  "embroidery": {
+   "height": 52
+  },
+  "umbrella_pot": {
+   "height": 66
+  },
+  "fish_bowl": {
+   "height": 32
+  },
+  "story_corner": {
+   "height": 88
+  },
+  "fountain": {
+   "height": 112
+  },
+  "flower_tub": {
+   "height": 66
+  },
+  "garden_lantern": {
+   "height": 96,
+   "glow": 62
+  },
+  "pumpkin_bed": {
+   "height": 70
+  },
+  "wardrobe": {
+   "height": 132
+  },
+  "big_coffee_machine": {
+   "height": [
+    138,
+    198,
+    138,
+    198
+   ]
+  },
+  "big_tea_station": {
+   "height": [
+    118,
+    188,
+    118,
+    188
+   ]
+  },
+  "big_bread_counter": {
+   "height": [
+    118,
+    184,
+    118,
+    184
+   ]
+  },
+  "big_oven": {
+   "height": [
+    146,
+    210,
+    146,
+    210
+   ]
+  },
+  "root_table": {
+   "height": 52,
+   "lift": 32
+  },
+  "toadstool_pouf": {
+   "height": 42,
+   "lift": 28
+  },
+  "glow_lamp": {
+   "height": 84,
+   "glow": 60
+  },
+  "amber_tree": {
+   "height": 104
+  },
+  "root_shelf": {
+   "height": 116
+  },
+  "crystals": {
+   "height": 60,
+   "glow": 30
+  },
+  "wishing_well": {
+   "height": 116
+  },
+  "old_piano": {
+   "height": 104
+  },
+  "lantern_arch": {
+   "height": 126,
+   "glow": 80
+  },
+  "harvest_wreath": {
+   "height": 86
+  },
+  "snow_globe": {
+   "height": 66
+  },
+  "ribbon_drum": {
+   "height": 66
+  },
+  "quilt_rack": {
+   "height": 70
+  },
+  "five_star_review": {
+   "height": 58
+  },
+  "clockwork_bird": {
+   "height": 78
+  },
+  "hatch": {
+   "height": 96
+  },
+  "golden_mushroom": {
+   "height": 66
+  }
+ },
+ "people": {
+  "pip": {
+   "stand": 88
+  },
+  "bramble": {
+   "stand": 72,
+   "sit": 66
+  },
+  "clover": {
+   "stand": 72,
+   "sit": 62
+  },
+  "moss": {
+   "stand": 60,
+   "sit": 58
+  },
+  "fern": {
+   "stand": 60,
+   "sit": 56
+  },
+  "mouse": {
+   "stand": 54,
+   "sit": 50
+  },
+  "duck": {
+   "stand": 58,
+   "sit": 54
+  },
+  "squirrel": {
+   "stand": 58,
+   "sit": 54
+  },
+  "owl": {
+   "stand": 58,
+   "sit": 54
+  },
+  "frog": {
+   "stand": 56,
+   "sit": 52
+  },
+  "mole": {
+   "stand": 56,
+   "sit": 52
+  },
+  "otter": {
+   "stand": 60,
+   "sit": 54
+  },
+  "courier": {
+   "stand": 78
+  },
+  "helper": {
+   "stand": 74
+  },
+  "bear": {
+   "stand": 82,
+   "sit": 74
+  },
+  "heron": {
+   "stand": 84,
+   "sit": 78
+  },
+  "raccoon": {
+   "stand": 62,
+   "sit": 58
+  }
+ },
+ "other": [
+  "grinder",
+  "handle",
+  "kettle",
+  "mug",
+  "spout",
+  "honey",
+  "cocoa",
+  "moss",
+  "mint",
+  "crate_acorns",
+  "crate_leaves",
+  "crate_bread",
+  "crate_flour",
+  "oven_mouth",
+  "bellows",
+  "loaf",
+  "slice",
+  "bread_knife",
+  "spreader",
+  "mushrooms",
+  "nuts",
+  "jam",
+  "butter",
+  "coin",
+  "star",
+  "roof",
+  "window",
+  "doormat",
+  "stones",
+  "grass",
+  "syrup",
+  "crate_fruit",
+  "crate_pumpkins",
+  "crate_dandelions",
+  "standing_order",
+  "hedge",
+  "paving",
+  "long_tray",
+  "big_trays",
+  "tiered_tray",
+  "handcart",
+  "evening",
+  "heart",
+  "roots",
+  "floor_root",
+  "kitchen_wall",
+  "doorway",
+  "pond",
+  "roof_lake", "ground_birch", "roof_birch", "ground_maple", "roof_maple", "ground_heath", "roof_heath", "ground_winter", "roof_winter", "ground_beach", "roof_beach"
+ ]
+}

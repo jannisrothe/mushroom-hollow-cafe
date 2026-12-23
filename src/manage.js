@@ -1,0 +1,171 @@
+// The Manage panel: team, menu and books.
+import { el } from './dom.js';
+import { EVENINGS, endingOf, hearts, past } from './evenings.js';
+import { feastOf, feastsOpen, resting } from './feasts.js';
+import { level } from './layout.js';
+import { newsOf, priceLevel, priceOf } from './menu.js';
+import { dressHelper, pictureUrl } from './pictures.js';
+import { stars } from './reputation.js';
+import { TRAINING, hasArea, wageOf } from './staff.js';
+
+const MENU_LEVEL = 6;
+const PRICES = ['low', 'fair', 'high'];
+
+// The lake café, with a capital at the start of a line.
+export const nameOf = (catalog, { place }) => catalog.place(place).name.replace(/^./, (a) => a.toUpperCase());
+export const menuOpen = (catalog, state) => level(catalog, state.renown) >= MENU_LEVEL;
+
+// open, redraw and button come from panels.js.
+export function createManage({ catalog, state, cafe, audio, changed, art, open, close, areas, redraw, button }) {
+  const { text } = catalog;
+  let tab = 'team';
+
+  const act = (action, focus) => {
+    const result = action() ?? { ok: true };
+    audio.play(result.ok ? 'ingredient' : 'tap');
+    if (result.ok) changed();
+    redraw(() => show(tab, result.ok ? null : text(result.why, { n: result.short })), focus);
+  };
+  const short = (cost, result) => (result.why === 'coins_short' ? { ...result, short: cost - state.coins } : result);
+  const jobName = (job) => text(`job_${job}`);
+
+  function face(id) {
+    dressHelper(catalog, art, id);
+    const image = art[`${id}_walk_0`];
+    const canvas = el('canvas', { width: 128, height: 128 });
+    const c = canvas.getContext('2d');
+    c.imageSmoothingEnabled = false;
+    const w = image.width / 4;
+    c.drawImage(image, w, 0, w, w, 0, 0, 128, 128);
+    return canvas;
+  }
+
+  function choice(label, options, value, pick, id) {
+    const select = el('select', { ariaLabel: label, onchange: () => pick(select.value) }, ...options.map(([key, name]) => el('option', { value: key, textContent: name })));
+    select.value = value;
+    select.dataset.id = id;
+    return select;
+  }
+
+  // What the manager got done today.
+  const deeds = () => {
+    const done = Object.entries(state.deeds).map(([what, n]) => text(`deed_${what}`, { n }));
+    return done.length ? text('deeds', { list: new Intl.ListFormat('en-GB').format(done) }) : text('deeds_none');
+  };
+  // What the manager looks after, each of it to switch on or off.
+  const duties = (name) => el('fieldset', { className: 'duties' }, el('legend', { textContent: text('managing', { name }) }), el('p', { textContent: deeds() }), ...Object.keys(state.managing).map((duty) => {
+    const box = el('input', { type: 'checkbox', checked: state.managing[duty], onchange: () => act(() => { state.managing[duty] = box.checked; }, `[data-id=duty-${duty}]`) });
+    box.dataset.id = `duty-${duty}`;
+    return el('label', {}, box, text(`managing_${duty}`));
+  }));
+
+  function team() {
+    const mine = state.staff.map((h) => {
+      const who = catalog.helper(h.id);
+      const cost = TRAINING[h.skill - 1];
+      const train = button(cost ? text('train', { n: cost }) : text('trained'), () => act(() => short(cost, cafe.team.train(h.id)), `[data-id=${TRAINING[h.skill] ? 'train' : 'job'}-${h.id}]`), cost && state.coins >= cost ? 'green' : '');
+      train.disabled = !cost;
+      train.dataset.id = `train-${h.id}`;
+      return el('div', { className: 'item helper' }, face(h.id), el('div', {},
+        el('h3', { textContent: `${who.name} · ${text('skill', { n: h.skill })}` }),
+        el('p', { textContent: `${text('favourite', { job: jobName(h.best).toLowerCase() })} ${h.job === 'serve' ? `${text('carries', { n: cafe.team.carries(h.id) })} ` : ''}${text('wage', { n: cafe.team.wage(h.id) })}` }),
+        choice(text('job_of', { name: who.name }), cafe.team.jobs().map((j) => [j, jobName(j)]), h.job, (job) => act(() => cafe.team.setJob(h.id, job), `[data-id=job-${h.id}]`), `job-${h.id}`), ...(hasArea(h) ? [button(h.area ? text('area_set', { n: cafe.team.covers(h.id).seats }) : text('area_set_all'), () => { close(); areas(h.id); }, 'small')] : []), ...(h.job === 'manage' ? [duties(who.name)] : [])), train);
+    });
+    const fee = cafe.team.fee();
+    const roles = cafe.team.applicants().map(({ job, id }) => {
+      const who = catalog.helper(id);
+      const hire = button(text('hire', { n: fee }), () => act(() => short(fee, cafe.team.hire(job)), `[data-id=hire-${job}]`), state.coins >= fee ? 'green' : '');
+      hire.dataset.id = `hire-${job}`;
+      return el('div', { className: 'item helper' }, face(id), el('div', {}, el('h3', { textContent: `${who.name} · ${jobName(job)}` }), el('p', { textContent: `${who.text} ${text(`role_${job}`)} ${text('wage', { n: wageOf(catalog, { skill: 1, job }) })}` })), hire);
+    });
+    return [el('p', { textContent: text(state.staff.length ? 'team_help' : 'team_empty') }), ...mine,
+      el('h3', { textContent: text('hire_title') }), ...roles];
+  }
+
+  function menu() {
+    if (!menuOpen(catalog, state)) return [el('p', { textContent: text('menu_locked', { n: MENU_LEVEL }) })];
+    return [el('p', { textContent: text('menu_help') }), ...state.recipes.map((id) => {
+      const recipe = catalog.recipe(id);
+      const off = state.off.includes(id);
+      const toggle = button(text(off ? 'off_menu' : 'on_menu'), () => act(() => cafe.menu.toggle(id), `[data-id=on-${id}]`), off ? '' : 'green');
+      toggle.dataset.id = `on-${id}`;
+      toggle.ariaPressed = String(!off);
+      return el('div', { className: `item${off ? ' off' : ''}` }, el('img', { src: pictureUrl(`dish_${id}`), alt: '' }), el('div', {},
+        el('h3', { textContent: `${recipe.name} · ${priceOf(catalog, state, id)} ${text('coins').toLowerCase()}` }),
+        choice(text('price_of', { name: recipe.name }), PRICES.map((p) => [p, text(`price_${p}`)]), priceLevel(state, id), (p) => act(() => cafe.menu.setPrice(id, p), `[data-id=price-${id}]`), `price-${id}`)), toggle);
+    })];
+  }
+
+  // How close each regular is to the next evening.
+  function regulars() {
+    const { stories, hearts: needed } = catalog.evenings;
+    const now = level(catalog, state.renown);
+    const rows = stories.filter(({ who }) => catalog.guest(who).level <= now).map(({ who, evenings }) => {
+      const { name, favourite } = catalog.guest(who);
+      const { done, leans } = past(state, who);
+      const n = hearts(state, who);
+      const next = needed[done];
+      const facts = [text(next === undefined ? 'hearts_now' : n >= next ? 'hearts_ready' : 'hearts_next', { n, name, next }), text('loves', { dish: catalog.recipe(favourite).name.toLowerCase() })];
+      if (done) facts.push(text('evenings_had', { n: done }));
+      if (done === EVENINGS) facts.push(`${endingOf(evenings.at(-1), leans).title}.`);
+      return el('div', { className: 'item' }, el('img', { src: pictureUrl(`${who}_sit_0`), alt: '' }), el('div', {}, el('h3', { textContent: name }), el('p', { textContent: facts.join(' ') })));
+    });
+    return rows.length && state.size > 1 ? [el('h3', { textContent: text('regulars') }), el('p', { textContent: text('hearts_help') }), ...rows] : [];
+  }
+
+  function books() {
+    const fact = (label, value) => [el('span', { textContent: label }), el('b', { textContent: value })];
+    const block = (title, ...facts) => [el('h3', { textContent: title }), el('div', { className: 'facts' }, ...facts.flat())];
+    const list = (counts) => Object.entries(counts).sort((a, b) => b[1] - a[1]).slice(0, 4).map(([id, n]) => fact(catalog.recipe(id).name, n));
+    const nodes = [];
+    const news = newsOf(catalog, state);
+    if (news) nodes.push(el('p', { textContent: news.text }));
+    nodes.push(...block(text('today'), fact(text('reputation'), `${stars(state.mood)} / 5`), fact(text('fills'), text('fills_of', { n: cafe.full(), seats: cafe.seats() })), fact(text('served'), state.today.served), fact(text('earned'), state.today.earned), fact(text('spent'), state.today.spent), ...(state.closed ? [] : [fact(text('wages_due'), cafe.team.wages())])));
+    if (state.others.length) nodes.push(...block(text('others_title'), ...state.others.map((c) => fact(nameOf(catalog, c), text('others_line', { stars: stars(c.mood), earned: c.today.earned })))));
+    const { last } = state;
+    if (last) nodes.push(...block(text('yesterday', { n: last.day }), fact(text('served'), last.served), fact(text('earned'), last.earned), fact(text('spent'), last.spent), fact(text('wages'), last.wages), fact(text('left_over'), last.earned - last.spent - last.wages)));
+    if (Object.keys(state.sold).length) nodes.push(...block(text('best_sellers'), ...list(state.sold)));
+    if (Object.keys(state.asked).length) nodes.push(...block(text('asked_for'), ...list(state.asked)));
+    nodes.push(...regulars());
+    return nodes;
+  }
+
+  function feasts() {
+    const { next, today, held } = state.feast;
+    const name = (id) => catalog.festivals.find((f) => f.id === id).name;
+    const wait = resting(state);
+    const now = today ? text('feasts_today', { name: name(today), n: state.today.served, goal: feastOf(catalog, state).goal })
+      : next ? text('feasts_next', { name: name(next) }) : wait ? text(wait > 1 ? 'feasts_wait' : 'feasts_wait_one', { n: wait }) : null;
+    return [el('p', { textContent: text('feasts_help') }), ...(now ? [el('p', { className: 'party', textContent: now })] : []), ...catalog.festivals.map((f) => {
+      const planned = next === f.id;
+      const host = button(planned ? text('feasts_cancel') : text('feasts_plan', { n: f.cost }), () => act(() => short(f.cost, planned ? cafe.feasts.cancel() : cafe.feasts.plan(f.id)), `[data-id=feast-${f.id}]`), !planned && !now && state.coins >= f.cost ? 'green' : '');
+      host.disabled = Boolean(now) && !planned;
+      host.dataset.id = `feast-${f.id}`;
+      const list = new Intl.ListFormat('en-GB').format(f.likes.map((s) => text(`likes_${s}`)));
+      const times = held[f.id];
+      return el('div', { className: 'item' }, el('img', { src: pictureUrl(`${f.prize}_0`), alt: '' }), el('div', {}, el('h3', { textContent: f.name }), el('p', { textContent: f.about }),
+        el('p', { textContent: [text('feasts_likes', { list, goal: f.goal, reward: f.reward }), times ? text(times > 1 ? 'feasts_held' : 'feasts_held_one', { n: times }) : text('feasts_prize', { prize: catalog.item(f.prize).name.toLowerCase() }), ...(state.placed.some((p) => f.likes.includes(catalog.station(p.item))) ? [] : [text('feasts_missing')])].join(' ') })), host);
+    })];
+  }
+
+  function show(which = tab, error = null) {
+    tab = which;
+    state.fresh = state.fresh.filter((g) => g !== tab);
+    if (tab === 'menu' && menuOpen(catalog, state)) state.did.menu = true;
+    if (tab === 'books' && state.last) state.last.seen = true;
+    const tabs = el('div', { className: 'tabs', role: 'tablist' }, ...['team', 'menu', ...(feastsOpen(state) ? ['feasts'] : []), 'books'].map((name) => {
+      const b = button(text(name), () => {
+        audio.play('tap');
+        redraw(() => show(name), '[aria-selected=true]', true);
+      }, state.fresh.includes(name) ? 'badge' : '');
+      b.dataset.badge = text('new');
+      b.role = 'tab';
+      b.ariaSelected = String(name === tab);
+      return b;
+    }));
+    const nodes = [tabs, ...{ team, menu, feasts, books }[tab]()];
+    if (error) nodes.push(el('div', { className: 'bought error', role: 'alert', textContent: error }));
+    open(`${text(tab)} · ${state.coins} ${text('coins').toLowerCase()}`, nodes);
+  }
+  return show;
+}
