@@ -15,6 +15,12 @@ const PRICES = ['low', 'fair', 'high'];
 export const nameOf = (catalog, { place }) => catalog.place(place).name.replace(/^./, (a) => a.toUpperCase());
 export const menuOpen = (catalog, state) => level(catalog, state.renown) >= MENU_LEVEL;
 
+// What guests asked for most and could not have.
+export const askedFor = (catalog, state) => {
+  const list = Object.entries(state.asked).sort((a, b) => b[1] - a[1]).slice(0, 4);
+  return list.length ? [el('h3', { textContent: catalog.text('asked_for') }), el('div', { className: 'facts' }, ...list.flatMap(([id, n]) => [el('span', { textContent: catalog.recipe(id).name }), el('b', { textContent: n })]))] : [];
+};
+
 // open, redraw and button come from panels.js.
 export function createManage({ catalog, state, cafe, audio, changed, art, open, close, areas, redraw, button }) {
   const { text } = catalog;
@@ -125,8 +131,7 @@ export function createManage({ catalog, state, cafe, audio, changed, art, open, 
     const { last } = state;
     if (last) nodes.push(...block(text('yesterday', { n: last.day }), fact(text('served'), last.served), fact(text('earned'), last.earned), fact(text('spent'), last.spent), fact(text('wages'), last.wages), fact(text('left_over'), last.earned - last.spent - last.wages)));
     if (Object.keys(state.sold).length) nodes.push(...block(text('best_sellers'), ...list(state.sold)));
-    if (Object.keys(state.asked).length) nodes.push(...block(text('asked_for'), ...list(state.asked)));
-    nodes.push(...regulars());
+    nodes.push(...askedFor(catalog, state), ...regulars());
     return nodes;
   }
 

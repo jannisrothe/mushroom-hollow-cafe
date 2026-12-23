@@ -1,7 +1,7 @@
 // The pop-ups: shop, pantry, settings, and the cards for levels and closing time.
 import { el } from './dom.js';
 import { costOf, lacks, level, mostOf, owned } from './layout.js';
-import { createManage, nameOf } from './manage.js';
+import { askedFor, createManage, nameOf } from './manage.js';
 import { createPlan } from './plan-panel.js';
 import { pictureUrl, stockUrl } from './pictures.js';
 import { nextEvening } from './evenings.js';
@@ -112,7 +112,8 @@ export function createPanels(game) {
     return el('div', { className: `item${locked ? ' locked' : ''}` }, face, el('div', {}, name, el('p', { textContent: info })), side);
   }
 
-  function shop({ bought = null, error = null } = {}) {
+  function shop({ bought = null, error = null, group: to = tab } = {}) {
+    tab = to;
     state.fresh = state.fresh.filter((g) => g !== tab);
     const tabs = el('div', { className: 'tabs', role: 'tablist' }, ...GROUPS.map((group) => {
       const b = button(text(`tab_${group}`), () => {
@@ -127,7 +128,7 @@ export function createPanels(game) {
       b.ariaSelected = String(group === tab);
       return b;
     }));
-    const nodes = [tabs, ...(tab === 'buildings' && catalog.room.lowers.length ? [button(text('plan_open'), () => { audio.play('tap'); plan.arrange(); }, 'honey')] : []), el('div', {}, ...catalog.items.filter((i) => i.price && i.group === tab).sort((a, b) => a.level - b.level).map(row))];
+    const nodes = [tabs, ...(tab === 'buildings' && catalog.room.lowers.length ? [button(text('plan_open'), () => { audio.play('tap'); plan.arrange(); }, 'honey')] : []), ...(tab === 'recipes' ? askedFor(catalog, state) : []), el('div', {}, ...catalog.items.filter((i) => i.price && i.group === tab).sort((a, b) => a.level - b.level).map(row))];
     if (error) nodes.push(el('div', { className: 'bought error', role: 'alert', textContent: error }));
     if (bought) {
       const line = el('div', { className: 'bought', role: 'status' }, el('span', { textContent: text('bought', { name: bought.name }) }));
@@ -201,7 +202,7 @@ export function createPanels(game) {
     return open(text('settings'), [el('div', { className: 'stack' },
       button(text(audio.muted ? 'sound_off' : 'sound_on'), () => { audio.setMuted(!audio.muted); game.keepSound(); settings(); }),
       button(text(state.notesOff ? 'notes_off' : 'notes_on'), () => { state.notesOff = !state.notesOff; game.changed(); settings(); }),
-      button(text('replay'), () => { Object.assign(state, { steps: 0, did: {}, notesOff: false }); game.changed(); close(); })),
+      button(text('replay'), () => { Object.assign(state, { steps: 0, did: {}, notesOff: false, hushed: [] }); game.changed(); close(); })),
     el('h3', { textContent: text('save_code') }), el('p', { textContent: text('save_code_help') }), code, note,
     el('div', { className: 'row' }, button(text('copy'), () => {
       code.value = save.code(state);

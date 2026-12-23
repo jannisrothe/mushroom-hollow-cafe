@@ -184,10 +184,10 @@ function play({ sprites, ...data }, catalog, art) {
     $('#say').hidden = true;
     evening.start();
   };
-  const act = (panel) => {
+  const act = (panel, tab) => {
     if (!panel) say(whatNow(catalog, state).text, 7);
     if (panel === 'pantry') panels.pantry();
-    if (panel === 'shop') panels.shop();
+    if (panel === 'shop') panels.shop({ group: tab });
     if (['team', 'menu', 'books'].includes(panel)) panels.manage(panel);
     if (panel === 'decorate') openDecorate();
     if (panel === 'areas') openAreas();
@@ -232,7 +232,7 @@ function play({ sprites, ...data }, catalog, art) {
     // With many cafés that would never stop. Their list and the books tell it too.
     else if (state.others.length < 4) say(text('other_day', { place: catalog.place(event.from.place).name, ...event.summary, stars: stars(event.from.mood) }), 8);
   }
-  const guide = createGuide(catalog, state, art, { audio, act });
+  const guide = createGuide(catalog, state, art, { audio, act, changed: store });
 
   $('#shop').onclick = () => act('shop');
   $('#manage').onclick = () => panels.manage();

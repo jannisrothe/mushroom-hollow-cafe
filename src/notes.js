@@ -9,6 +9,7 @@ import { brought, full, jobs, managed, uncovered } from './staff.js';
 export const LOW = 5;
 const ORDER = [['greet', 'order'], ['make', 'make'], ['serve', 'serve'], ['collect', 'collect'], ['stock', 'crate'], ['shop', 'buy'], ['place', 'place']];
 const STOCK_STEP = 4;
+const SHOP_STEP = 5;
 
 const pieceOf = (catalog, state, item) => state.placed.find((p) => p.item === item || catalog.station(p.item) === item)?.id;
 const usedStocks = (catalog, state) => [...new Set(onMenu(state).map(catalog.recipe).filter((r) => pieceOf(catalog, state, r.station)).flatMap((r) => r.uses))];
@@ -29,12 +30,13 @@ function wanted(catalog, state) {
 function news(catalog, state) {
   const now = level(catalog, state.renown);
   const at = (item) => (item.level ?? 1) <= now && (item.price ?? item.fee) <= state.coins;
-  if (!state.size) return at(catalog.item('busy_cafe')) ? ['build', 'shop'] : null;
-  if (!state.staff.length && !state.did.hire) return catalog.fees[0] <= state.coins ? ['hire', 'manage'] : null;
-  if (!owning(catalog, state, 'oven')) return at(catalog.item('oven')) ? ['oven', 'shop'] : null;
-  if (now >= 6 && !state.did.menu) return ['menu', 'manage'];
-  if (now >= 10 && state.size < 2) return at(catalog.item('big_building')) ? ['grow', 'shop'] : null;
-  if (now >= 15 && state.size === 2) return at(catalog.item('root_room')) ? ['deep', 'shop'] : null;
+  const open = (key) => !state.hushed.includes(key);
+  if (!state.size) return open('build') && at(catalog.item('busy_cafe')) ? ['build', 'shop'] : null;
+  if (!state.staff.length && !state.did.hire && open('hire')) return catalog.fees[0] <= state.coins ? ['hire', 'manage'] : null;
+  if (!owning(catalog, state, 'oven') && open('oven')) return at(catalog.item('oven')) ? ['oven', 'shop'] : null;
+  if (now >= 6 && !state.did.menu && open('menu')) return ['menu', 'manage'];
+  if (now >= 10 && state.size < 2 && open('grow')) return at(catalog.item('big_building')) ? ['grow', 'shop'] : null;
+  if (now >= 15 && state.size === 2 && open('deep')) return at(catalog.item('root_room')) ? ['deep', 'shop'] : null;
   return null;
 }
 
@@ -44,11 +46,14 @@ export function advance(catalog, state) {
 
 export function step(catalog, state) {
   if (state.notesOff) return null;
-  if (state.steps >= ORDER.length) {
+  const [name] = ORDER[state.steps] ?? [];
+  const closed = state.hushed.includes(name);
+  // Whoever doesn't want to go shopping still hears what else is new.
+  if (!name || (closed && state.steps >= SHOP_STEP)) {
     const [key, button] = news(catalog, state) ?? [];
     return key ? { key, text: catalog.text(`step_${key}`), point: { button } } : null;
   }
-  const [name] = ORDER[state.steps];
+  if (closed) return null;
   if (state.closed && ['greet', 'make', 'serve', 'collect'].includes(name)) return null;
   const show = (point, text = `step_${name}`, values = {}) => ({ key: name, text: catalog.text(text, values), point });
   const guest = (...states) => state.guests.find((g) => states.includes(g.state));
@@ -75,7 +80,7 @@ const undone = (catalog, state) => state.guests.filter((g) => g.state === 'waiti
 
 export function alerts(catalog, state) {
   const list = [];
-  const add = (key, panel, values) => list.push({ key, text: catalog.text(key, values), panel });
+  const add = (key, panel, values, tab) => list.push({ key, text: catalog.text(key, values), panel, tab });
   const short = usedStocks(catalog, state).filter((s) => !onTheWay(state, s));
   const names = (stocks) => new Intl.ListFormat('en-GB').format(stocks.map((s) => catalog.stock[s].name.toLowerCase()));
   const gone = short.filter((s) => state.stock[s] === 0);
@@ -86,7 +91,7 @@ export function alerts(catalog, state) {
     if (available(catalog, { ...state, off: [] }).length) add('menu_empty', 'menu');
     else if (lost.every((s) => !pieceOf(catalog, state, s))) add('no_station', stationPanel(catalog, state, lost[0]), { name: catalog.item(lost[0]).name.toLowerCase() });
   }
-  const low = short.filter((s) => state.stock[s] > 0 && state.stock[s] <= LOW && (s !== 'acorns' || state.notesOff || state.steps > STOCK_STEP));
+  const low = short.filter((s) => state.stock[s] > 0 && state.stock[s] <= LOW && (s !== 'acorns' || state.notesOff || state.hushed.includes('stock') || state.steps > STOCK_STEP));
   if (low.length) add('low', 'pantry', { name: names(low) });
   if (state.guests.some((g) => late(g) > 1) && available(catalog, state).length) add('slow', null);
   if (state.size) {
@@ -100,9 +105,14 @@ export function alerts(catalog, state) {
     if (state.guests.filter((g) => g.state === 'seated').length >= 4 && available(catalog, state).length) add('asking', 'team');
     const alone = uncovered(catalog, state).length;
     if (alone) add(alone > 1 ? 'uncovered' : 'uncovered_one', 'areas', { n: alone });
-    const offered = available(catalog, state).map((r) => r.id);
-    const [asked] = Object.entries(state.asked).filter(([id, n]) => n >= 3 && !offered.includes(id)).sort((a, b) => b[1] - a[1]);
-    if (asked) add('asked', state.off.includes(asked[0]) ? 'menu' : !state.recipes.includes(asked[0]) ? 'shop' : pieceOf(catalog, state, catalog.recipe(asked[0]).station) ? 'pantry' : stationPanel(catalog, state, catalog.recipe(asked[0]).station), { name: catalog.recipe(asked[0]).name.toLowerCase() });
+  }
+  const offered = available(catalog, state).map((r) => r.id);
+  const [asked] = Object.entries(state.asked).filter(([id, n]) => n >= 3 && !offered.includes(id)).sort((a, b) => b[1] - a[1]);
+  if (asked) {
+    const { name, station } = catalog.recipe(asked[0]);
+    add('asked', state.off.includes(asked[0]) ? 'menu' : !state.recipes.includes(asked[0]) ? 'shop' : pieceOf(catalog, state, station) ? 'pantry' : stationPanel(catalog, state, station), { name: name.toLowerCase() }, owning(catalog, state, station) ? 'recipes' : 'equipment');
+  }
+  if (state.size) {
     const shut = state.others.find((c) => c.closed && !managed(c));
     const lacking = state.others.find((c) => managed(c) && !jobs(catalog, { ...c, size: state.size, storeroom: {} }).every((job) => ['manage', 'off'].includes(job) || c.staff.some((h) => h.job === job)));
     if (shut) add('other_alone', 'travel', { place: catalog.place(shut.place).name });

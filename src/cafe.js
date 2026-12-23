@@ -197,7 +197,8 @@ export function createCafe(catalog, state, { random = Math.random } = {}) {
     }
     if (missed) state.asked[missed] = (state.asked[missed] ?? 0) + 1;
     feel(g, waitOver(g));
-    Object.assign(g, { state: 'waiting', waited: 0, wants: recipes.map((r) => r.id), missed: g.missed ?? missed });
+    // In the small café a wish is only a wish. Later on it counts when they leave.
+    Object.assign(g, { state: 'waiting', waited: 0, wants: recipes.map((r) => r.id), missed: g.missed ?? (state.size ? missed : null) });
     state.did.order = true;
     tell('order', { who: g.who, by: by?.id });
     if (by) return undefined;

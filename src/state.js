@@ -69,6 +69,8 @@ export function newState(catalog) {
     did: {},
     fresh: [],
     notesOff: false,
+    // Notes from Old Moss that were closed.
+    hushed: [],
     today: { served: 0, earned: 0, spent: 0 },
   };
 }

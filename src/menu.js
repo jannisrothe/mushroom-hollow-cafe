@@ -35,10 +35,10 @@ export function choose(catalog, state, random, round = 1, who = null) {
   const enough = (r) => r.uses.every((s) => state.stock[s] > Number(first.uses.includes(s)));
   const beside = can.filter((r) => Boolean(r.food) !== Boolean(first.food) && enough(r));
   if (round === 1 && beside.length && random() < BOTH) recipes.push(pickFrom(catalog, state, random, beside));
-  if (!state.size || round > 1 || random() >= ASKS) return { recipes, missed: null };
   const now = level(catalog, state.renown);
   const wished = catalog.items.filter((i) => i.recipe && i.level <= now && !can.some((r) => r.id === i.id));
-  return { recipes, missed: wished[Math.floor(random() * wished.length)]?.id ?? null };
+  if (round > 1 || !wished.length || random() >= ASKS) return { recipes, missed: null };
+  return { recipes, missed: wished[Math.floor(random() * wished.length)]?.id };
 }
 
 const busy = (catalog, state) => newsOf(catalog, state)?.busy ?? 1;

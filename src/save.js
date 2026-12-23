@@ -111,6 +111,7 @@ function unpack(all, raw, before = []) {
     steps: count(raw.steps),
     did: isObject(raw.did) ? raw.did : {},
     notesOff: raw.notesOff === true,
+    hushed: raw.hushed?.filter?.((key) => typeof key === 'string') ?? [],
     today: Object.fromEntries(Object.keys(fresh.today).map((k) => [k, count(raw.today?.[k])])),
     // Older saves know fewer ingredients.
     stock: Object.fromEntries(Object.keys(catalog.stock).map((k) => [k, k in raw.stock ? count(raw.stock[k]) : 10])),

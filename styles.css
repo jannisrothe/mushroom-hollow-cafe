@@ -72,6 +72,7 @@ button:disabled { color: #9a8069; background: var(--soft); cursor: default; }
 }
 #say { max-width: 520px; text-align: center; font-weight: 600; }
 #note { display: flex; align-items: center; gap: 12px; max-width: 520px; padding: 10px 16px 13px 10px; }
+#note button { flex: none; align-self: start; min-width: 44px; margin-left: auto; font-size: 20px; line-height: 1; }
 #note canvas { width: 56px; height: 56px; flex: none; background: var(--soft); }
 #bar, .tools { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; }
 .badge::after { content: attr(data-badge); margin-left: 8px; padding: 1px 6px 2px; background: var(--honey); color: var(--ink); font-size: 12px; }
