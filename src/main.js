@@ -43,7 +43,7 @@ const tabStorage = {
 };
 
 async function readData() {
-  const names = ['items', 'recipes', 'guests', 'text', 'levels', 'managing', 'evenings', 'festivals', 'sprites'];
+  const names = ['items', 'recipes', 'guests', 'text', 'levels', 'managing', 'evenings', 'festivals', 'looks', 'sprites'];
   const files = await Promise.all(names.map(async (name) => {
     const response = await fetch(`data/${name}.json`);
     if (!response.ok) throw new Error(name);
@@ -102,11 +102,12 @@ function play({ sprites, ...data }, catalog, art) {
 
   // ---------- talking ----------
   function talk({ guest, who, name, chat }) {
-    const image = art[`${who}_sit_0`];
+    const image = view.face({ id: guest, who, name });
     const c = $('#talk canvas').getContext('2d');
     c.imageSmoothingEnabled = false;
     c.clearRect(0, 0, 168, 168);
-    const side = Math.min(image.width, image.height);
+    // With a hat a little more fits in.
+    const side = Math.min(image.width, image.height) + (image.headroom ?? 0) * image.height * 0.7;
     c.drawImage(image, (image.width - side) / 2, 0, side, side, 6, 10, 156, 156);
     $('#talk strong').textContent = name;
     const show = (line, buttons) => {
@@ -325,7 +326,7 @@ function play({ sprites, ...data }, catalog, art) {
     if (!mouse) return;
     let hand = null;
     if (decorate.open) hand = decorate.show.ghost ? 'hold' : view.thingAt(...mouse, ['piece']) && 'grab';
-    else if (areas.open) hand = areas.held ? 'hold' : view.thingAt(...mouse, ['helper']) || areas.onStation(...mouse) ? 'point' : areas.over(...mouse) && 'grab';
+    else if (areas.open) hand = areas.held ? 'hold' : view.thingAt(...mouse, ['helper']) || areas.onPiece(...mouse) ? 'point' : areas.over(...mouse) && 'grab';
     else if (!busy()) hand = handFor(catalog, state, view.thingAt(...mouse));
     $('#room').style.cursor = hands[hand] ?? '';
   }
@@ -333,6 +334,7 @@ function play({ sprites, ...data }, catalog, art) {
     free: () => !busy(),
     hover(at) {
       mouse = at;
+      if (decorate.open) decorate.hover(at);
       showHand();
     },
     tap(x, y) {

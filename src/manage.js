@@ -6,7 +6,7 @@ import { level } from './layout.js';
 import { newsOf, priceLevel, priceOf } from './menu.js';
 import { dressHelper, pictureUrl } from './pictures.js';
 import { stars } from './reputation.js';
-import { TRAINING, hasArea, hasPlace, postsOf, wageOf } from './staff.js';
+import { TRAINING, hasArea, hasPlace, perks, postsOf, tablesOf, wageOf } from './staff.js';
 
 const MENU_LEVEL = 6;
 const PRICES = ['low', 'fair', 'high'];
@@ -69,7 +69,18 @@ export function createManage({ catalog, state, cafe, audio, changed, art, open, 
   function placeOf(h) {
     const n = postsOf(catalog, state, h).length;
     if (!hasArea(h)) return n ? text(n > 1 ? 'posts_set' : 'posts_set_one', { n }) : text('posts_set_all');
-    return h.area ? text('area_set', { n: cafe.team.covers(h.id).seats }) : text('area_set_all');
+    const { tables, seats } = cafe.team.covers(h.id);
+    return tablesOf(catalog, state, h).length ? text(tables === 1 ? 'tables_set_one' : 'tables_set', { n: tables, seats }) : text('tables_set_all');
+  }
+
+  // What somebody is like now, and after the next training.
+  function skills(h) {
+    if (h.job === 'off') return [];
+    const line = (n) => {
+      const { quick, walk, good, tip, carries, seats } = perks(catalog, state, h, n);
+      return text(`perks_${h.job === 'drinks' ? 'kitchen' : h.job}${n > 1 ? '' : '_first'}`, { quick, walk, good, tip, carries, seats });
+    };
+    return [text('perks_now', { list: line(h.skill) }), ...(TRAINING[h.skill - 1] ? [text('perks_next', { n: h.skill + 1, wage: perks(catalog, state, h, h.skill + 1).wage, list: line(h.skill + 1) })] : [])].map((textContent) => el('p', { className: 'perks', textContent }));
   }
 
   function team() {
@@ -81,7 +92,7 @@ export function createManage({ catalog, state, cafe, audio, changed, art, open, 
       train.dataset.id = `train-${h.id}`;
       return el('div', { className: 'item helper' }, face(h.id), el('div', {},
         el('h3', { textContent: `${who.name} · ${text('skill', { n: h.skill })}` }),
-        el('p', { textContent: `${text('favourite', { job: jobName(h.best).toLowerCase() })} ${h.job === 'serve' ? `${text('carries', { n: cafe.team.carries(h.id) })} ` : ''}${text('wage', { n: cafe.team.wage(h.id) })}` }),
+        el('p', { textContent: `${text('favourite', { job: jobName(h.best).toLowerCase() })} ${text('wage', { n: cafe.team.wage(h.id) })}` }), ...skills(h),
         choice(text('job_of', { name: who.name }), cafe.team.jobs().map((j) => [j, jobName(j)]), h.job, (job) => act(() => cafe.team.setJob(h.id, job), `[data-id=job-${h.id}]`), `job-${h.id}`), ...(hasPlace(h) ? [button(placeOf(h), () => { close(); areas(h.id); }, 'small')] : []), ...(h.job === 'manage' ? [duties(who.name)] : [])), train);
     });
     const fee = cafe.team.fee();
@@ -134,10 +145,14 @@ export function createManage({ catalog, state, cafe, audio, changed, art, open, 
     const news = newsOf(catalog, state);
     if (news) nodes.push(el('p', { textContent: news.text }));
     nodes.push(...block(text('today'), fact(text('reputation'), `${stars(state.mood)} / 5`), fact(text('fills'), text('fills_of', { n: cafe.full(), seats: cafe.seats() })), fact(text('served'), state.today.served), fact(text('earned'), state.today.earned), fact(text('spent'), state.today.spent), ...(state.closed ? [] : [fact(text('wages_due'), cafe.team.wages())])));
+    // Before the first dish of the day the last day still says something.
+    const some = (counts) => Object.keys(counts ?? {}).length > 0;
+    if (some(state.today.sold)) nodes.push(...block(text('best_today'), ...list(state.today.sold)));
+    else if (some(state.last?.sold)) nodes.push(...block(text('best_day', { n: state.last.day }), ...list(state.last.sold)));
+    if (some(state.sold)) nodes.push(...block(text('best_sellers'), ...list(state.sold)));
     if (state.others.length) nodes.push(...block(text('others_title'), ...state.others.map((c) => fact(nameOf(catalog, c), text('others_line', { stars: stars(c.mood), earned: c.today.earned })))));
     const { last } = state;
     if (last) nodes.push(...block(text('yesterday', { n: last.day }), fact(text('served'), last.served), fact(text('earned'), last.earned), fact(text('spent'), last.spent), fact(text('wages'), last.wages), fact(text('left_over'), last.earned - last.spent - last.wages)));
-    if (Object.keys(state.sold).length) nodes.push(...block(text('best_sellers'), ...list(state.sold)));
     nodes.push(...askedFor(catalog, state), ...regulars());
     return nodes;
   }

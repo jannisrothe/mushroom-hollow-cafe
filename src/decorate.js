@@ -4,12 +4,18 @@ import { el } from './dom.js';
 import { iconOf } from './panels.js';
 
 const $ = (s) => document.querySelector(s);
+// So many cells higher than its place on the floor.
+const TOP = 1;
 
 export function createDecorate({ catalog, state, layout, view, audio, changed, closed }) {
   const text = catalog.text;
   let open = false;
   let selected = null;
+  // What is on its way to a new place. fresh: straight from the storeroom, it stays at the pointer until it is put down.
   let held = null;
+
+  // Where the mouse is in the room. A finger is nowhere until it touches.
+  let at = null;
 
   const find = (id) => state.placed.find((p) => p.id === id);
   function say(message, bad = false) {
@@ -19,6 +25,7 @@ export function createDecorate({ catalog, state, layout, view, audio, changed, c
 
   // What is worth knowing about the selected thing.
   function describe() {
+    if (held?.fresh) return held.why ? say(text(held.why), true) : say(text('put_down', { name: catalog.item(held.piece.item).name }));
     const piece = find(selected);
     if (!piece) return say(text('decorate_help'));
     const item = catalog.item(piece.item);
@@ -28,13 +35,14 @@ export function createDecorate({ catalog, state, layout, view, audio, changed, c
   }
 
   function refresh() {
-    const item = selected && find(selected) ? catalog.item(find(selected).item) : null;
+    const fresh = held?.fresh;
+    const item = fresh ? catalog.item(held.piece.item) : selected && find(selected) ? catalog.item(find(selected).item) : null;
     const tool = (name) => $(`[data-tool=${name}]`);
     tool('turn').disabled = !item?.turns;
     tool('putAway').disabled = !item;
-    tool('sell').disabled = !item?.price;
+    tool('sell').disabled = !item?.price || Boolean(fresh);
     tool('sell').textContent = text('sell', { n: item?.price ? Math.floor(item.price / 2) : 0 });
-    const things = Object.entries(state.storeroom).map(([id, n]) => el('button', { title: catalog.item(id).name, ariaLabel: `${catalog.item(id).name}, ${n}`, onclick: () => take(id) },
+    const things = Object.entries(state.storeroom).map(([id, n]) => el('button', { title: catalog.item(id).name, ariaLabel: `${catalog.item(id).name}, ${n}`, ariaPressed: String(Boolean(fresh) && held.piece.item === id), onclick: () => take(id) },
       el('img', { src: iconOf(catalog.item(id)), alt: '' }), ...(n > 1 ? [el('span', { textContent: n })] : [])));
     $('#store').replaceChildren(...(things.length ? things : [el('p', { textContent: text('storeroom_empty') })]));
   }
@@ -54,12 +62,49 @@ export function createDecorate({ catalog, state, layout, view, audio, changed, c
     return result;
   }
 
-  // Out of the storeroom and straight into a free spot, ready to be moved.
-  function take(id) {
-    const spot = layout.spot(id, view.middle());
-    if (!spot) return say(text(catalog.item(id).layer === 'top' ? 'no_table_free' : 'no_spot'), true);
-    view.cam.free = false;
-    return after(layout.place(id, spot.x, spot.y, spot.dir, spot.on));
+  // Out of the storeroom and to the pointer. Nothing is placed yet. dir: how the last one of its kind stood.
+  function take(id, dir = 0, turned = false) {
+    selected = null;
+    held = { fresh: true, turned, piece: { id: 0, item: id, x: 0, y: 0, dir, on: null }, why: null };
+    view.cam.free = true;
+    carry(at ?? view.middle().map((v) => v * CELL));
+    refresh();
+  }
+  // Its middle goes to where the pointer is, in the room.
+  function carry([wx, wy]) {
+    const { piece } = held;
+    const { w, d } = area(catalog, piece);
+    const { layer } = catalog.item(piece.item);
+    const [x, y] = [wx / CELL, wy / CELL];
+    if (layer === 'wall') return hold(Math.round(x - w / 2), wallAt(catalog.room, x, y));
+    // The top of a table is drawn above the cells it stands on.
+    const table = layer === 'top' && state.placed.filter((p) => catalog.item(p.item).table).map((p) => area(catalog, p)).find((t) => x >= t.x && x <= t.x + t.w && y >= t.y - TOP && y <= t.y + t.d);
+    if (!table) return hold(Math.round(x - w / 2), Math.round(y - d / 2));
+    const on = (v, from, room) => Math.max(from, Math.min(from + room, Math.round(v)));
+    return hold(on(x - w / 2, table.x, table.w - w), on(y + TOP / 2 - d / 2, table.y, table.d - d));
+  }
+  function hold(x, y) {
+    const { piece } = held;
+    Object.assign(piece, { x, y });
+    piece.on = onTable(piece);
+    if (!held.turned) piece.dir = layout.facing(piece);
+    held.why = layout.check(piece);
+    describe();
+  }
+  // Down where it is, when it fits there. With more of its kind the next one follows.
+  function putDown() {
+    const { piece, turned, why } = held;
+    if (why) return after({ ok: false, why });
+    held = null;
+    const result = after(layout.place(piece.item, piece.x, piece.y, piece.dir, piece.on));
+    if (result.ok && state.storeroom[piece.item]) take(piece.item, piece.dir, turned);
+    return result;
+  }
+  function letGo() {
+    held = null;
+    audio.play('clear');
+    describe();
+    refresh();
   }
 
   const onTable = (piece) => {
@@ -72,8 +117,16 @@ export function createDecorate({ catalog, state, layout, view, audio, changed, c
   };
 
   const tools = {
-    turn: () => after(layout.turn(selected)),
-    putAway: () => after(layout.putAway(selected), 'clear'),
+    turn: () => {
+      if (!held?.fresh) return after(layout.turn(selected));
+      const { piece } = held;
+      if (!catalog.item(piece.item).turns) return undefined;
+      piece.dir = (piece.dir + 1) % 4;
+      held.turned = true;
+      audio.play('ingredient');
+      return hold(piece.x, piece.y);
+    },
+    putAway: () => (held?.fresh ? letGo() : after(layout.putAway(selected), 'clear')),
     sell: () => after(layout.sell(selected), 'end'),
     undo: () => {
       const { ok } = layout.undo();
@@ -92,8 +145,12 @@ export function createDecorate({ catalog, state, layout, view, audio, changed, c
   for (const [name, act] of Object.entries(tools)) $(`[data-tool=${name}]`).onclick = act;
 
   function nudge([dx, dy]) {
+    if (held?.fresh) {
+      view.cam.free = false;
+      return hold(held.piece.x + dx, held.piece.y + dy);
+    }
     const piece = find(selected);
-    if (!piece) return;
+    if (!piece) return undefined;
     view.cam.free = false;
     // Hop over whatever is in the way.
     for (let n = 1; n < Math.max(catalog.room.w - catalog.room.left, catalog.room.d - catalog.room.top); n++) {
@@ -101,10 +158,10 @@ export function createDecorate({ catalog, state, layout, view, audio, changed, c
       next.on = onTable(next);
       if (!layout.check(next)) {
         after(layout.move(piece.id, next.x, next.y, next.dir, next.on), 'tap');
-        return;
+        return undefined;
       }
     }
-    after({ ok: false, why: layout.check({ ...piece, x: piece.x + dx, y: piece.y + dy }) ?? 'outside' });
+    return after({ ok: false, why: layout.check({ ...piece, x: piece.x + dx, y: piece.y + dy }) ?? 'outside' });
   }
 
   return {
@@ -112,13 +169,13 @@ export function createDecorate({ catalog, state, layout, view, audio, changed, c
       return open;
     },
     get show() {
-      const piece = find(selected);
+      const piece = held?.fresh ? held.piece : find(selected);
       const box = piece && area(catalog, piece);
       return { selected, target: box ? [box.x + box.w / 2, box.y + box.d / 2] : null, ghost: held?.piece ?? null, bad: Boolean(held?.why) };
     },
     start(id = null) {
       open = true;
-      selected = null;
+      selected = held = at = null;
       view.cam.free = false;
       layout.begin();
       $('#decor').hidden = false;
@@ -126,16 +183,33 @@ export function createDecorate({ catalog, state, layout, view, audio, changed, c
       refresh();
       if (id) take(id);
     },
+    hover(mouse) {
+      if (!mouse) return;
+      at = view.toWorld(...mouse);
+      if (held?.fresh) carry(at);
+    },
     tap(x, y) {
       view.cam.free = true;
+      if (held?.fresh) {
+        carry(view.toWorld(x, y));
+        putDown();
+        return;
+      }
       selected = view.thingAt(x, y, ['piece'])?.ref.id ?? null;
       describe();
       refresh();
     },
     dragStart(x, y) {
       view.cam.free = true;
+      if (held?.fresh) {
+        // A finger takes hold of it. The mouse has it already, so that moves the room.
+        const { x: px, y: py, w, d } = area(catalog, held.piece);
+        const [cx, cy] = view.toWorld(x, y).map((v) => v / CELL);
+        held.dragged = !at && cx > px - 2 && cx < px + w + 2 && cy > py - 3 && cy < py + d + 2;
+        return undefined;
+      }
       const piece = view.thingAt(x, y, ['piece'])?.ref;
-      if (!piece) return;
+      if (!piece) return undefined;
       selected = piece.id;
       refresh();
       const why = layout.check(piece);
@@ -145,7 +219,8 @@ export function createDecorate({ catalog, state, layout, view, audio, changed, c
       return undefined;
     },
     drag(x, y, dx, dy) {
-      if (!held) return view.pan(dx, dy);
+      if (!held || (held.fresh && !held.dragged)) return view.pan(dx, dy);
+      if (held.fresh) return carry(view.toWorld(x, y));
       const [wx, wy] = view.toWorld(x, y);
       const { piece } = held;
       const [cx, cy] = [Math.round((wx - held.dx) / CELL), catalog.item(piece.item).layer === 'wall' ? wallAt(catalog.room, wx / CELL, wy / CELL) : Math.round((wy - held.dy) / CELL)];
@@ -156,6 +231,11 @@ export function createDecorate({ catalog, state, layout, view, audio, changed, c
       return held.why ? say(text(held.why), true) : describe();
     },
     drop(cancelled) {
+      if (held?.fresh) {
+        if (held.dragged && !cancelled && !held.why) putDown();
+        else held.dragged = false;
+        return;
+      }
       if (!held) return;
       const { piece, why } = held;
       const old = find(piece.id);
@@ -165,16 +245,17 @@ export function createDecorate({ catalog, state, layout, view, audio, changed, c
     },
     key(name, direction) {
       if (name === 'move') nudge(direction);
-      if (name === 'use') {
+      if (name === 'use' && held?.fresh) putDown();
+      else if (name === 'use') {
         const i = state.placed.findIndex((p) => p.id === selected);
         selected = state.placed[(i + 1) % state.placed.length]?.id ?? null;
         describe();
         refresh();
       }
-      if (name === 'KeyR' && selected) tools.turn();
-      if ((name === 'Delete' || name === 'Backspace') && selected) tools.putAway();
+      if (name === 'KeyR' && (selected || held?.fresh)) tools.turn();
+      if ((name === 'Delete' || name === 'Backspace') && (selected || held?.fresh)) tools.putAway();
       if (name === 'KeyZ') tools.undo();
-      if (name === 'Escape') tools.done();
+      if (name === 'Escape') (held?.fresh ? letGo : tools.done)();
     },
   };
 }

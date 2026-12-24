@@ -1,5 +1,5 @@
 // Which pictures the game needs, and loading them.
-// Names follow one pattern: fern_0 (thing, direction), mouse_walk, mouse_sit_2, dish_mint_tea, floor_oak.
+// Names follow one pattern: fern_0 (thing, direction), mouse_walk, mouse_sit_2, mouse_sit_2_mask, dish_mint_tea, floor_oak.
 
 // Left is the right side mirrored. A table looks the same from behind.
 export const pieceDirs = (item) => (item.turns ? item.table ? [0, 3] : [0, 2, 3] : [0]);
@@ -15,6 +15,7 @@ export function pictureNames(catalog, sprites) {
   for (const { hat } of catalog.items) if (hat) names.push(...[0, 2, 3].map((dir) => `hat_${hat}_${dir}`));
   for (const { id } of catalog.recipes) names.push(`dish_${id}`);
   for (const { id } of catalog.guests) names.push(`${id}_walk`, ...[0, 2, 3].map((dir) => `${id}_sit_${dir}`));
+  for (const { id, others } of catalog.guests) if (others) names.push(...['walk', 'sit_0', 'sit_2', 'sit_3'].map((pose) => `${id}_${pose}_mask`));
   names.push(...[0, 2, 3].flatMap((dir) => [`pip_walk_${dir}`, `staff_walk_${dir}`, `courier_walk_${dir}`]), 'staff_work_2', 'staff_work_3');
   return names;
 }

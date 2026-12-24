@@ -170,7 +170,6 @@ export function createLayout(catalog, state) {
       const { x, y } = by(person);
       // Where they were going moves too. finish() finds the new way there.
       Object.assign(person, { x, y, path: person.path.map(([px, py]) => by({ x: px, y: py })).map((c) => [c.x, c.y]) });
-      if (person.area) person.area = by(person.area);
       if (person.rest) person.rest = by(person.rest);
     }
     enter(catalog, state);
@@ -263,6 +262,13 @@ export function createLayout(catalog, state) {
     },
     move,
     spot: (id, near) => spots(id, near).next().value ?? null,
+    // How a new chair has to stand so that somebody can sit on it at a table. Everything else stays as it is.
+    facing(piece) {
+      const { seat, turns } = catalog.item(piece.item);
+      if (!seat || !turns || check(piece)) return piece.dir;
+      const now = seats(catalog, state.placed).length;
+      return [piece.dir, 3, 1, 0, 2].find((dir) => !check({ ...piece, dir }) && seats(catalog, [...state.placed, { ...piece, dir }]).length > now) ?? piece.dir;
+    },
     // Turns a piece a quarter, nudging it a little when it needs the room.
     turn(id) {
       const piece = find(id);

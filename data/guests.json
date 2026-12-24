@@ -746,5 +746,347 @@
     "Exactly."
    ]
   }
- ]
+ ],
+ "manners": {
+  "shy": [
+   {
+    "line": "Oh. Hello. I hoped you wouldn't notice I'm early.",
+    "replies": [
+     "You're right on time.",
+     "I saved you the seat."
+    ],
+    "answers": [
+     "That's kind. I'll be quieter tomorrow.",
+     "For me? Oh my. Thank you."
+    ]
+   },
+   {
+    "line": "I practised ordering on the way here. It went well.",
+    "replies": [
+     "It showed.",
+     "Practise on me any time."
+    ],
+    "answers": [
+     "Did it? I'll do the same words again.",
+     "Even the long ones?"
+    ]
+   },
+   {
+    "line": "I like the corner of the table. It doesn't ask much.",
+    "replies": [
+     "Corners are good listeners.",
+     "You can have the middle too."
+    ],
+    "answers": [
+     "That's it exactly.",
+     "Maybe next week. One side of the middle."
+    ]
+   },
+   {
+    "line": "Somebody waved at me outside. I waved after they had gone.",
+    "replies": [
+     "It still counts.",
+     "They'll be back."
+    ],
+    "answers": [
+     "I hope it reached them.",
+     "Then I'm one wave ahead."
+    ]
+   },
+   {
+    "line": "Is it all right if I just sit for a bit?",
+    "replies": [
+     "That's what chairs are for.",
+     "As long as you like."
+    ],
+    "answers": [
+     "Then I'm using it properly. Good.",
+     "I'll be very light."
+    ]
+   },
+   {
+    "line": "I nearly said something to the one next to me.",
+    "replies": [
+     "What was it?",
+     "Next time, then."
+    ],
+    "answers": [
+     "\"Nice cup.\" It really was a nice cup.",
+     "Yes. I'm keeping the sentence."
+    ]
+   }
+  ],
+  "chatty": [
+   {
+    "line": "There you are! I've got three things to tell you and I've lost two.",
+    "replies": [
+     "Start with the third.",
+     "They'll turn up."
+    ],
+    "answers": [
+     "It was about soup. I've lost that one as well!",
+     "They always do. Usually at bedtime."
+    ]
+   },
+   {
+    "line": "Did you hear about the ladder? No? Nobody was hurt, that's the best part.",
+    "replies": [
+     "What's the rest?",
+     "Whose ladder?"
+    ],
+    "answers": [
+     "A pear, a bucket and a very surprised owl.",
+     "That's what everybody asks! Nobody knows."
+    ]
+   },
+   {
+    "line": "I only came in for a minute. That was a while ago.",
+    "replies": [
+     "Minutes are long here.",
+     "Shall I count them?"
+    ],
+    "answers": [
+     "They are! Same as my aunt's.",
+     "Please don't, I'd have to leave."
+    ]
+   },
+   {
+    "line": "I told the baker about you, and the baker told the post, so now everybody knows.",
+    "replies": [
+     "Knows what?",
+     "I'd better bake more."
+    ],
+    "answers": [
+     "That you're nice! What did you think?",
+     "That's what the baker said!"
+    ]
+   },
+   {
+    "line": "You're a good listener. Most people are halfway out of the door by now.",
+    "replies": [
+     "I live here.",
+     "Go on, then."
+    ],
+    "answers": [
+     "That does help!",
+     "Right. So. It all began with a wheelbarrow."
+    ]
+   },
+   {
+    "line": "I'm saving my best story for winter. It's got snow in it.",
+    "replies": [
+     "Just a hint?",
+     "I'll keep a seat free."
+    ],
+    "answers": [
+     "There's a sledge. I've said too much.",
+     "Two seats. It's a long one."
+    ]
+   }
+  ],
+  "grumpy": [
+   {
+    "line": "The rain was wet again.",
+    "replies": [
+     "It does that.",
+     "Dry in here, though."
+    ],
+    "answers": [
+     "Every time. You'd think it would learn.",
+     "Hm. I'll give you that."
+    ]
+   },
+   {
+    "line": "I don't like it when chairs are too comfortable. You never get anything done.",
+    "replies": [
+     "I can find you a worse one.",
+     "And how's this one?"
+    ],
+    "answers": [
+     "Don't you dare.",
+     "Terrible. I've been here an hour."
+    ]
+   },
+   {
+    "line": "Everybody's cheerful today. It's exhausting.",
+    "replies": [
+     "I'll frown with you.",
+     "It'll pass."
+    ],
+    "answers": [
+     "That's the nicest thing I've heard all week.",
+     "Everything does. Except Mondays."
+    ]
+   },
+   {
+    "line": "In my day a cup was a cup.",
+    "replies": [
+     "What is it now?",
+     "This one's still a cup."
+    ],
+    "answers": [
+     "Also a cup. That's not the point.",
+     "Hm. So it is. Good handle, too."
+    ]
+   },
+   {
+    "line": "I'm not smiling. I've got a crumb.",
+    "replies": [
+     "Of course.",
+     "Big crumb."
+    ],
+    "answers": [
+     "Glad we understand each other.",
+     "Enormous. Leave it be."
+    ]
+   },
+   {
+    "line": "I had a complaint. It was a good one, too. Now I've forgotten it.",
+    "replies": [
+     "Shall I remind you to be cross?",
+     "Must be the tea."
+    ],
+    "answers": [
+     "Please. Around four.",
+     "That's what's wrong with it. It works."
+    ]
+   }
+  ],
+  "dreamy": [
+   {
+    "line": "I watched a leaf come down. It took the long way.",
+    "replies": [
+     "Where did it land?",
+     "The best ones do."
+    ],
+    "answers": [
+     "On another leaf. They seemed pleased.",
+     "I'd like to fall like that. Slowly, and only once."
+    ]
+   },
+   {
+    "line": "Do you think the kettle knows what the tea will be?",
+    "replies": [
+     "It hums the right tune.",
+     "It likes surprises."
+    ],
+    "answers": [
+     "I thought so. It was humming mint just now.",
+     "Then we're the same, the kettle and I."
+    ]
+   },
+   {
+    "line": "I dreamt the river came in and ordered something.",
+    "replies": [
+     "What did it have?",
+     "Did it pay?"
+    ],
+    "answers": [
+     "Anything, as long as it was warm.",
+     "In pebbles. You were very polite about it."
+    ]
+   },
+   {
+    "line": "There's a cloud over the ridge that looks like your apron.",
+    "replies": [
+     "With the pocket?",
+     "Is it clean?"
+    ],
+    "answers": [
+     "With the pocket. There's a bird in it.",
+     "Whiter than yours, if I'm honest."
+    ]
+   },
+   {
+    "line": "If you look into the cup long enough, the room is in there too.",
+    "replies": [
+     "Are we in it?",
+     "Mind you don't fall in."
+    ],
+    "answers": [
+     "Very small. We look happy.",
+     "I've been in. It's warm."
+    ]
+   },
+   {
+    "line": "I was on my way somewhere. This might be it.",
+    "replies": [
+     "It might.",
+     "Where did you set out for?"
+    ],
+    "answers": [
+     "Then I'm early. Lovely.",
+     "I only remember that it smelled like this."
+    ]
+   }
+  ],
+  "busy": [
+   {
+    "line": "Quick cup, then the post, then the fence, then the other fence.",
+    "replies": [
+     "Two fences?",
+     "Drink first."
+    ],
+    "answers": [
+     "One on each side. I blame the garden.",
+     "Right. Drink. That's on the list too."
+    ]
+   },
+   {
+    "line": "I've got four minutes. Three, if I take the hill.",
+    "replies": [
+     "Take the river path.",
+     "Spend one sitting down."
+    ],
+    "answers": [
+     "That's nine! But it's pretty. Oh, dear.",
+     "One. I can do one."
+    ]
+   },
+   {
+    "line": "I made a list of my lists this morning.",
+    "replies": [
+     "Is this place on it?",
+     "How many are there?"
+    ],
+    "answers": [
+     "Twice. Don't tell the other lists.",
+     "Five. Six, with that one."
+    ]
+   },
+   {
+    "line": "Don't mind me, I'm counting jars in my head.",
+    "replies": [
+     "How far have you got?",
+     "I'll whisper."
+    ],
+    "answers": [
+     "Forty... you know, it doesn't matter.",
+     "Thank you. Thirty-eight. Thirty-ten. No."
+    ]
+   },
+   {
+    "line": "I sat down and nothing fell over. Odd.",
+    "replies": [
+     "Try it again tomorrow.",
+     "The world held on."
+    ],
+    "answers": [
+     "I'll write it in. Between the jam and the roof.",
+     "Without me! I'm not sure how I feel."
+    ]
+   },
+   {
+    "line": "Somebody has to carry the ladder back. It's always me.",
+    "replies": [
+     "I'll help after closing.",
+     "Leave it a day."
+    ],
+    "answers": [
+     "You would? I'll bring the light end.",
+     "A whole day? Hm. It's not going anywhere."
+    ]
+   }
+  ]
+ }
 }

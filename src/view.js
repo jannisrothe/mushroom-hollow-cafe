@@ -2,9 +2,10 @@
 import { CELL, area, floors, hatches, indoors, isHatch, passes, seatArea, seatPiece } from './grid.js';
 import { feastOf } from './feasts.js';
 import { TILE } from './plan.js';
+import { createWardrobe } from './looks.js';
 import { dressHelper, pieceDirs } from './pictures.js';
 import { late } from './reputation.js';
-import { MAKERS, hasPlace, workers } from './staff.js';
+import { MAKERS, hasPlace, tablesOf, workers } from './staff.js';
 
 const WALL = 150;
 const LEFT = -84;
@@ -75,6 +76,7 @@ export function createView(canvas, catalog, sprites, art) {
   let WORLD = world();
   const cam = { x: 0, y: 0, scale: 1, out: false, free: false, ready: false, inset: 74, fit: false };
   const flips = new Map();
+  const wardrobe = createWardrobe(catalog, art);
   const pops = [];
   let size = { w: 0, h: 0, dpr: 1 };
   // The empty rooms, painted in parts when they come into view, so a big building needs no huge picture.
@@ -120,13 +122,15 @@ export function createView(canvas, catalog, sprites, art) {
 
   function personBox(state, g) {
     const height = sprites.people[g.job ? 'helper' : g.crates ? 'courier' : g.who ?? 'pip'];
+    const size = (g.who && catalog.look(g)?.size) || 1;
     if (g.who && g.state !== 'arriving' && g.state !== 'leaving') {
       const seat = state.placed.find((p) => p.id === seatPiece(g.seat));
-      const image = art[`${g.who}_sit_${g.face === 1 ? 3 : g.face}`];
+      const image = wardrobe.picture(g, g.face === 1 ? 3 : g.face);
       const box = seatArea(catalog, seat, g.seat);
-      const w = (image.width / image.height) * height.sit;
+      const tall = height.sit * size;
+      const w = (image.width / image.height) * (1 + (image.headroom ?? 0)) * tall;
       const bottom = (box.y + box.d) * CELL - (g.face % 2 && sprites.pieces[seat.item].deep?.lift || sprites.pieces[seat.item].lift) + 8;
-      return { image, x: (box.x + box.w / 2) * CELL - w / 2, y: bottom - height.sit, w, h: height.sit, flip: g.face === 1, frames: 1 };
+      return { image, x: (box.x + box.w / 2) * CELL - w / 2, y: bottom - tall, w, h: tall, flip: g.face === 1, frames: 1 };
     }
     if (g.dir === 1 || g.dir === 3) flips.set(g.id ?? 0, g.dir === 1);
     // At work the hedgehog faces the station and uses both paws.
@@ -138,9 +142,9 @@ export function createView(canvas, catalog, sprites, art) {
       const w = (image.width / 4 / image.height) * h;
       return { image, x: (g.x + 0.5) * CELL - w / 2, y: feet(g) - h, w, h, flip: g.dir === 1, frames: 4 };
     }
-    const image = g.who ? art[`${g.who}_walk`] : art[`${g.job ? g.id : g.crates ? 'courier' : 'pip'}_walk_${g.dir === 1 ? 3 : g.dir}`];
-    const w = (image.width / 4 / image.height) * (1 + (image.headroom ?? 0)) * height.stand;
-    return { image, x: (g.x + 0.5) * CELL - w / 2, y: feet(g) - height.stand, w, h: height.stand, flip: g.who ? flips.get(g.id) ?? false : g.dir === 1, frames: 4 };
+    const image = g.who ? wardrobe.picture(g, 'walk') : art[`${g.job ? g.id : g.crates ? 'courier' : 'pip'}_walk_${g.dir === 1 ? 3 : g.dir}`];
+    const w = (image.width / 4 / image.height) * (1 + (image.headroom ?? 0)) * height.stand * size;
+    return { image, x: (g.x + 0.5) * CELL - w / 2, y: feet(g) - height.stand * size, w, h: height.stand * size, flip: g.who ? flips.get(g.id) ?? false : g.dir === 1, frames: 4 };
   }
 
   function settingSpot(state, { table, seat }) {
@@ -605,7 +609,6 @@ export function createView(canvas, catalog, sprites, art) {
     return box;
   }
 
-  // The part of the café each server looks after, in the colour of their scarf.
   // Where a server waits: a cushion in the colour of their scarf.
   function cushion(h, mine) {
     const [x, y] = [(h.rest.x + 0.5) * CELL, (h.rest.y + 0.6) * CELL];
@@ -626,11 +629,11 @@ export function createView(canvas, catalog, sprites, art) {
     c.globalAlpha = 1;
   }
 
-  function drawAreas(state, { id, team, mode, posts }) {
+  function drawAreas(state, { id, team, mode, posts, own }) {
     if (posts) {
-      for (const p of posts.all) {
+      for (const p of posts) {
         const piece = state.placed.find((x) => x.id === p);
-        cells(piece, posts.own.includes(p) ? 'rgb(255 214 92 / .85)' : posts.own.length ? 'rgb(253 246 230 / .3)' : 'rgb(255 226 130 / .5)');
+        cells(piece, own.includes(p) ? 'rgb(255 214 92 / .85)' : own.length ? 'rgb(253 246 230 / .3)' : 'rgb(255 226 130 / .5)');
       }
       return;
     }
@@ -639,21 +642,24 @@ export function createView(canvas, catalog, sprites, art) {
       return;
     }
     for (const h of team.toSorted((a, b) => Number(a.id === id) - Number(b.id === id))) {
-      if (!h.area) continue;
       const { scarf } = catalog.helper(h.id);
-      const { x, y, r } = h.area;
-      const square = [(x - r) * CELL, (y - r) * CELL, r * 2 * CELL, r * 2 * CELL];
-      c.globalAlpha = h.id === id ? 0.34 : 0.12;
-      c.fillStyle = scarf;
-      c.fillRect(...square);
-      c.globalAlpha = h.id === id ? 1 : 0.6;
-      c.strokeStyle = h.id === id ? '#fff6e4' : scarf;
-      c.lineWidth = h.id === id ? 4 : 2;
-      c.setLineDash(h.id === id ? [] : [8, 6]);
-      c.strokeRect(...square);
+      const mine = h.id === id;
+      for (const table of tablesOf(catalog, state, h)) {
+        const box = area(catalog, table);
+        const edge = mine ? 0.5 : 0.8;
+        c.beginPath();
+        c.roundRect((box.x - edge) * CELL, (box.y - edge) * CELL, (box.w + edge * 2) * CELL, (box.d + edge * 2) * CELL, 14);
+        c.globalAlpha = mine ? 0.75 : 0.5;
+        c.fillStyle = scarf;
+        c.fill();
+        c.globalAlpha = 1;
+        c.strokeStyle = mine ? '#fff6e4' : scarf;
+        c.lineWidth = mine ? 4 : 3;
+        c.setLineDash(mine ? [] : [8, 6]);
+        c.stroke();
+      }
     }
     c.setLineDash([]);
-    c.globalAlpha = 1;
   }
 
   function cells(piece, color) {
@@ -851,28 +857,36 @@ export function createView(canvas, catalog, sprites, art) {
           }
         }
       }
-      if (show.ghost) {
-        cells(show.ghost, show.bad ? 'rgb(214 60 44 / .55)' : 'rgb(120 190 80 / .55)');
-        drawPiece(state, show.ghost, 0.85);
-      }
       drawLight(state);
       const feast = feastOf(catalog, state);
       if (feast && !show.decorating) drawAir(feast.air, show.still ? 1 : show.time);
       place();
+      // In the hand: over everything else and out of the evening light, so it can't get lost in a full room.
+      if (show.ghost) {
+        cells(show.ghost, show.bad ? 'rgb(232 70 50 / .75)' : 'rgb(132 214 84 / .75)');
+        drawPiece(state, show.ghost);
+        const box = pieceBox(state, show.ghost);
+        c.strokeStyle = show.bad ? '#e84632' : '#fff6e4';
+        c.lineWidth = 4;
+        c.beginPath();
+        c.roundRect(box.x - 7, box.y - 7, box.w + 14, box.h + 14, 10);
+        c.stroke();
+      }
       if (show.areas) {
         for (const table of show.areas.alone) bubble(...topOf(state, { piece: table }), mark('#c64632'), 22);
         const me = signs.find(([h]) => h.id === show.areas.id);
-        for (const p of show.areas.posts?.own ?? []) bubble(...topOf(state, { piece: p }), tick, 26);
-        const { posts } = show.areas;
-        const aim = posts?.aim && topOf(state, { piece: posts.aim });
+        for (const p of show.areas.own) bubble(...topOf(state, { piece: p }), tick, 26);
+        const { own } = show.areas;
+        const aim = show.areas.aim && topOf(state, { piece: show.areas.aim });
         // Above the tick, when there is one.
-        if (aim) arrow(aim[0], aim[1] - (posts.own.includes(posts.aim) ? 34 : 0), show.time, true);
+        if (aim) arrow(aim[0], aim[1] - (own.includes(show.areas.aim) ? 34 : 0), show.time, true);
         else if (me) arrow(me[1].x + me[1].w / 2, me[1].y - 2, show.time, true);
       } else if (!show.decorating) {
         for (const [h, box] of signs) sign(h, box);
         for (const [cooks, box] of jobs) progress(cooks, box);
         for (const [g, box] of heads) {
-          const [x, y] = [box.x + box.w / 2, box.y - 2];
+          // Hats stay in sight.
+          const [x, y] = [box.x + box.w / 2, box.y - 2 - (box.image.headroom ? box.h * 0.1 : 0)];
           if (g.state === 'seated') bubble(x, y, mark('#c64632'), 22, late(g));
           if (g.state === 'waiting') bubble(x, y, dishes(g.wants), 8 + 26 * g.wants.length, late(g));
           if (g.state === 'enjoying' && !g.chatted) bubble(x, y, dots, 26);
@@ -913,6 +927,7 @@ export function createView(canvas, catalog, sprites, art) {
       c.globalAlpha = 1;
     },
     toWorld,
+    face: (g) => wardrobe.picture(g, 0),
     toCell(clientX, clientY) {
       const [x, y] = toWorld(clientX, clientY);
       return [Math.max(room.left, Math.min(room.w - 1, Math.floor(x / CELL))), Math.max(room.top, Math.min(room.d - 1, Math.floor(y / CELL)))];

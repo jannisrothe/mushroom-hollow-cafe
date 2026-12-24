@@ -9,7 +9,7 @@ function index(kind, list) {
   };
 }
 
-export function createCatalog({ items, recipes, guests, text, levels, managing, evenings, festivals }) {
+export function createCatalog({ items, recipes, guests, text, levels, managing, evenings, festivals, looks }) {
   const guest = index('guest', guests.guests);
   const item = index('item', items);
   const known = index('helper', managing.helpers);
@@ -56,6 +56,20 @@ export function createCatalog({ items, recipes, guests, text, levels, managing, 
     }
     return built.get(id);
   }
+  // The look and the manner of a guest, null for those with pictures of their own. Cousins get a mix by their number.
+  const seen = new Map();
+  function look({ who, name, id }) {
+    const known = looks.people[who];
+    if (!known) return null;
+    const key = known[name] ? `${who} ${name}` : `${who} ${id % 997}`;
+    if (!seen.has(key)) {
+      const of = (list, n) => list[n % list.length];
+      const furs = Object.keys(looks.fur[who]);
+      const one = known[name] ?? { cousin: true, cloth: of(Object.keys(looks.cloth), id * 5 + 3), fur: of([undefined, ...furs], id), size: 0.88 + ((id * 7) % 9) * 0.03, manner: of(Object.keys(guests.manners), id * 3) };
+      seen.set(key, { ...one, cloth: looks.cloth[one.cloth], fur: looks.fur[who][one.fur] ?? null, trim: looks.cloth[one.trim] ?? null });
+    }
+    return seen.get(key);
+  }
   return {
     items,
     recipes,
@@ -65,7 +79,11 @@ export function createCatalog({ items, recipes, guests, text, levels, managing, 
     station: (id) => item(id).station ?? null,
     recipe: index('recipe', recipes),
     guest,
-    chats: (id) => guest(id).chats ?? guests.shared,
+    look,
+    // Where the eyes, the head and the neck of a kind are.
+    fit: (who) => looks.fit[who],
+    manners: guests.manners,
+    chats: (g) => guest(g.who).chats ?? guests.manners[look(g)?.manner] ?? guests.shared,
     levels: levels.levels,
     stock: levels.stock,
     rooms: levels.rooms,

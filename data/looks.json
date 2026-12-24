@@ -1,0 +1,107 @@
+{
+ "cloth": {"brick": "#b8483a", "rust": "#c9682f", "mustard": "#d9a52e", "olive": "#7f8f3c", "forest": "#3f7550", "teal": "#3a8a8a", "sky": "#6aa3c9", "navy": "#3d5a94", "plum": "#7c4f8f", "rose": "#d4738c", "cream": "#e3d3ae", "slate": "#6c6872", "lilac": "#a88bc4", "berry": "#a13a5e"},
+ "fur": {
+  "mouse": {"grey": "#9a9aa2", "white": "#e2d9cd", "dark": "#6b5446", "sand": "#d0a066"},
+  "duck": {"white": "#f4f0e8", "butter": "#f6dc8a", "tan": "#dcbb92", "mist": "#c3ccd3"},
+  "squirrel": {"grey": "#98949a", "brown": "#7d4c30", "sand": "#cf9255", "dark": "#5c4d4c"},
+  "owl": {"snow": "#e6ded2", "grey": "#98928e", "dark": "#6d4a35", "gold": "#c98f4a"},
+  "frog": {"moss": "#5f8f4a", "teal": "#4fa08c", "tan": "#a98246", "blue": "#6690b8"},
+  "mole": {"black": "#4d464c", "light": "#968b88", "tan": "#a5825f", "blue": "#6c7486"},
+  "otter": {"dark": "#6b4634", "grey": "#8d8783", "sand": "#c79a68", "auburn": "#a0502f"}
+ },
+ "fit": {
+  "mouse": {"front": [0.386, 0.671, 0.312], "side": [0.738, 0.305], "walk": [[0.751, 0.286], [0.729, 0.275], [0.746, 0.289], [0.726, 0.277]], "lens": 0.105, "head": {"0": [0.53, 0.17, 0.5], "2": [0.5, 0.17, 0.5], "3": [0.58, 0.16, 0.48], "walk": [0.58, 0.16, 0.5]}, "neck": [0.53, 0.5]},
+  "duck": {"front": [0.349, 0.665, 0.352], "side": [0.723, 0.338], "walk": [[0.704, 0.302], [0.704, 0.302], [0.702, 0.299], [0.702, 0.302]], "lens": 0.1, "head": {"0": [0.5, 0.2, 0.7], "2": [0.5, 0.2, 0.7], "3": [0.47, 0.2, 0.7], "walk": [0.45, 0.2, 0.7]}},
+  "squirrel": {"front": [0.457, 0.72, 0.333], "side": [0.806, 0.316], "walk": [[0.779, 0.286], [0.775, 0.286], [0.779, 0.282], [0.771, 0.286]], "lens": 0.09, "head": {"0": [0.59, 0.2, 0.52], "2": [0.5, 0.18, 0.52], "3": [0.64, 0.19, 0.45], "walk": [0.6, 0.18, 0.48]}},
+  "frog": {"front": [0.316, 0.691, 0.258], "side": [0.716, 0.254], "walk": [[0.721, 0.23], [0.721, 0.226], [0.713, 0.23], [0.718, 0.23]], "lens": 0.125, "head": {"0": [0.5, 0.12, 0.7], "2": [0.5, 0.12, 0.7], "3": [0.45, 0.13, 0.7], "walk": [0.45, 0.13, 0.7]}},
+  "otter": {"front": [0.41, 0.748, 0.232], "side": [0.675, 0.215], "walk": [[0.715, 0.212], [0.704, 0.208], [0.724, 0.212], [0.706, 0.212]], "lens": 0.12, "head": {"0": [0.58, 0.12, 0.58], "2": [0.5, 0.12, 0.6], "3": [0.48, 0.11, 0.6], "walk": [0.54, 0.1, 0.58]}, "neck": [0.585, 0.45]},
+  "owl": {"front": [0.329, 0.692, 0.252], "side": [0.694, 0.258], "walk": [[0.664, 0.245], [0.641, 0.247], [0.652, 0.243], [0.641, 0.25]], "lens": 0, "head": {"0": [0.5, 0.14, 0.68], "2": [0.5, 0.14, 0.68], "3": [0.5, 0.14, 0.68], "walk": [0.52, 0.13, 0.68]}, "neck": [0.51, 0.53]},
+  "mole": {"front": [0.332, 0.665, 0.248], "side": [0.623, 0.239], "walk": [[0.663, 0.205], [0.648, 0.208], [0.661, 0.205], [0.648, 0.208]], "lens": 0, "head": {"0": [0.5, 0.13, 0.66], "2": [0.5, 0.13, 0.66], "3": [0.46, 0.14, 0.6], "walk": [0.49, 0.12, 0.62]}, "neck": [0.5, 0.52]}
+ },
+ "people": {
+  "mouse": {
+   "Pim": {"cloth": "navy", "size": 0.92, "wears": "glasses", "manner": "shy"},
+   "Nib": {"cloth": "mustard", "fur": "grey", "size": 0.86, "manner": "busy"},
+   "Tilly": {"cloth": "rose", "fur": "white", "size": 0.9, "wears": "bow", "trim": "berry", "manner": "chatty"},
+   "Figgy": {"cloth": "plum", "fur": "dark", "size": 1.06, "manner": "dreamy"},
+   "Bristle": {"cloth": "forest", "fur": "dark", "size": 1.14, "wears": "hat", "hat": "straw", "manner": "grumpy"},
+   "Crumb": {"cloth": "cream", "size": 0.85, "manner": "shy"},
+   "Thimble": {"cloth": "brick", "fur": "grey", "size": 1.0, "wears": "glasses", "manner": "busy"},
+   "Pepper": {"cloth": "slate", "fur": "white", "size": 1.05, "wears": "bow", "trim": "navy", "manner": "grumpy"},
+   "Hazelnut": {"cloth": "teal", "fur": "sand", "size": 1.1, "wears": "hat", "hat": "flowers", "manner": "dreamy"},
+   "Button": {"cloth": "sky", "fur": "sand", "size": 0.95, "wears": "bow", "trim": "mustard", "manner": "chatty"}
+  },
+  "duck": {
+   "Posy": {"cloth": "olive", "size": 1.0, "wears": "flower", "trim": "rose", "manner": "chatty"},
+   "Puddle": {"cloth": "sky", "fur": "butter", "size": 0.88, "manner": "dreamy"},
+   "Wren": {"cloth": "berry", "fur": "white", "size": 0.94, "manner": "shy"},
+   "Dot": {"cloth": "rose", "fur": "butter", "size": 0.86, "wears": "bow", "trim": "cream", "manner": "chatty"},
+   "Waddle": {"cloth": "navy", "fur": "white", "size": 1.14, "manner": "busy"},
+   "Marigold": {"cloth": "rust", "size": 1.05, "wears": "flower", "trim": "mustard", "manner": "dreamy"},
+   "Paddy": {"cloth": "forest", "fur": "tan", "size": 1.1, "wears": "glasses", "manner": "grumpy"},
+   "Drizzle": {"cloth": "teal", "fur": "mist", "size": 0.96, "manner": "shy"},
+   "Mrs Quill": {"cloth": "plum", "fur": "mist", "size": 1.08, "wears": "glasses", "manner": "grumpy"},
+   "Bubbles": {"cloth": "lilac", "fur": "white", "size": 0.9, "wears": "bow", "trim": "sky", "manner": "busy"}
+  },
+  "squirrel": {
+   "Hickory": {"cloth": "mustard", "size": 1.04, "manner": "busy"},
+   "Rusty": {"cloth": "teal", "size": 0.92, "wears": "glasses", "manner": "shy"},
+   "Conker": {"cloth": "forest", "fur": "brown", "size": 1.12, "manner": "grumpy"},
+   "Maple": {"cloth": "berry", "fur": "sand", "size": 0.96, "wears": "hat", "hat": "flowers", "manner": "dreamy"},
+   "Chestnut": {"cloth": "cream", "fur": "brown", "size": 1.0, "wears": "bow", "trim": "brick", "manner": "chatty"},
+   "Russet": {"cloth": "navy", "size": 1.14, "wears": "hat", "hat": "straw", "manner": "chatty"},
+   "Skitter": {"cloth": "sky", "fur": "grey", "size": 0.86, "manner": "busy"},
+   "Beechy": {"cloth": "plum", "fur": "sand", "size": 0.9, "wears": "glasses", "manner": "shy"},
+   "Mr Tail": {"cloth": "slate", "fur": "dark", "size": 1.1, "wears": "glasses", "manner": "grumpy"},
+   "Poplar": {"cloth": "rose", "fur": "grey", "size": 1.02, "wears": "flower", "trim": "cream", "manner": "dreamy"}
+  },
+  "owl": {
+   "Barnaby": {"cloth": "plum", "size": 1.08, "manner": "dreamy"},
+   "Olive": {"cloth": "olive", "fur": "gold", "size": 0.94, "wears": "bow", "trim": "cream", "manner": "chatty"},
+   "Mr Hoot": {"cloth": "navy", "fur": "dark", "size": 1.14, "wears": "tie", "trim": "brick", "manner": "grumpy"},
+   "Luna": {"cloth": "lilac", "fur": "snow", "size": 0.96, "wears": "hat", "hat": "star", "manner": "dreamy"},
+   "Minerva": {"cloth": "forest", "fur": "grey", "size": 1.06, "manner": "busy"},
+   "Dusk": {"cloth": "slate", "fur": "dark", "size": 0.9, "manner": "shy"},
+   "Mrs Plume": {"cloth": "berry", "fur": "gold", "size": 1.1, "wears": "hat", "hat": "flowers", "manner": "chatty"},
+   "Orla": {"cloth": "sky", "fur": "snow", "size": 0.88, "manner": "shy"},
+   "Whit": {"cloth": "mustard", "fur": "grey", "size": 0.86, "wears": "tie", "trim": "navy", "manner": "busy"},
+   "Auntie Ooh": {"cloth": "rose", "size": 1.12, "wears": "hat", "hat": "straw", "manner": "chatty"}
+  },
+  "frog": {
+   "Tad": {"cloth": "mustard", "size": 0.88, "manner": "chatty"},
+   "Lily": {"cloth": "rose", "fur": "moss", "size": 0.94, "wears": "flower", "trim": "cream", "manner": "shy"},
+   "Mr Croke": {"cloth": "forest", "fur": "tan", "size": 1.14, "wears": "glasses", "manner": "grumpy"},
+   "Splash": {"cloth": "sky", "fur": "teal", "size": 0.9, "manner": "busy"},
+   "Pond": {"cloth": "teal", "fur": "blue", "size": 1.06, "manner": "dreamy"},
+   "Bogart": {"cloth": "slate", "fur": "moss", "size": 1.1, "manner": "grumpy"},
+   "Mrs Leap": {"cloth": "berry", "size": 1.04, "wears": "glasses", "manner": "busy"},
+   "Minnow": {"cloth": "lilac", "fur": "teal", "size": 0.85, "wears": "bow", "trim": "cream", "manner": "shy"},
+   "Reed": {"cloth": "olive", "fur": "tan", "size": 1.0, "manner": "dreamy"},
+   "Clip": {"cloth": "rust", "fur": "blue", "size": 0.96, "wears": "bow", "trim": "navy", "manner": "chatty"}
+  },
+  "mole": {
+   "Burrow": {"cloth": "brick", "size": 1.0, "manner": "shy"},
+   "Velvet": {"cloth": "plum", "fur": "black", "size": 0.94, "wears": "bow", "trim": "rose", "manner": "dreamy"},
+   "Mr Diggs": {"cloth": "mustard", "fur": "tan", "size": 1.14, "wears": "hat", "hat": "straw", "manner": "busy"},
+   "Clod": {"cloth": "olive", "size": 1.1, "manner": "grumpy"},
+   "Loam": {"cloth": "forest", "fur": "light", "size": 1.04, "manner": "dreamy"},
+   "Pebble": {"cloth": "sky", "fur": "light", "size": 0.85, "manner": "shy"},
+   "Mrs Tunnel": {"cloth": "berry", "fur": "blue", "size": 1.08, "wears": "hat", "hat": "flowers", "manner": "busy"},
+   "Rootsy": {"cloth": "rust", "fur": "tan", "size": 0.9, "wears": "flower", "trim": "cream", "manner": "chatty"},
+   "Umber": {"cloth": "navy", "fur": "black", "size": 1.12, "wears": "tie", "trim": "mustard", "manner": "grumpy"},
+   "Tuck": {"cloth": "teal", "fur": "blue", "size": 0.88, "wears": "hat", "hat": "mushroom", "manner": "chatty"}
+  },
+  "otter": {
+   "Brook": {"cloth": "teal", "size": 1.0, "manner": "dreamy"},
+   "Ripple": {"cloth": "sky", "fur": "sand", "size": 0.88, "manner": "chatty"},
+   "Sedge": {"cloth": "olive", "fur": "dark", "size": 1.06, "manner": "grumpy"},
+   "Marnie": {"cloth": "rose", "fur": "auburn", "size": 0.94, "wears": "bow", "trim": "cream", "manner": "chatty"},
+   "Pike": {"cloth": "navy", "fur": "grey", "size": 1.12, "wears": "glasses", "manner": "grumpy"},
+   "Current": {"cloth": "brick", "fur": "sand", "size": 1.02, "manner": "busy"},
+   "Mrs Weir": {"cloth": "plum", "fur": "auburn", "size": 1.08, "wears": "glasses", "manner": "busy"},
+   "Skipper": {"cloth": "cream", "size": 0.9, "wears": "hat", "hat": "rain", "manner": "chatty"},
+   "Delta": {"cloth": "lilac", "fur": "dark", "size": 0.96, "wears": "flower", "trim": "rose", "manner": "dreamy"},
+   "Shale": {"cloth": "slate", "fur": "grey", "size": 0.86, "manner": "shy"}
+  }
+ }
+}

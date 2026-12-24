@@ -1,16 +1,14 @@
-// Places for the team: which tables a server looks after (a square on the floor to move and to size), where they
-// wait, and at which stations a maker works.
-import { CELL, zoneOf } from './grid.js';
-import { RADIUS, comfort, hasArea, hasPlace, postsOf, uncovered, unstaffed } from './staff.js';
+// Places for the team: which tables a server looks after, where they wait, and at which stations a maker works.
+import { CELL, seats, zoneOf } from './grid.js';
+import { comfort, hasArea, hasPlace, postsOf, tablesOf, uncovered, unstaffed } from './staff.js';
 
 const $ = (s) => document.querySelector(s);
-const FIRST = 7;
 // So many cells around the cushion still take hold of it.
 const GRIP = 1.5;
 // And whoever sits on it.
 const TALL = 3;
 // Which buttons belong to what is being set.
-const TOOLS = { tables: ['smaller', 'bigger', 'all'], rest: ['norest'], posts: ['everywhere'] };
+const TOOLS = { tables: ['all'], rest: ['norest'], posts: ['everywhere'] };
 
 // game: { catalog, state, cafe, view, audio, changed(), closed() }
 export function createAreas({ catalog, state, cafe, view, audio, changed, closed }) {
@@ -18,16 +16,33 @@ export function createAreas({ catalog, state, cafe, view, audio, changed, closed
   let id = null;
   let held = false;
   let mode = 'tables';
-  // The station the arrow keys are at.
+  // The table or station the arrow keys are at.
   let aim = null;
   const team = () => state.staff.filter(hasPlace);
   const chosen = () => state.staff.find((h) => h.id === id);
   const cell = (x, y) => view.toWorld(x, y).map((v) => v / CELL);
   const button = (name) => $(`#area [data-area=${name}]`);
   const stations = () => state.placed.filter((p) => catalog.item(p.item).team === chosen().job);
+  // What there is to choose from, and what is chosen already.
+  function choices() {
+    if (mode === 'posts') return stations();
+    const used = new Set(seats(catalog, state.placed).map((s) => s.table));
+    return state.placed.filter((p) => used.has(p.id));
+  }
+  const own = () => (mode === 'posts' ? postsOf(catalog, state, chosen()) : tablesOf(catalog, state, chosen()).map((p) => p.id));
 
   // Whatever stands in front of it, for somebody making drinks only stations for drinks count.
-  const station = (x, y) => mode === 'posts' && view.thingAt(x, y, ['piece'], (p) => stations().includes(p))?.ref;
+  const station = (x, y) => view.thingAt(x, y, ['piece'], (p) => stations().includes(p))?.ref.id;
+  const solid = (r) => !r.item || catalog.item(r.item).layer !== 'floor';
+  // A table, by what stands on it, its chairs and its guests too.
+  function table(x, y) {
+    const { kind, ref } = view.thingAt(x, y, ['piece', 'guest'], solid) ?? {};
+    if (kind === 'guest') return ref.table;
+    if (!ref) return undefined;
+    const piece = ref.on ?? ref.id;
+    return choices().find((p) => p.id === piece)?.id ?? seats(catalog, state.placed).find((s) => Math.floor(s.seat) === piece)?.table;
+  }
+  const pick = (x, y) => (mode === 'posts' ? station(x, y) : mode === 'tables' ? table(x, y) : undefined);
 
   function describe() {
     const h = chosen();
@@ -35,12 +50,13 @@ export function createAreas({ catalog, state, cafe, view, audio, changed, closed
     const parts = [];
     let bad = false;
     if (mode === 'tables') {
-      const { tables, seats } = cafe.team.covers(h.id);
+      const { tables, seats: n } = cafe.team.covers(h.id);
+      const some = own().length;
       const best = comfort(h);
       const alone = uncovered(catalog, state).length;
-      parts.push(text(h.area ? 'area_has' : 'area_all', { tables, seats }), text(!h.area ? 'area_can' : seats > best ? 'area_much' : 'area_good', { name, n: best }));
+      parts.push(text(some ? 'area_has' : 'area_all', { name, tables, seats: n }), text(!some ? 'area_can' : n > best ? 'area_much' : 'area_good', { name, n: best }));
       if (alone) parts.push(text('area_alone', { n: alone }));
-      bad = alone || (h.area && seats > best);
+      bad = alone || (some && n > best);
     } else if (mode === 'rest') parts.push(text(h.rest ? 'rest_has' : 'rest_none', { name }));
     else {
       const n = postsOf(catalog, state, h).length;
@@ -55,60 +71,44 @@ export function createAreas({ catalog, state, cafe, view, audio, changed, closed
     $('#area .tabs').hidden = !hasArea(h);
     for (const tab of ['tables', 'rest']) button(tab).ariaSelected = String(mode === tab);
     for (const [which, names] of Object.entries(TOOLS)) for (const tool of names) button(tool).hidden = which !== mode;
-    button('smaller').disabled = h.area?.r <= RADIUS[0];
-    button('bigger').disabled = h.area?.r >= RADIUS[1];
-    button('all').disabled = !h.area;
+    button('all').disabled = !h.tables.length;
     button('norest').disabled = !h.rest;
     button('everywhere').disabled = !h.posts.length;
     button('next').hidden = team().length < 2;
-  }
-  function set(square) {
-    cafe.team.setArea(id, square);
-    describe();
   }
   function rest(at) {
     cafe.team.setRest(id, at);
     describe();
   }
-  function work(posts) {
-    cafe.team.setPosts(id, posts);
+  function give(pieces) {
+    cafe.team[mode === 'posts' ? 'setPosts' : 'setTables'](id, pieces);
     describe();
   }
-  // One station more or less. The first one chosen is the only one.
+  // One table or station more or less. The first one chosen is the only one.
   function toggle(piece) {
-    const now = postsOf(catalog, state, chosen());
-    work(now.includes(piece) ? now.filter((p) => p !== piece) : [...now, piece]);
+    const now = own();
+    give(now.includes(piece) ? now.filter((p) => p !== piece) : [...now, piece]);
   }
-  // All stations in one kitchen or room, or none of them when they were chosen already.
+  // All of them in one kitchen or room, or none of them when they were chosen already.
   function toggleRoom(at) {
     const zone = zoneOf(catalog.room, at);
-    const here = stations().filter((p) => zoneOf(catalog.room, p) === zone).map((p) => p.id);
+    const here = choices().filter((p) => zoneOf(catalog.room, p) === zone).map((p) => p.id);
     if (!here.length) return;
-    const now = postsOf(catalog, state, chosen());
-    work(here.every((p) => now.includes(p)) ? now.filter((p) => !here.includes(p)) : [...new Set([...now, ...here])]);
+    const now = own();
+    give(here.every((p) => now.includes(p)) ? now.filter((p) => !here.includes(p)) : [...new Set([...now, ...here])]);
   }
-  const now = () => chosen().area ?? { x: chosen().x + 0.5, y: chosen().y + 0.5, r: FIRST };
   function within([x, y]) {
-    const { area, rest: spot } = chosen();
-    if (mode === 'rest') return spot && Math.abs(x - spot.x - 0.5) <= GRIP && y >= spot.y - TALL && y <= spot.y + 0.5 + GRIP;
-    return mode === 'tables' && area && Math.max(Math.abs(x - area.x), Math.abs(y - area.y)) <= area.r;
+    const { rest: spot } = chosen();
+    return mode === 'rest' && spot && Math.abs(x - spot.x - 0.5) <= GRIP && y >= spot.y - TALL && y <= spot.y + 0.5 + GRIP;
   }
   // To where the pointer is.
-  function put([x, y]) {
-    if (mode === 'rest') rest({ x: x - 0.5, y: y - 0.5 });
-    if (mode === 'tables') set({ ...now(), x, y });
-  }
+  const put = ([x, y]) => rest({ x: x - 0.5, y: y - 0.5 });
   function choose(next) {
     id = next;
     aim = null;
     mode = !hasArea(chosen()) ? 'posts' : mode === 'posts' ? 'tables' : mode;
     Object.assign(view.cam, { free: false });
     describe();
-  }
-  function grow(step) {
-    audio.play('tap');
-    const from = now();
-    set({ ...from, r: chosen().area ? from.r + step : from.r });
   }
   function done() {
     id = null;
@@ -123,14 +123,13 @@ export function createAreas({ catalog, state, cafe, view, audio, changed, closed
       act();
     };
   };
-  button('smaller').onclick = () => grow(-1);
-  button('bigger').onclick = () => grow(1);
-  press('all', () => set(null));
+  press('all', () => give([]));
   press('norest', () => rest(null));
-  press('everywhere', () => work([]));
+  press('everywhere', () => give([]));
   for (const tab of ['tables', 'rest']) {
     press(tab, () => {
       mode = tab;
+      aim = null;
       describe();
     });
   }
@@ -140,14 +139,13 @@ export function createAreas({ catalog, state, cafe, view, audio, changed, closed
   });
   press('done', done);
 
-  // Where to look: the area, the cushion, or the stations.
+  // Where to look: the cushion, the tables or the stations.
   function target() {
     const h = chosen();
-    if (mode === 'tables' && h.area) return [h.area.x, h.area.y];
-    if (mode === 'rest' && h.rest) return [h.rest.x, h.rest.y];
-    const all = mode === 'posts' ? stations() : [];
-    const own = postsOf(catalog, state, h);
-    const at = all.find((p) => p.id === aim) ?? all.find((p) => own.includes(p.id)) ?? all[0];
+    if (mode === 'rest') return h.rest ? [h.rest.x, h.rest.y] : [h.x, h.y];
+    const all = choices();
+    const mine = own();
+    const at = all.find((p) => p.id === aim) ?? all.find((p) => mine.includes(p.id)) ?? (mode === 'posts' && all[0]);
     return at ? [at.x, at.y] : [h.x, h.y];
   }
 
@@ -156,40 +154,42 @@ export function createAreas({ catalog, state, cafe, view, audio, changed, closed
       return id !== null;
     },
     get show() {
-      const h = chosen();
-      const posts = mode === 'posts' ? { all: stations().map((p) => p.id), own: postsOf(catalog, state, h), aim } : null;
-      return { areas: { id, mode, posts, team: team(), alone: mode === 'tables' ? uncovered(catalog, state) : [] }, target: target() };
+      const posts = mode === 'posts' ? stations().map((p) => p.id) : null;
+      return { areas: { id, mode, posts, own: mode === 'rest' ? [] : own(), aim, team: team(), alone: mode === 'tables' ? uncovered(catalog, state) : [] }, target: target() };
     },
     // Whether the mouse is over something to move.
     over: (x, y) => within(cell(x, y)),
-    onStation: (x, y) => Boolean(station(x, y)),
+    onPiece: (x, y) => Boolean(pick(x, y)),
     get held() {
       return held;
     },
     // who: a helper. Without one, whoever the notice board is about.
     start(who = null) {
       const [empty] = unstaffed(catalog, state);
-      const lost = state.staff.find((h) => h.posts.length && !postsOf(catalog, state, h).length);
+      const lost = state.staff.find((h) => (h.posts.length && !postsOf(catalog, state, h).length) || (hasArea(h) && h.tables.length && !tablesOf(catalog, state, h).length));
       const alone = uncovered(catalog, state).length;
       const first = who ?? (alone ? null : lost?.id ?? (empty && state.staff.find((h) => h.job === catalog.item(empty).team)?.id)) ?? team()[0]?.id;
       if (!first) return;
       mode = 'tables';
       $('#area').hidden = false;
       choose(first);
-      if (mode === 'posts') $('#room').focus({ preventScroll: true });
+      if (mode !== 'rest') $('#room').focus({ preventScroll: true });
       else button('done').focus({ preventScroll: true });
     },
     tap(x, y) {
-      const other = view.thingAt(x, y, ['helper'])?.ref;
-      const piece = station(x, y);
+      // Behind a helper stands a station, in front of a table a helper.
+      const top = view.thingAt(x, y, mode === 'tables' ? ['piece', 'guest', 'helper'] : ['helper'], solid);
+      const other = top?.kind === 'helper' && top.ref;
+      const piece = pick(x, y);
       audio.play('tap');
       view.cam.free = true;
-      if (piece) return toggle(piece.id);
-      // A station of the other team is not the floor.
+      if (piece && !(mode === 'tables' && other && other.id !== id)) return toggle(piece);
+      // A station of the other team is not the floor, and neither is a plant.
+      if (mode === 'tables' && top && !other) return undefined;
       if (mode === 'posts' && view.thingAt(x, y, ['piece'], (p) => catalog.item(p.item).team)) return undefined;
       if (other && other.id !== id) return choose(other.id);
       const at = cell(x, y);
-      return mode === 'posts' ? toggleRoom({ x: Math.floor(at[0]), y: Math.floor(at[1]) }) : put(at);
+      return mode === 'rest' ? put(at) : toggleRoom({ x: Math.floor(at[0]), y: Math.floor(at[1]) });
     },
     dragStart(x, y) {
       view.cam.free = true;
@@ -204,8 +204,8 @@ export function createAreas({ catalog, state, cafe, view, audio, changed, closed
     },
     key(name, direction) {
       if (name === 'Escape') return done();
-      if (mode === 'posts') {
-        const all = stations().map((p) => p.id);
+      if (mode !== 'rest') {
+        const all = choices().map((p) => p.id);
         if (name === 'move' && all.length) {
           aim = all[(all.indexOf(aim) + (direction[0] + direction[1] < 0 ? -1 : 1) + all.length) % all.length] ?? all[0];
           view.cam.free = false;
@@ -213,14 +213,10 @@ export function createAreas({ catalog, state, cafe, view, audio, changed, closed
         if ((name === 'use' || name === 'KeyE') && aim) toggle(aim);
         return undefined;
       }
-      const a = now();
-      if (name === 'move' && mode === 'tables') set({ ...a, x: a.x + direction[0], y: a.y + direction[1] });
-      if (name === 'move' && mode === 'rest') {
+      if (name === 'move') {
         const { x, y } = chosen().rest ?? chosen();
         rest({ x: x + direction[0], y: y + direction[1] });
       }
-      if (mode === 'tables' && (name === 'Minus' || name === 'NumpadSubtract')) grow(-1);
-      if (mode === 'tables' && (name === 'Equal' || name === 'NumpadAdd')) grow(1);
       return undefined;
     },
   };
