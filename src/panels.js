@@ -5,6 +5,7 @@ import { askedFor, createManage, nameOf } from './manage.js';
 import { createPlan } from './plan-panel.js';
 import { pictureUrl, stockUrl } from './pictures.js';
 import { nextEvening } from './evenings.js';
+import { notebook } from './quests.js';
 import { stars } from './reputation.js';
 import { managed } from './staff.js';
 
@@ -232,6 +233,21 @@ export function createPanels(game) {
       }), button(text('use_code'), () => load(code.value)))]);
   }
 
+  // ---------- notebook ----------
+  function notes() {
+    const { open: now, done } = notebook(catalog, state);
+    const head = (key) => el('h3', { className: 'part', textContent: text(key) });
+    const page = ({ title, knew, note, goal }) => el('div', { className: 'story' }, el('h3', { textContent: title }),
+      ...knew.map((line) => el('p', { textContent: line })), el('p', { className: 'next', textContent: note }),
+      ...(goal ? [button(text('notebook_go'), () => { close(); cafe.use(goal.id, goal.seat); }, 'honey')] : []));
+    const over = ({ title, end, note, gift }) => el('div', { className: 'item' }, picture(pictureUrl(`${gift}_0`)),
+      el('div', {}, el('h3', { textContent: `${title}: ${end}` }), el('p', { textContent: note }), el('p', { textContent: text('notebook_gift', { gift: catalog.item(gift).name.toLowerCase() }) })));
+    open(text('notebook'), [
+      ...(now.length ? [head('notebook_open'), ...now.map(page)] : []),
+      ...(done.length ? [head('notebook_done'), ...done.map(over)] : []),
+      ...(now.length || done.length ? [] : [el('p', { textContent: text('notebook_empty') })])]);
+  }
+
   // ---------- cards ----------
   const list = (names) => new Intl.ListFormat('en-GB').format(names);
   function levelCard({ level: n, opens, guests }) {
@@ -301,6 +317,7 @@ export function createPanels(game) {
     pantry,
     wardrobe,
     manage,
+    notebook: notes,
     settings,
     saving,
     get open() {

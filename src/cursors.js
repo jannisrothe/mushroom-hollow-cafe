@@ -35,7 +35,7 @@ export function handFor(catalog, state, found) {
   if (!found) return null;
   const { kind, ref } = found;
   if (kind === 'helper') return 'point';
-  if (kind === 'dish') return 'grab';
+  if (kind === 'dish' || kind === 'find') return 'grab';
   if (kind === 'guest') return ref.state === 'leaving' ? null : 'point';
   const item = catalog.item(ref.item);
   const here = (seat) => seatPiece(seat) === ref.id;

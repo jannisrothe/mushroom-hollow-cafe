@@ -9,9 +9,15 @@ function index(kind, list) {
   };
 }
 
-export function createCatalog({ items, recipes, guests, text, levels, managing, evenings, festivals, looks }) {
+export function createCatalog({ items, recipes, guests, text, levels, managing, evenings, festivals, looks, quests }) {
   const guest = index('guest', guests.guests);
   const item = index('item', items);
+  // Chats have a name to be remembered by. Short ones are a line with two answers.
+  const whole = (list, name) => list?.map(({ line, replies, answers, steps, back = null }, i) => ({ id: `${name}_${i}`, back, steps: steps ?? [line, { ask: replies.map((r, k) => [r, answers[k]]) }] }));
+  const manners = Object.fromEntries(Object.entries(guests.manners).map(([m, list]) => [m, whole(list, m)]));
+  const own = Object.fromEntries(guests.guests.map((g) => [g.id, whole(g.chats, g.id)]));
+  const shared = whole(guests.shared, 'shared');
+  const kinds = new Map(guests.guests.flatMap((g) => [g.name, ...(g.others ?? [])].map((name) => [name, g.id])));
   const known = index('helper', managing.helpers);
   const { more } = managing;
   // After the first ones there is always somebody else who would like to work here: more_0, more_1 and so on.
@@ -82,8 +88,12 @@ export function createCatalog({ items, recipes, guests, text, levels, managing, 
     look,
     // Where the eyes, the head and the neck of a kind are.
     fit: (who) => looks.fit[who],
-    manners: guests.manners,
-    chats: (g) => guest(g.who).chats ?? guests.manners[look(g)?.manner] ?? guests.shared,
+    manners,
+    chats: (g) => own[guest(g.who).id] ?? manners[look(g)?.manner] ?? shared,
+    // The kind of guest with this name, or null.
+    named: (name) => kinds.get(name) ?? null,
+    quests,
+    quest: index('quest', quests),
     levels: levels.levels,
     stock: levels.stock,
     rooms: levels.rooms,

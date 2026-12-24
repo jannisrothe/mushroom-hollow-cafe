@@ -3,6 +3,12 @@
   "postcard_board": {
    "height": 60
   },
+  "two_buttons": { "height": 41 },
+  "first_letter": { "height": 41 },
+  "spare_button": { "height": 41 },
+  "song_sheet": { "height": 41 },
+  "window_drawing": { "height": 41 },
+  "grey_feather": { "height": 41 },
   "suitcase_garden": {
    "height": 58
   },
@@ -586,6 +592,7 @@
   "nuts",
   "jam",
   "butter",
+  "brass_button",
   "coin",
   "star",
   "roof",

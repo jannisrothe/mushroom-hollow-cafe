@@ -1,6 +1,7 @@
 // Keeps the café in the browser. A save that can't be read is put aside, never thrown away.
 import { EVENINGS } from './evenings.js';
 import { unpackFeasts } from './feasts.js';
+import { unpackQuests } from './quests.js';
 import { cutOff, inside, problem, solid } from './grid.js';
 import { nearestFree } from './path.js';
 import { local } from './places.js';
@@ -129,6 +130,7 @@ function unpack(all, raw, before = []) {
     })),
     stayed: count(raw.stayed),
     ...unpackFeasts(catalog, raw, fresh),
+    ...unpackQuests(catalog, raw),
     // Big trays used to come first, so whoever has them has the tray before them too.
     upgrades: [...new Set([...raw.upgrades.filter(known), ...(raw.upgrades.includes('big_trays') ? ['long_tray'] : [])])],
     owned: raw.owned.filter(known),

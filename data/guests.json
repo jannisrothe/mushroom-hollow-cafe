@@ -749,140 +749,20 @@
  ],
  "manners": {
   "shy": [
-   {
-    "line": "Oh. Hello. I hoped you wouldn't notice I'm early.",
-    "replies": [
-     "You're right on time.",
-     "I saved you the seat."
-    ],
-    "answers": [
-     "That's kind. I'll be quieter tomorrow.",
-     "For me? Oh my. Thank you."
-    ]
-   },
-   {
-    "line": "I practised ordering on the way here. It went well.",
-    "replies": [
-     "It showed.",
-     "Practise on me any time."
-    ],
-    "answers": [
-     "Did it? I'll do the same words again.",
-     "Even the long ones?"
-    ]
-   },
-   {
-    "line": "I like the corner of the table. It doesn't ask much.",
-    "replies": [
-     "Corners are good listeners.",
-     "You can have the middle too."
-    ],
-    "answers": [
-     "That's it exactly.",
-     "Maybe next week. One side of the middle."
-    ]
-   },
-   {
-    "line": "Somebody waved at me outside. I waved after they had gone.",
-    "replies": [
-     "It still counts.",
-     "They'll be back."
-    ],
-    "answers": [
-     "I hope it reached them.",
-     "Then I'm one wave ahead."
-    ]
-   },
-   {
-    "line": "Is it all right if I just sit for a bit?",
-    "replies": [
-     "That's what chairs are for.",
-     "As long as you like."
-    ],
-    "answers": [
-     "Then I'm using it properly. Good.",
-     "I'll be very light."
-    ]
-   },
-   {
-    "line": "I nearly said something to the one next to me.",
-    "replies": [
-     "What was it?",
-     "Next time, then."
-    ],
-    "answers": [
-     "\"Nice cup.\" It really was a nice cup.",
-     "Yes. I'm keeping the sentence."
-    ]
-   }
+   {"back": "Oh, hello. I came exactly on time today. I waited behind the tree until it was.", "steps": ["Oh. Hello. I hoped you wouldn't notice I'm early.", {"ask": [["You're right on time.", "That's kind. I walked round the pond twice, so as not to be."], ["I saved you the seat.", "For me? Oh my. I'd have walked faster."]]}, "I'm always early. If you're late, everybody looks up when you come in.", {"ask": [["I look up either way.", "Yes, but yours is a nice look. It's got a cup in it."], ["What if you're early and they're early too?", "Then we all look at the floor together. It's quite friendly."]]}, "I think I'll be a tiny bit late one day. Just to see."]},
+   {"back": "I ordered without practising today. Did you notice? I nearly said \"spoon\".", "steps": ["I practised ordering on the way here. It went well.", {"ask": [["It showed.", "Did it? I did it to a hedge. The hedge was very patient."], ["Practise on me any time.", "Even the long ones? There's one with three words."]]}, "The hard bit is when somebody says \"anything else?\". I never practise that far.", {"ask": [["You can just say no.", "Just no? By itself? ... No. Oh! That was quite easy."], ["I'll stop asking you.", "You don't have to. I'd miss it, I think."]]}]},
+   {"back": "I tried the middle of the table. For a minute. There's a draught, but you can see everything.", "steps": ["I like the corner of the table. It doesn't ask much.", {"ask": [["Corners are good listeners.", "That's it exactly. And they never repeat anything."], ["You can have the middle too.", "The whole middle? What would I put in it?"]]}, "At home I've got a corner with a cushion. It took me two years to choose the cushion.", {"ask": [["What colour is it?", "Brown. I wanted yellow. I'm telling you that in confidence."], ["It must be a good cushion.", "It's all right. I chose it because it was the last one and nobody else had."]]}, "Next time I'll say yellow. Out loud, in the shop."]},
+   {"back": "They waved again. The same one! And I was in time. I dropped my bag, but I was in time.", "steps": ["Somebody waved at me outside. I waved after they had gone.", {"ask": [["It still counts.", "I hope it reached them. It was a small one."], ["They'll be back.", "Then I'm one wave ahead. I've never been ahead."]]}, "I think they meant me. There was only me and a wheelbarrow.", {"ask": [["It's a popular wheelbarrow.", "It is quite a nice one... You're joking. I got it! I got it in time."], ["They meant you.", "You weren't even there, and you're so sure. I like that."]]}]},
+   {"back": "I'd like to sit for a bit again. I liked how it went last time.", "steps": ["Is it all right if I just sit for a bit?", {"ask": [["That's what chairs are for.", "Then I'm using it properly. Good."], ["As long as you like.", "I'll be very light. You won't notice the chair is full."]]}, "It's loud at home. Not bad loud. Just everybody at once.", {"ask": [["It's loud here too.", "Yes, but none of it's for me. That's the nice kind."], ["Come here when it gets too much.", "I do. That's what I was doing. I didn't think it showed."]]}, "Another five minutes, and then I'll have enough quiet to take some home."]},
+   {"back": "I said it! \"Nice cup.\" They said \"thank you\". I've been living on that for days.", "steps": ["I nearly said something to the one next to me.", {"ask": [["What was it?", "\"Nice cup.\" It really was a nice cup."], ["Next time, then.", "Yes. I'm keeping the sentence. It doesn't go off."]]}, "I had it all ready, and then they put the cup down, and then it was just a table.", {"ask": [["\"Nice table\" works too.", "You're so quick. I'd have thought of that by Thursday."], ["They might have been shy too.", "Both of us? Sitting there with a sentence each? Oh, I hope so."]]}]}
   ],
   "chatty": [
-   {
-    "line": "There you are! I've got three things to tell you and I've lost two.",
-    "replies": [
-     "Start with the third.",
-     "They'll turn up."
-    ],
-    "answers": [
-     "It was about soup. I've lost that one as well!",
-     "They always do. Usually at bedtime."
-    ]
-   },
-   {
-    "line": "Did you hear about the ladder? No? Nobody was hurt, that's the best part.",
-    "replies": [
-     "What's the rest?",
-     "Whose ladder?"
-    ],
-    "answers": [
-     "A pear, a bucket and a very surprised owl.",
-     "That's what everybody asks! Nobody knows."
-    ]
-   },
-   {
-    "line": "I only came in for a minute. That was a while ago.",
-    "replies": [
-     "Minutes are long here.",
-     "Shall I count them?"
-    ],
-    "answers": [
-     "They are! Same as my aunt's.",
-     "Please don't, I'd have to leave."
-    ]
-   },
-   {
-    "line": "I told the baker about you, and the baker told the post, so now everybody knows.",
-    "replies": [
-     "Knows what?",
-     "I'd better bake more."
-    ],
-    "answers": [
-     "That you're nice! What did you think?",
-     "That's what the baker said!"
-    ]
-   },
-   {
-    "line": "You're a good listener. Most people are halfway out of the door by now.",
-    "replies": [
-     "I live here.",
-     "Go on, then."
-    ],
-    "answers": [
-     "That does help!",
-     "Right. So. It all began with a wheelbarrow."
-    ]
-   },
-   {
-    "line": "I'm saving my best story for winter. It's got snow in it.",
-    "replies": [
-     "Just a hint?",
-     "I'll keep a seat free."
-    ],
-    "answers": [
-     "There's a sledge. I've said too much.",
-     "Two seats. It's a long one."
-    ]
-   }
+   {"back": "I found it! The third thing! It was about soup after all. Too much salt. That's the whole story.", "steps": ["There you are! I've got three things to tell you and I've lost two.", {"ask": [["Start with the third.", "It was about soup. No. It was near some soup."], ["They'll turn up.", "They always do. Usually at bedtime, and then who do I tell? The lamp!"]]}, "I had them all when I left the house. I said them out loud on the bridge, and somebody said \"good for you\".", {"ask": [["Perhaps they've got them now.", "Then they're walking about with my news! I hope they do the voices."], ["You could write them down.", "I did! I've lost the paper. That was the second thing!"]]}, "Well, that's one back. It's been a good visit."]},
+   {"back": "More about the ladder! The owl has been found. He says he never left.", "steps": ["Did you hear about the ladder? No? Nobody was hurt, that's the best part.", {"ask": [["What's the rest?", "A pear, a bucket and a very surprised owl."], ["Whose ladder?", "That's what everybody asks! It was just there. Leaning."]]}, "So up she goes for the pear, and the bucket's on the other foot, if you see what I mean.", {"ask": [["I don't.", "No, nobody does. You've got to see me do it with a chair. Have you got a chair?"], ["And the owl?", "Asleep on the top step! Since Tuesday! He thought it was a branch with ideas."]]}, "They've hung a sign on it now. It says \"Not a tree\"."]},
+   {"back": "Only a minute today, I promise. I've told them at home it's an hour.", "steps": ["I only came in for a minute. That was a while ago.", {"ask": [["Minutes are long here.", "They are! Same as my aunt's. She's got a clock that's only for looking at."], ["Shall I count them?", "Please don't, I'd have to leave."]]}, "I've got bread in the oven. Well. I had bread in the oven.", {"ask": [["Shouldn't you go?", "It's either perfect or it's a roof tile by now. Running won't change it."], ["What sort of bread?", "The kind you can build with, I should think. We needed a doorstop."]]}, "If you smell something, it's me. I mean, it's mine."]},
+   {"back": "The post told the miller, and now the miller's coming. I said you'd wave.", "steps": ["I told the baker about you, and the baker told the post, so now everybody knows.", {"ask": [["Knows what?", "That you're nice! What did you think? Is there something else? Is there?"], ["I'd better bake more.", "That's what the baker said! He didn't look pleased about it."]]}, "By the time it got back to me, you were seven feet tall and you'd wrestled a goose.", {"ask": [["Who won?", "You did! In my version. I put that back in for you."], ["I've never met a goose.", "That's just what somebody who'd wrestled one would say."]]}]},
+   {"back": "Where was I? The wheelbarrow! Right. It turned out it wasn't even his.", "steps": ["You're a good listener. Most people are halfway out of the door by now.", {"ask": [["I live here.", "That does help! I should visit more people at home."], ["Go on, then.", "Right. So. It all began with a wheelbarrow."]]}, "My sister says I talk so that nobody can ask me anything.", {"ask": [["Is she right?", "... That was a question. Look at that. You got one in."], ["What should I ask?", "How I am. Nobody gets that far. I'm fine! I'm mostly fine. Thank you."]]}, "Now I've gone quiet. Quick, say something about the weather."]},
+   {"back": "It nearly snowed! I nearly had to tell you the story! I'd got the first word out.", "steps": ["I'm saving my best story for winter. It's got snow in it.", {"ask": [["Just a hint?", "There's a sledge. I've said too much."], ["I'll keep a seat free.", "Two seats. It's a long one, and it needs somewhere for its legs."]]}, "You can't tell it in the sun. I tried. Everybody just wanted ice.", {"ask": [["What if it doesn't snow?", "Then I'll have two winters' worth next year! You'll want to bring a cushion."], ["I could close the curtains.", "You'd do that? Don't tempt me. I'll do it. I'll do the sledge noise."]]}, "No. Winter. I promised the story."]}
   ],
   "grumpy": [
    {

@@ -1,4 +1,5 @@
 // Draws the café. It reads the state and never changes it.
+import { hasStar } from './quests.js';
 import { CELL, area, floors, hatches, indoors, isHatch, passes, seatArea, seatPiece } from './grid.js';
 import { feastOf } from './feasts.js';
 import { TILE } from './plan.js';
@@ -357,14 +358,15 @@ export function createView(canvas, catalog, sprites, art) {
 
   // ---------- small drawings ----------
   // The longer the wait, the redder.
+  const HONEY = '#f3b63c';
   const CALM = ['#fdf6e6', '#ffdd97', '#f4a78f'];
-  function bubble(x, y, paint, wide = 30, wait = 0) {
+  function bubble(x, y, paint, wide = 30, wait = 0, fill = CALM[wait]) {
     c.fillStyle = WOOD.dark;
     c.fillRect(x - wide / 2, y - 32, wide, 26);
     c.fillRect(x - wide / 2 - 2, y - 30, wide + 4, 22);
     c.fillRect(x - 4, y - 7, 8, 4);
     c.fillRect(x - 2, y - 4, 4, 4);
-    c.fillStyle = CALM[wait];
+    c.fillStyle = fill;
     c.fillRect(x - wide / 2, y - 30, wide, 22);
     c.fillRect(x - 2, y - 8, 4, 4);
     paint(x, y - 19);
@@ -378,6 +380,24 @@ export function createView(canvas, catalog, sprites, art) {
     c.fillStyle = '#4f7d33';
     for (const [dx, dy] of [[-8, -1], [-5, 2], [-2, 5], [1, 2], [4, -1], [7, -4]]) c.fillRect(x + dx - 1, y + dy - 3, 4, 5);
   };
+  const star = (x, y) => {
+    c.fillStyle = WOOD.dark;
+    // Row by row: how far it reaches to either side.
+    for (const [i, wide] of [1, 1, 2, 8, 6, 4, 4, 5].entries()) c.fillRect(x - wide, y - 9 + i * 2, wide * 2, 2);
+    c.fillRect(x - 6, y + 7, 4, 2);
+    c.fillRect(x + 2, y + 7, 4, 2);
+  };
+  // Something small on the floor that catches the light.
+  function glint({ spot, id }, time) {
+    const [x, y] = [(spot.x + 0.5) * CELL, (spot.y + 0.5) * CELL];
+    const image = art[catalog.quest(id).steps.find((s) => s.thing).thing];
+    c.drawImage(image, x - 9, y - 7, 18, (18 * image.height) / image.width);
+    const long = Math.round(4 + 5 * Math.max(0, Math.sin(time * 2.6)));
+    c.fillStyle = '#fff6d2';
+    c.fillRect(x + 4, y - 8 - long, 2, long * 2);
+    c.fillRect(x + 5 - long, y - 9, long * 2, 2);
+    boxes.push({ kind: 'find', ref: { id: `find_${id}` }, box: { x: x - 14, y: y - 18, w: 28, h: 32 } });
+  }
   const dots = (x, y) => {
     c.fillStyle = WOOD.mid;
     for (const dx of [-8, -2, 4]) c.fillRect(x + dx, y - 2, 4, 4);
@@ -882,6 +902,7 @@ export function createView(canvas, catalog, sprites, art) {
         if (aim) arrow(aim[0], aim[1] - (own.includes(show.areas.aim) ? 34 : 0), show.time, true);
         else if (me) arrow(me[1].x + me[1].w / 2, me[1].y - 2, show.time, true);
       } else if (!show.decorating) {
+        for (const o of state.quests.open) if (o.spot) glint(o, show.still ? 0.6 : show.time);
         for (const [h, box] of signs) sign(h, box);
         for (const [cooks, box] of jobs) progress(cooks, box);
         for (const [g, box] of heads) {
@@ -889,7 +910,8 @@ export function createView(canvas, catalog, sprites, art) {
           const [x, y] = [box.x + box.w / 2, box.y - 2 - (box.image.headroom ? box.h * 0.1 : 0)];
           if (g.state === 'seated') bubble(x, y, mark('#c64632'), 22, late(g));
           if (g.state === 'waiting') bubble(x, y, dishes(g.wants), 8 + 26 * g.wants.length, late(g));
-          if (g.state === 'enjoying' && !g.chatted) bubble(x, y, dots, 26);
+          if (hasStar(catalog, state, g)) bubble(x, y, star, 28, 0, HONEY);
+          else if (g.state === 'enjoying' && !g.chatted) bubble(x, y, dots, 26);
         }
         const pantry = show.low && state.placed.find((p) => p.item === 'pantry');
         const at = show.point && topOf(state, show.point);
@@ -933,7 +955,7 @@ export function createView(canvas, catalog, sprites, art) {
       return [Math.max(room.left, Math.min(room.w - 1, Math.floor(x / CELL))), Math.max(room.top, Math.min(room.d - 1, Math.floor(y / CELL)))];
     },
     // The topmost guest or piece under the pointer.
-    thingAt(clientX, clientY, kinds = ['piece', 'guest', 'helper', 'dish'], fits = () => true) {
+    thingAt(clientX, clientY, kinds = ['piece', 'guest', 'helper', 'dish', 'find'], fits = () => true) {
       const [x, y] = toWorld(clientX, clientY);
       const over = boxes.filter(({ kind, ref, box }) => kinds.includes(kind) && fits(ref) && x >= box.x - 2 && x <= box.x + box.w + 2 && y >= box.y - (kind === 'guest' ? 34 : 2) && y <= box.y + box.h + 2);
       // A server often stands right by a guest. The guest matters more.

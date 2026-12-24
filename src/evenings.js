@@ -1,5 +1,6 @@
 // After closing a regular may stay for a talk. The words are in data/evenings.json.
 import { learn } from './layout.js';
+import { createBeats } from './talk.js';
 
 export const EVENINGS = 5;
 const FROM = 2;
@@ -24,30 +25,22 @@ export function endingOf(evening, leans) {
   return evening.endings[best];
 }
 
-// One evening, a beat at a time. A beat is { kind: 'line' | 'scene', text }, { kind: 'drink', mood }, { kind: 'ask', replies } or { kind: 'end' }.
+// One evening, a beat at a time, see talk.js.
 // Nothing is kept until finish().
 export function createEvening(catalog, state, who) {
   const { done, leans: before } = past(state, who);
   const evening = catalog.evenings.stories.find((s) => s.who === who).evenings[done];
   const leans = [...before];
-  const left = [...evening.steps];
-  let beat = null;
+  const talk = createBeats(evening.steps, leans);
   let ending = null;
-  const lines = (said) => [said].flat();
 
+  // How it ends is clear once everything else is said.
   function next() {
-    if (!left.length && evening.endings && !ending) {
-      ending = endingOf(evening, leans);
-      left.push(...ending.steps);
-    }
-    const step = left.shift();
-    if (step === undefined) beat = { kind: 'end' };
-    else if (step.drink) beat = { kind: 'drink', mood: step.drink, step };
-    else if (step.ask) beat = { kind: 'ask', replies: step.ask };
-    else if (step.startsWith('(')) beat = { kind: 'scene', text: step.slice(1, -1) };
-    else beat = { kind: 'line', text: step };
+    talk.next();
+    if (talk.beat.kind !== 'end' || !evening.endings || ending) return;
+    ending = endingOf(evening, leans);
+    talk.say(ending.steps);
   }
-  next();
 
   return {
     who,
@@ -56,7 +49,7 @@ export function createEvening(catalog, state, who) {
     title: evening.title,
     gift: evening.gift,
     get beat() {
-      return beat;
+      return talk.beat;
     },
     get ending() {
       return ending;
@@ -65,17 +58,12 @@ export function createEvening(catalog, state, who) {
     drinks: () => state.recipes.map(catalog.recipe).filter((r) => r.mood),
     // Returns whether it was what they needed.
     drink(id) {
-      const fits = catalog.recipe(id).mood === beat.mood;
-      left.unshift(...lines(fits ? beat.step.match : beat.step.other));
-      next();
+      const { mood, step } = talk.beat;
+      const fits = catalog.recipe(id).mood === mood;
+      talk.say(fits ? step.match : step.other);
       return fits;
     },
-    reply(i) {
-      const [, answer, lean] = beat.replies[i];
-      if (lean) leans.push(lean);
-      left.unshift(...lines(answer));
-      next();
-    },
+    reply: talk.reply,
     finish() {
       state.evenings[who] = { done: done + 1, leans };
       state.stayed = state.day;

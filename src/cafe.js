@@ -6,6 +6,7 @@ import { level, owning } from './layout.js';
 import { available, bustle, choose, createMenu, newsOf, priceLevel, priceOf, share } from './menu.js';
 import { findPath, nearestFree } from './path.js';
 import { CHAT, SOOTHED, goodbye, late, rate, tasted, waitOver } from './reputation.js';
+import { LINGER, createQuests, hasStar, starOf } from './quests.js';
 import { brought, createStaff, managed, pickUp, trays } from './staff.js';
 import { enter } from './state.js';
 
@@ -44,6 +45,8 @@ export function createCafe(catalog, state, { random = Math.random } = {}) {
   let happened = [];
   let wait = 2;
   let making = null;
+  // The chat that is going on: { guest, id }.
+  let about = null;
   let goal = null;
   let push = null;
   let night = 0;
@@ -51,6 +54,7 @@ export function createCafe(catalog, state, { random = Math.random } = {}) {
   let nextGuest = Math.max(0, ...state.guests.map((g) => g.id)) + 1;
 
   const feasts = createFeasts(catalog, state, random);
+  const quests = createQuests(catalog, state, { say: (...a) => say(...a), arrive: (...a) => arrive(...a), cells: () => reach(), isFree: (x, y) => inside(catalog.room, x, y) && !filled().has(key(x, y)), random });
   const tell = (type, extra) => happened.push({ type, ...extra });
   const say = (which, values, name) => tell('say', { key: which, values, name });
   const pick = (list) => list[Math.floor(random() * list.length)];
@@ -71,6 +75,18 @@ export function createCafe(catalog, state, { random = Math.random } = {}) {
     if (!person.path.length && Math.hypot(person.x - to[0], person.y - to[1]) > 0.1) person.path = [nearestFree(catalog.room, cells, to)];
     // Between two cells, such as the middle of a station.
     if (to.some((v) => v % 1) && [Math.floor, Math.ceil].every((round) => inside(catalog.room, ...to.map(round)) && !cells.has(key(...to.map(round))))) person.path.push(to);
+  }
+
+  // Free floor with a way to it from the door.
+  function reach() {
+    const cells = filled();
+    const { door } = catalog.room;
+    const seen = new Map([[key(door.x, door.y), [door.x, door.y]]]);
+    for (const [x, y] of seen.values()) for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+      const to = [x + dx, y + dy];
+      if (!seen.has(key(...to)) && inside(catalog.room, ...to) && !cells.has(key(...to))) seen.set(key(...to), to);
+    }
+    return [...seen.values()].slice(1);
   }
 
   function face(person, dx, dy) {
@@ -114,10 +130,12 @@ export function createCafe(catalog, state, { random = Math.random } = {}) {
   }
 
   // special: somebody who comes even when the café is as full as it usually gets.
-  function arrive(special = null) {
+  // name and table: for somebody in particular, who would like to sit there.
+  function arrive(special = null, name = null, table = null) {
     if (!special && state.guests.filter((g) => g.state !== 'leaving').length >= full()) return false;
     const taken = (s) => state.guests.some((g) => g.state !== 'leaving' && g.seat === s.seat) || state.tables[s.table]?.some((t) => t.seat === s.seat);
-    const seat = pick(pairs().filter((s) => !taken(s)));
+    const free = pairs().filter((s) => !taken(s));
+    const seat = free.find((s) => s.table === table) ?? pick(free);
     const now = level(catalog, state.renown);
     const all = catalog.guests.filter((g) => (special ? g.id === special : !g.special && g.level <= now));
     // In a very big café every name is taken at some point. Then a cousin of Pim comes.
@@ -128,7 +146,8 @@ export function createCafe(catalog, state, { random = Math.random } = {}) {
     if (!seat || !who) return false;
     const door = [catalog.room.door.x, catalog.room.door.y + 1];
     const path = [door, ...findPath(catalog.room, filled(), door, seat.cell)];
-    state.guests.push({ id: nextGuest++, who: who.id, name: freeNames(who).length ? pick(freeNames(who)) : catalog.text('cousin', { name: pick(names(who)) }), seat: seat.seat, table: seat.table, face: seat.dir, state: 'arriving', x: OUTSIDE[0], y: OUTSIDE[1], dir: 3, path, chatted: false, soothed: false, wants: [], had: [], pay: 0, joy: 0, waited: 0, round: 1 });
+    state.guests.push({ id: nextGuest++, who: who.id, name: name ?? (freeNames(who).length ? pick(freeNames(who)) : catalog.text('cousin', { name: pick(names(who)) })), seat: seat.seat, table: seat.table, face: seat.dir, state: 'arriving', x: OUTSIDE[0], y: OUTSIDE[1], dir: 3, path, chatted: false, soothed: false, wants: [], had: [], pay: 0, joy: 0, waited: 0, round: 1 });
+    quests.came(state.guests.at(-1).name, seat.table);
     tell('arrive', { who: who.id });
     return true;
   }
@@ -170,6 +189,8 @@ export function createCafe(catalog, state, { random = Math.random } = {}) {
     if (g.path.length) return;
     if (g.state === 'seated' || g.state === 'waiting') g.waited += dt;
     if (g.state === 'arriving') g.state = 'seated';
+    // Whoever has something to say stays a little for it.
+    else if (g.left <= dt && hasStar(catalog, state, g) && (g.lingers = (g.lingers ?? 0) + dt) < LINGER) return;
     else if (g.state === 'enjoying' && (g.left -= dt) <= 0) {
       if (again(g)) {
         Object.assign(g, { state: 'seated', waited: 0, round: g.round + 1, cleared: g.had.length });
@@ -252,12 +273,20 @@ export function createCafe(catalog, state, { random = Math.random } = {}) {
     const asking = here.find((g) => g.state === 'seated');
     if (asking) return takeOrder(asking);
     if (state.tables[id]) return collect(id);
+    const star = here.find((g) => hasStar(catalog, state, g));
+    if (star) return tell('quest', { quest: starOf(catalog, state, star.name), guest: star.id, who: star.who, name: star.name });
     const chatty = here.find((g) => g.state === 'enjoying' && !g.chatted);
-    if (chatty) return tell('chat', { guest: chatty.id, who: chatty.who, name: chatty.name, chat: pick(catalog.chats(chatty)) });
+    if (chatty) return chatWith(chatty);
     const waiting = here.find((g) => g.state === 'waiting');
-    if (waiting && !waiting.soothed && state.steps > 2) return tell('chat', { guest: waiting.id, who: waiting.who, name: waiting.name, chat: pick(catalog.chats(waiting)) });
+    if (waiting && !waiting.soothed && state.steps > 2) return chatWith(waiting);
     if (waiting) return say('waiting', { name: waiting.name, recipe: catalog.recipe(waiting.wants[0]).name.toLowerCase() });
     return here.length ? say('settling', { name: here[0].name }) : say(state.closed ? 'closed_table' : 'free_table');
+  }
+
+  function chatWith(g) {
+    const { id, steps } = quests.chat(g);
+    about = { guest: g.id, id };
+    tell('chat', { guest: g.id, who: g.who, name: g.name, steps });
   }
 
   // Orders nobody has made or is making: { guest, recipe }.
@@ -288,7 +317,12 @@ export function createCafe(catalog, state, { random = Math.random } = {}) {
     return tell('make', { station, orders });
   }
 
+  const found = (id) => state.quests.open.find((o) => o.spot && `find_${o.id}` === id);
   function act({ id, seat, of }) {
+    if (found(id)) {
+      tell('quest', { quest: found(id).id });
+      return;
+    }
     const piece = find(id);
     if (!piece) return;
     const item = catalog.item(piece.item);
@@ -328,7 +362,8 @@ export function createCafe(catalog, state, { random = Math.random } = {}) {
 
   // of: the guest whose dish Pip should take, when a dish was tapped.
   function use(id, seat, of) {
-    const to = standAt({ id, seat });
+    const thing = found(id);
+    const to = thing ? [thing.spot.x, thing.spot.y] : standAt({ id, seat });
     if (!to) return say(catalog.item(find(id).item).table ? 'free_table' : 'unreachable');
     route(state.pip, to);
     goal = { id, seat, of };
@@ -522,6 +557,7 @@ export function createCafe(catalog, state, { random = Math.random } = {}) {
     // The first round of the morning.
     for (const d of state.deliveries) d.left = Math.min(d.left, 8);
     staff.newDay();
+    quests.morning();
     state.asked = Object.fromEntries(Object.entries(state.asked).map(([id, n]) => [id, Math.floor(n / 2)]).filter(([, n]) => n));
     if (state.size) {
       state.news = pick(catalog.news.filter((n) => n.id !== state.news)).id;
@@ -558,6 +594,7 @@ export function createCafe(catalog, state, { random = Math.random } = {}) {
       staff.step(dt);
       stockStep(dt);
       doorStep(dt);
+      quests.tick(dt);
       if (state.closing && !state.guests.length) tell('closed', { summary: close() });
       const { visit } = state;
       if (visit.who && state.place === 'hollow' && !state.closed && !state.closing && state.clock > visit.at) {
@@ -588,7 +625,7 @@ export function createCafe(catalog, state, { random = Math.random } = {}) {
         if (g && state.pip.tray.some((d) => d.guest === g.id)) return 0;
         if (g?.state === 'seated') return 1;
         if (state.tables[s.id]) return 2;
-        return (g?.state === 'enjoying' && !g.chatted) || (g?.state === 'waiting' && !g.soothed) ? 3 : 4;
+        return (g?.state === 'enjoying' && (!g.chatted || hasStar(catalog, state, g))) || (g?.state === 'waiting' && !g.soothed) ? 3 : 4;
       };
       const options = [];
       for (const s of pairs()) options.push({ id: s.table, seat: s.seat, at: s.stand, busy: state.guests.some((g) => g.seat === s.seat) || state.tables[s.table] });
@@ -600,6 +637,7 @@ export function createCafe(catalog, state, { random = Math.random } = {}) {
         if (item.station || item.store || item.wardrobe) options.push({ id: p.id, at: front(catalog, state.placed, p), busy: true });
       }
       for (const { id } of hatches(catalog.room)) options.push({ id, at: standAt({ id }), busy: true });
+      for (const { id, spot } of state.quests.open) if (spot) options.push({ id: `find_${id}`, at: [spot.x, spot.y], busy: true });
       const near = options.filter((o) => o.at && Math.hypot(o.at[0] - x, o.at[1] - y) < 3.2);
       const far = (o) => Math.hypot(o.at[0] - x, o.at[1] - y) + (o.busy ? 0 : 2);
       const [first] = near.sort((a, b) => far(a) - far(b));
@@ -618,8 +656,29 @@ export function createCafe(catalog, state, { random = Math.random } = {}) {
     cancelMaking() {
       making = null;
     },
+    // The step of a quest, see quests.js. guest: who is spoken to, nobody when something was found.
+    quests: {
+      chat: quests.chat,
+      talk(id, by) {
+        const talk = quests.talk(id, by);
+        const { finish } = talk;
+        return Object.assign(talk, { finish() {
+          const gift = finish();
+          const g = guest(by);
+          if (g && !g.chatted) {
+            g.chatted = true;
+            feel(g, CHAT);
+          }
+          if (gift) say('quest_gift', { gift: catalog.item(gift).name.toLowerCase() });
+          else say('quest_noted');
+          return gift;
+        } });
+      },
+    },
     chat(id) {
       const g = guest(id);
+      if (g && about?.guest === id) quests.chatted(g.name, about.id);
+      about = null;
       if (g?.state === 'waiting' && !g.soothed) {
         soothe(g);
         return say('soothed', { name: g.name });
@@ -642,7 +701,8 @@ export function createCafe(catalog, state, { random = Math.random } = {}) {
     // The state now holds the other café.
     moved() {
       enter(catalog, state);
-      making = goal = push = null;
+      making = goal = push = about = null;
+      quests.moved();
       [wait, night, lastCall] = [2, 0, 0];
       nextGuest = Math.max(0, ...state.guests.map((g) => g.id)) + 1;
     },

@@ -452,5 +452,18 @@
  "no_way_there": "The builders can't get there. Pick a spot beside a room.",
  "plan_stored": "Everything has moved. {n} things stood in the way of a door and are in your storeroom now.",
  "plan_stored_one": "Everything has moved. One thing stood in the way of a door and is in your storeroom now.",
- "cousin": "{name}'s cousin"
+ "cousin": "{name}'s cousin",
+ "notebook": "Notebook",
+ "notebook_empty": "Nothing in here yet. Stories find you by themselves.",
+ "notebook_open": "Open stories",
+ "notebook_done": "How they ended",
+ "notebook_go": "Go there",
+ "notebook_gift": "It left you: {gift}.",
+ "quest_find": "Something small is glinting on the floor. Have a look when you pass.",
+ "quest_new": "Somebody will have something to tell you soon. It's in your notebook.",
+ "quest_noted": "You've written that in your notebook.",
+ "quest_gift": "You'll find it in your storeroom: {gift}. The notebook keeps the rest.",
+ "star_here": "{name} has come in and has something to tell you. Look for the star once they've been served.",
+ "now_star": "{name} has something to tell you. Look for the star.",
+ "talk_leave": "I have to get back to work"
 }

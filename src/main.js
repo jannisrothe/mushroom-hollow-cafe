@@ -15,12 +15,14 @@ import { bindInput } from './input.js';
 import { createLayout, level } from './layout.js';
 import { createMaking } from './making.js';
 import { LOW, whatNow } from './notes.js';
+import { hasStar } from './quests.js';
 import { createPanels } from './panels.js';
 import { dressPip, loadPictures, pictureNames, stockUrl } from './pictures.js';
 import { stars } from './reputation.js';
 import { createPlaces } from './places.js';
 import { createSave } from './save.js';
 import { managed } from './staff.js';
+import { createBeats } from './talk.js';
 import { createView } from './view.js';
 
 const $ = (s) => document.querySelector(s);
@@ -43,7 +45,7 @@ const tabStorage = {
 };
 
 async function readData() {
-  const names = ['items', 'recipes', 'guests', 'text', 'levels', 'managing', 'evenings', 'festivals', 'looks', 'sprites'];
+  const names = ['items', 'recipes', 'guests', 'text', 'levels', 'managing', 'evenings', 'festivals', 'looks', 'quests', 'sprites'];
   const files = await Promise.all(names.map(async (name) => {
     const response = await fetch(`data/${name}.json`);
     if (!response.ok) throw new Error(name);
@@ -101,30 +103,42 @@ function play({ sprites, ...data }, catalog, art) {
   }
 
   // ---------- talking ----------
-  function talk({ guest, who, name, chat }) {
-    const image = view.face({ id: guest, who, name });
+  // done: when everything is said. left: when Pip goes back to work before that.
+  function talk({ guest, who, name }, beats, done, left) {
+    const image = who ? view.face({ id: guest, who, name }) : art[beats.thing];
     const c = $('#talk canvas').getContext('2d');
     c.imageSmoothingEnabled = false;
     c.clearRect(0, 0, 168, 168);
     // With a hat a little more fits in.
     const side = Math.min(image.width, image.height) + (image.headroom ?? 0) * image.height * 0.7;
-    c.drawImage(image, (image.width - side) / 2, 0, side, side, 6, 10, 156, 156);
-    $('#talk strong').textContent = name;
-    const show = (line, buttons) => {
+    if (who) c.drawImage(image, (image.width - side) / 2, 0, side, side, 6, 10, 156, 156);
+    else c.drawImage(image, 24, 28, 120, (120 * image.height) / image.width);
+    $('#talk strong').textContent = name ?? '';
+    const show = ({ text: line, kind }, buttons) => {
       $('#talk p').textContent = line;
+      $('#talk p').className = kind;
       $('.replies').replaceChildren(...buttons.map(([label, act]) => el('button', { textContent: label, onclick: () => { audio.play('tap'); act(); } })));
       $('.replies button').focus({ preventScroll: true });
     };
-    const end = () => {
+    const end = (then) => {
       talking = false;
       $('#talk').hidden = true;
       $('#room').focus({ preventScroll: true });
-      cafe.chat(guest);
+      then();
+      store();
+    };
+    // A question comes together with the line before it.
+    const go = () => {
+      const { beat } = beats;
+      if (beats.last) return show(beat, [[text('back'), () => end(done)]]);
+      beats.next();
+      const on = beats.beat.kind === 'ask' ? beats.beat.replies.map(([say], i) => [say, () => { beats.reply(i); go(); }]) : [[text('evening_next'), go]];
+      return show(beat, [...on, [text('talk_leave'), () => end(left)]]);
     };
     talking = true;
     $('#say').hidden = true;
     $('#talk').hidden = false;
-    show(chat.line, chat.replies.map((reply, i) => [reply, () => show(chat.answers[i], [[text('back'), end]])]));
+    go();
   }
 
   // ---------- what happened in the café ----------
@@ -142,7 +156,14 @@ function play({ sprites, ...data }, catalog, art) {
     if (event.by && event.type !== 'coins') return;
     if (event.type === 'order') audio.play('tap');
     if (event.type === 'serve') audio.play('serve');
-    if (event.type === 'chat') talk(event);
+    if (event.type === 'chat') {
+      const done = () => cafe.chat(event.guest);
+      talk(event, createBeats(event.steps), done, done);
+    }
+    if (event.type === 'quest') {
+      const step = cafe.quests.talk(event.quest, event.guest);
+      talk(event, step, () => { if (step.finish()) audio.play('end'); }, () => {});
+    }
     if (event.type === 'open') panels.pantry();
     if (event.type === 'coins') {
       if (!event.by) audio.play('ingredient', 1.2);
@@ -270,6 +291,7 @@ function play({ sprites, ...data }, catalog, art) {
   $('#travel').onclick = setOff;
   $('#save').onclick = () => panels.saving();
   $('#settings').onclick = () => panels.settings();
+  $('#notebook').onclick = () => panels.notebook();
   $('#now').onclick = () => say(whatNow(catalog, state).text, 7);
   const zoomText = () => { $('#zoom').textContent = text(view.cam.out ? 'zoom_in' : 'zoom_out'); };
   $('#zoom').onclick = () => {
@@ -290,6 +312,10 @@ function play({ sprites, ...data }, catalog, art) {
     const { kind, ref } = found;
     if (kind === 'helper') {
       openAreas(ref.id);
+      return true;
+    }
+    if (kind === 'find') {
+      cafe.use(ref.id);
       return true;
     }
     if (kind === 'dish') {
@@ -374,7 +400,7 @@ function play({ sprites, ...data }, catalog, art) {
       if (name === 'move') view.cam.free = false;
       if (name === 'use' || name === 'KeyE') {
         const near = cafe.nearest();
-        if (near && !(near.seat === undefined && useThing({ kind: 'piece', ref: state.placed.find((p) => p.id === near.id) ?? hatches(catalog.room).find((o) => o.id === near.id) }))) cafe.use(near.id, near.seat);
+        if (near && !(near.seat === undefined && !String(near.id).startsWith('find_') && useThing({ kind: 'piece', ref: state.placed.find((p) => p.id === near.id) ?? hatches(catalog.room).find((o) => o.id === near.id) }))) cafe.use(near.id, near.seat);
       }
     },
   });
@@ -405,7 +431,7 @@ function play({ sprites, ...data }, catalog, art) {
     const main = new Set(['acorns', 'leaves', 'bread', 'flour']);
     const rare = [...used].filter((id) => !main.has(id) && state.stock[id] <= LOW).sort((a, b) => state.stock[a] - state.stock[b]).slice(0, 2);
     const stocks = Object.keys(catalog.stock).filter((id) => used.has(id) && (main.has(id) || rare.includes(id)));
-    const key = JSON.stringify([state.coins, Math.round(state.mood), state.renown, state.stock, stocks, cafe.light(), state.closed, state.closing, state.day, state.feast.today, state.today.served, state.fresh, state.size, state.place, state.others.length]);
+    const key = JSON.stringify([state.coins, Math.round(state.mood), state.renown, state.stock, stocks, cafe.light(), state.closed, state.closing, state.day, state.feast.today, state.today.served, state.fresh, state.size, state.place, state.others.length, state.quests.open.length, state.quests.done.length, state.guests.some((g) => hasStar(catalog, state, g))]);
     if (key === bar) return;
     bar = key;
     $('#coins').textContent = state.coins;
@@ -420,6 +446,10 @@ function play({ sprites, ...data }, catalog, art) {
     $('#close-up').textContent = text(state.closed ? 'next_day' : state.closing ? 'send_home' : 'close_up');
     const managing = ['team', 'menu', 'books', 'feasts'];
     $('#manage').hidden = !state.size;
+    const star = state.guests.some((g) => hasStar(catalog, state, g));
+    $('#notebook').hidden = !state.quests.open.length && !state.quests.done.length;
+    $('#notebook').classList.toggle('badge', star);
+    $('#notebook').dataset.badge = '★';
     $('#travel').hidden = !state.others.length;
     if (state.others.length) $('#travel').textContent = text(state.others.length > 1 ? 'travel_many' : `travel_${state.others[0].place}`);
     for (const [id, fresh] of [['shop', state.fresh.some((g) => !managing.includes(g))], ['manage', state.fresh.some((g) => managing.includes(g))]]) {

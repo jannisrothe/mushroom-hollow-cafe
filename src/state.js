@@ -1,3 +1,5 @@
+import { noQuests } from './quests.js';
+
 // The room grows with the café.
 export function enter(catalog, state) {
   catalog.room = catalog.roomFor(state);
@@ -47,6 +49,9 @@ export function newState(catalog) {
     hearts: {},
     evenings: {},
     stayed: 0,
+    // Stories that are open and done, see quests.js, and what everybody last chatted about.
+    quests: noQuests(),
+    told: {},
     // The festival that comes next, the one today, the day of the last one, and how often each went well.
     feast: { next: null, today: null, last: 0, held: {} },
     // The special guest who comes today and when, the day of the last visit, and how often each liked it.

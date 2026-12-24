@@ -3,6 +3,7 @@ import { nextEvening } from './evenings.js';
 import { isHatch, seats } from './grid.js';
 import { lacks, level, owning } from './layout.js';
 import { available, onMenu } from './menu.js';
+import { hasStar } from './quests.js';
 import { late } from './reputation.js';
 import { brought, full, hasArea, jobs, madeBy, managed, postsOf, tablesOf, uncovered, unstaffed } from './staff.js';
 
@@ -154,6 +155,8 @@ export function whatNow(catalog, state) {
   const asking = state.guests.find((g) => g.state === 'seated');
   if (asking) return say('now_greet', { name: asking.name });
   if (Object.keys(state.tables).length) return say('now_collect');
+  const star = state.guests.find((g) => hasStar(catalog, state, g));
+  if (star) return say('now_star', { name: star.name });
   if (Object.keys(state.storeroom).length) return say('now_place', {}, { panel: 'decorate' });
   const ideas = wanted(catalog, state).sort((a, b) => b.price - a.price);
   const now = ideas.find((i) => i.price <= state.coins);
