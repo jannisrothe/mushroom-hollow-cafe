@@ -6,7 +6,7 @@ import { level, owning } from './layout.js';
 import { available, bustle, choose, createMenu, newsOf, priceLevel, priceOf, share } from './menu.js';
 import { findPath, nearestFree } from './path.js';
 import { CHAT, SOOTHED, goodbye, late, rate, tasted, waitOver } from './reputation.js';
-import { LINGER, createQuests, hasStar, starOf } from './quests.js';
+import { LINGER, createQuests, hasStar, isAway, starOf, wishOf } from './quests.js';
 import { brought, createStaff, managed, pickUp, trays } from './staff.js';
 import { enter } from './state.js';
 
@@ -21,6 +21,8 @@ const TOGETHER = 20;
 const COURIER_SPEED = 110 / 24;
 const ROUNDS = 2;
 const PRESENT = 5;
+// Coins for a small favour, and a little more with every level.
+const THANKS = 12;
 // Guests in a second: a few find the way by themselves, and every seat brings the same again.
 const PASSING = 0.031;
 const PER_SEAT = 0.0044;
@@ -54,7 +56,7 @@ export function createCafe(catalog, state, { random = Math.random } = {}) {
   let nextGuest = Math.max(0, ...state.guests.map((g) => g.id)) + 1;
 
   const feasts = createFeasts(catalog, state, random);
-  const quests = createQuests(catalog, state, { say: (...a) => say(...a), arrive: (...a) => arrive(...a), cells: () => reach(), isFree: (x, y) => inside(catalog.room, x, y) && !filled().has(key(x, y)), random });
+  const quests = createQuests(catalog, state, { say: (...a) => say(...a), arrive: (...a) => arrive(...a), offers: (id) => available(catalog, state).some((r) => r.id === id), cells: () => reach(), isFree: (x, y) => inside(catalog.room, x, y) && !filled().has(key(x, y)), random });
   const tell = (type, extra) => happened.push({ type, ...extra });
   const say = (which, values, name) => tell('say', { key: which, values, name });
   const pick = (list) => list[Math.floor(random() * list.length)];
@@ -66,7 +68,7 @@ export function createCafe(catalog, state, { random = Math.random } = {}) {
   const batch = (station) => Math.max(1, ...catalog.items.filter((i) => i.for === station && state.upgrades.includes(i.id)).map((i) => i.batch));
   // Names nobody in the café has right now. Regulars have only one.
   const names = ({ name, others = [] }) => [name, ...others];
-  const freeNames = (g) => names(g).filter((n) => !state.guests.some((x) => x.who === g.id && x.name === n));
+  const freeNames = (g) => names(g).filter((n) => !isAway(catalog, state, n) && !state.guests.some((x) => x.who === g.id && x.name === n));
 
   function route(person, to) {
     const cells = filled();
@@ -167,7 +169,12 @@ export function createCafe(catalog, state, { random = Math.random } = {}) {
   }
 
   // Whoever is content may stay for something else.
-  const again = (g) => !state.closed && !state.closing && g.round < ROUNDS && g.joy >= 1 && available(catalog, state).length && random() < (g.chatted ? 0.5 : 0.25) * stay(g);
+  // Or for what a quest wants them to have.
+  const missing = (g) => {
+    const dish = wishOf(catalog, state, g.name);
+    return dish && !g.had.includes(dish) && available(catalog, state).some((r) => r.id === dish) ? dish : null;
+  };
+  const again = (g) => !state.closed && !state.closing && g.round < ROUNDS && (missing(g) || g.joy >= 1) && available(catalog, state).length && (missing(g) || random() < (g.chatted ? 0.5 : 0.25) * stay(g));
 
   function settle(g) {
     (state.tables[g.table] ??= []).push({ seat: g.seat, coins: g.pay, dish: g.had.at(-1) });
@@ -209,7 +216,8 @@ export function createCafe(catalog, state, { random = Math.random } = {}) {
   // ---------- what Pip does ----------
   // by: the helper who does it, or nobody when it is Pip.
   function takeOrder(g, by) {
-    const { recipes, missed } = choose(catalog, state, random, g.round, g.who);
+    const wish = missing(g);
+    const { recipes, missed } = wish ? { recipes: [catalog.recipe(wish)], missed: null } : choose(catalog, state, random, g.round, g.who);
     const [recipe, second] = recipes;
     if (!recipe) return by ? undefined : say('no_recipe', {}, g.name);
     for (const r of recipes) for (const s of r.uses) {
@@ -507,19 +515,38 @@ export function createCafe(catalog, state, { random = Math.random } = {}) {
     }
   }
 
+  const lowest = () => [...new Set(state.recipes.flatMap((r) => catalog.recipe(r).uses))].sort((a, b) => state.stock[a] - state.stock[b])[0];
+
   // Regulars remember. Every third chat they bring something for the pantry.
   function befriend(g) {
     if (catalog.guest(g.who).chats && !catalog.guest(g.who).special) {
       heart(g);
       state.friends[g.who] = (state.friends[g.who] ?? 0) + 1;
       if (state.friends[g.who] % 3 === 0) {
-        const used = [...new Set(state.recipes.flatMap((r) => catalog.recipe(r).uses))];
-        const least = used.sort((a, b) => state.stock[a] - state.stock[b])[0];
+        const least = lowest();
         state.stock[least] += PRESENT;
         return say('present', { name: g.name, n: PRESENT, what: catalog.stock[least].name.toLowerCase() });
       }
     }
     return say('talked', { name: g.name });
+  }
+
+  // For a small favour: a heart from a regular, otherwise something for the pantry or a few coins.
+  function reward(favour, g) {
+    const { chats, special } = catalog.guest(g.who);
+    if (chats && !special) {
+      heart(g);
+      return say('favour_heart', { name: g.name });
+    }
+    if (favour === 'note') {
+      const what = lowest();
+      state.stock[what] += PRESENT;
+      return say('present', { name: g.name, n: PRESENT, what: catalog.stock[what].name.toLowerCase() });
+    }
+    const coins = THANKS + 4 * level(catalog, state.renown);
+    state.coins += coins;
+    state.today.earned += coins;
+    return say('favour_coins', { name: g.name, n: coins });
   }
 
   function soothe(g) {
@@ -663,15 +690,16 @@ export function createCafe(catalog, state, { random = Math.random } = {}) {
         const talk = quests.talk(id, by);
         const { finish } = talk;
         return Object.assign(talk, { finish() {
-          const gift = finish();
+          const { gift, favour } = finish() ?? {};
           const g = guest(by);
           if (g && !g.chatted) {
             g.chatted = true;
             feel(g, CHAT);
           }
           if (gift) say('quest_gift', { gift: catalog.item(gift).name.toLowerCase() });
+          else if (favour) reward(favour, g);
           else say('quest_noted');
-          return gift;
+          return gift ?? favour;
         } });
       },
     },

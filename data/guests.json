@@ -8,69 +8,192 @@
    "level": 1,
    "chats": [
     {
-     "line": "The old bridge lost a plank last night. I had it fixed before breakfast.",
-     "replies": [
-      "Does anyone help you?",
-      "When did you last sleep in?"
-     ],
-     "answers": [
-      "They would, if I asked. I keep forgetting to ask.",
-      "Sleep in what? Oh. Hm. Spring, I think."
+     "back": "I asked Teasel for help with a plank. Only the once. She'd been waiting for it, she said.",
+     "steps": [
+      "The old bridge lost a plank last night. I had it fixed before breakfast.",
+      {
+       "ask": [
+        [
+         "Does anyone help you?",
+         "They would, if I asked. I keep forgetting to ask."
+        ],
+        [
+         "When did you last sleep in?",
+         "Sleep in what? Oh. Hm. Spring, I think."
+        ]
+       ]
+      },
+      "It's always the same plank, too. Third from the willow. I think it does it for the company.",
+      {
+       "ask": [
+        [
+         "Then go and visit it.",
+         "Without a hammer? Just to stand there? ... It might like that."
+        ],
+        [
+         "Name it.",
+         "I did. Years ago. I'm not telling you what."
+        ]
+       ]
+      },
+      "If it comes loose tonight, it can wait until I've had breakfast. There. I've said it."
      ]
     },
     {
-     "line": "The crew did the north rail without me. Did it well, too.",
-     "replies": [
-      "You taught them.",
-      "So take the afternoon."
-     ],
-     "answers": [
-      "I suppose I did. That's a nice thought to have with coffee.",
-      "And do what? Sit by the river, maybe."
+     "back": "I told the crew that the north rail was good. In words. It went quiet for a bit.",
+     "steps": [
+      "The crew did the north rail without me. Did it well, too.",
+      {
+       "ask": [
+        [
+         "You taught them.",
+         "I suppose I did. That's a nice thought to have with coffee."
+        ],
+        [
+         "So take the afternoon.",
+         "And do what? Sit by the river, maybe."
+        ]
+       ]
+      },
+      "Moth did a joint I've never seen before. I looked at it for a good while. I wanted to find something wrong with it.",
+      {
+       "ask": [
+        [
+         "And did you?",
+         "No. It's better than mine. I've been walking about with that all day. It isn't heavy."
+        ],
+        [
+         "Ask Moth to show you.",
+         "At my age? ... Hm. I'd have to hold the lamp for once."
+        ]
+       ]
+      }
      ]
     },
     {
-     "line": "I sat down before I was tired today. Strange feeling.",
-     "replies": [
-      "Good strange?",
-      "Stay as long as you like."
-     ],
-     "answers": [
-      "I'll tell you when I've got used to it.",
-      "Careful. I might."
+     "back": "I sat down again before I was tired. Twice this week. I'm keeping count.",
+     "steps": [
+      "I sat down before I was tired today. Strange feeling.",
+      {
+       "ask": [
+        [
+         "Good strange?",
+         "I'll tell you when I've got used to it."
+        ],
+        [
+         "Stay as long as you like.",
+         "Careful. I might."
+        ]
+       ]
+      },
+      "My paws don't know what to do. They keep looking for something to tighten.",
+      {
+       "ask": [
+        [
+         "Give them the cup.",
+         "That's two paws seen to. Good. That's neatly done."
+        ],
+        [
+         "Let them look.",
+         "They've found a loose thread on my sleeve. They're happy."
+        ]
+       ]
+      },
+      "It's warm, sitting. I'd always thought that chairs were for other people."
      ]
     },
     {
-     "line": "If the bridge creaks, it can creak for an hour.",
-     "replies": [
-      "Very wise.",
-      "It'll still be there."
-     ],
-     "answers": [
-      "Don't tell the crew I said it.",
-      "It had better be."
+     "back": "The bridge creaked all night. I lay there and thought, creak away. Slept like a post.",
+     "steps": [
+      "If the bridge creaks, it can creak for an hour.",
+      {
+       "ask": [
+        [
+         "Very wise.",
+         "Don't tell the crew I said it."
+        ],
+        [
+         "It'll still be there.",
+         "It had better be."
+        ]
+       ]
+      },
+      "You know what it is? It's only wood getting comfortable. I've been running out there for years because a bridge was getting comfortable.",
+      {
+       "ask": [
+        [
+         "It might've been calling you.",
+         "To say good night, maybe. I'd always brought a spanner."
+        ],
+        [
+         "Everybody creaks a bit.",
+         "I do on the stairs. Nobody comes running then."
+        ]
+       ]
+      }
      ]
     },
     {
-     "line": "I've got a list in my pocket. I'm not looking at it.",
-     "replies": [
-      "I'm proud of you.",
-      "What's at the top?"
-     ],
-     "answers": [
-      "It's making my pocket itch.",
-      "\"Have a sit down.\" Clover wrote that one."
+     "back": "I had a look at the list. Clover's added \"look out of a window\". I'm on it now.",
+     "steps": [
+      "I've got a list in my pocket. I'm not looking at it.",
+      {
+       "ask": [
+        [
+         "I'm proud of you.",
+         "It's making my pocket itch."
+        ],
+        [
+         "What's at the top?",
+         "\"Have a sit down.\" Clover wrote that one."
+        ]
+       ]
+      },
+      "There are two sorts of lists. The one with what has to be done, and the one that you'd miss if it never happened. I've only ever had the first.",
+      {
+       "ask": [
+        [
+         "Start the second one.",
+         "\"Fish. Second breakfast. See where the river goes.\" That came out quickly."
+        ],
+        [
+         "What's on Clover's?",
+         "Everything. Twice. With a question mark."
+        ]
+       ]
+      },
+      "I'll need a second pocket."
      ]
     },
     {
-     "line": "You turn that grinder like a good hinge. Smooth.",
-     "replies": [
-      "High praise.",
-      "Want a go?"
-     ],
-     "answers": [
-      "The highest I've got.",
-      "No, no. I'd only tighten something."
+     "back": "I oiled your door on my way in. Don't thank me. It was squeaking a bit flat.",
+     "steps": [
+      "You turn that grinder like a good hinge. Smooth.",
+      {
+       "ask": [
+        [
+         "High praise.",
+         "The highest I've got."
+        ],
+        [
+         "Want a go?",
+         "No, no. I'd only tighten something."
+        ]
+       ]
+      },
+      "A good hinge, you only notice when it's gone. Same with the folk who turn up every morning.",
+      {
+       "ask": [
+        [
+         "Are you a hinge?",
+         "I've been called worse. Yes. I think I am."
+        ],
+        [
+         "I notice you.",
+         "Do you? ... Hm. I'll just look at the grinder for a bit."
+        ]
+       ]
+      }
      ]
     }
    ]
@@ -83,69 +206,192 @@
    "level": 2,
    "chats": [
     {
-     "line": "My cousin wrote from the city. She says the lamps stay on all night.",
-     "replies": [
-      "Would you like to see it?",
-      "We've got fireflies."
-     ],
-     "answers": [
-      "Some days. Then I smell the moss after rain and forget to pack.",
-      "True. And nobody has to light them."
+     "back": "My cousin wrote again. She's bought a plant. She wants to know what it needs. I said, a window and someone to talk to.",
+     "steps": [
+      "My cousin wrote from the city. She says the lamps stay on all night.",
+      {
+       "ask": [
+        [
+         "Would you like to see it?",
+         "Some days. Then I smell the moss after rain and forget to pack."
+        ],
+        [
+         "We've got fireflies.",
+         "True. And nobody has to light them."
+        ]
+       ]
+      },
+      "She asked what we do in the evenings. I wrote \"nothing\". And then I needed three pages to describe it.",
+      {
+       "ask": [
+        [
+         "What did you put in?",
+         "The frogs. The kettle. How the lamps go on, one at a time, because you always forget the one by the door."
+        ],
+        [
+         "Three pages of nothing!",
+         "It's a very full sort of nothing. I ran out of paper before it was even dark."
+        ]
+       ]
+      }
      ]
     },
     {
-     "line": "I like this seat. You can see the door and the kettle from here.",
-     "replies": [
-      "It's yours, then.",
-      "Which one do you watch?"
-     ],
-     "answers": [
-      "My own seat! Now I can't move to the city. Well. Not this week.",
-      "The kettle. Doors are for leaving."
+     "back": "I sat somewhere else yesterday. It was awful. I could see the kettle, but not the door. Anybody might have come in!",
+     "steps": [
+      "I like this seat. You can see the door and the kettle from here.",
+      {
+       "ask": [
+        [
+         "It's yours, then.",
+         "My own seat! Now I can't move to the city. Well. Not this week."
+        ],
+        [
+         "Which one do you watch?",
+         "The kettle. Doors are for leaving."
+        ]
+       ]
+      },
+      "If I ever do go, would you leave the seat free? Not always. Just on days when it's raining.",
+      {
+       "ask": [
+        [
+         "I'll put a cushion on it.",
+         "A cushion! Then it'll look as if I've only got up for a moment."
+        ],
+        [
+         "Somebody else may need it.",
+         "Oh. Yes. Then somebody nice. You choose. You're good at that."
+        ]
+       ]
+      },
+      "I haven't decided anything. I just like to know where my seat is."
      ]
     },
     {
-     "line": "Three seats were free. I picked one. Well, the third one I tried.",
-     "replies": [
-      "Good choice.",
-      "Third time lucky."
-     ],
-     "answers": [
-      "Is it? Should I try the others again?",
-      "That's what I told the other two."
+     "back": "I took the first seat today. By accident! It was perfectly all right. I'm rather shaken.",
+     "steps": [
+      "Three seats were free. I picked one. Well, the third one I tried.",
+      {
+       "ask": [
+        [
+         "Good choice.",
+         "Is it? Should I try the others again?"
+        ],
+        [
+         "Third time lucky.",
+         "That's what I told the other two."
+        ]
+       ]
+      },
+      "The trouble with choosing is that you've got to leave the other ones standing there. They look at you.",
+      {
+       "ask": [
+        [
+         "They're chairs, Clover.",
+         "You say that. That one by the wall has been sulking since spring."
+        ],
+        [
+         "Come back for them tomorrow.",
+         "One a day! Then nobody's left out. That's nearly a system."
+        ]
+       ]
+      }
      ]
     },
     {
-     "line": "A city postcard came. The trees there have little fences.",
-     "replies": [
-      "To keep them in?",
-      "Poor trees."
-     ],
-     "answers": [
-      "Maybe they were thinking of leaving too.",
-      "I waved at ours on the way here."
+     "back": "I wrote back about the trees with the fences. I asked whether anybody ever lets them out.",
+     "steps": [
+      "A city postcard came. The trees there have little fences.",
+      {
+       "ask": [
+        [
+         "To keep them in?",
+         "Maybe they were thinking of leaving too."
+        ],
+        [
+         "Poor trees.",
+         "I waved at ours on the way here."
+        ]
+       ]
+      },
+      "Do you think that a tree minds where it is? It can't have a look round first.",
+      {
+       "ask": [
+        [
+         "It gets visited, though.",
+         "By birds! From everywhere! So everywhere comes to the tree. Oh, I like that very much."
+        ],
+        [
+         "It didn't get to choose.",
+         "No. That must be so restful."
+        ]
+       ]
+      },
+      "I'm going to sit here and be a tree. Until the cup's empty."
      ]
     },
     {
-     "line": "I decided something today. I've forgotten what, but it felt lovely.",
-     "replies": [
-      "It'll come back.",
-      "Decide something else."
-     ],
-     "answers": [
-      "If it doesn't, I'll have it again tomorrow.",
-      "I'll stay for the whole cup. There."
+     "back": "I remembered it! What I'd decided. It was to have cake first. I'd already had it, luckily.",
+     "steps": [
+      "I decided something today. I've forgotten what, but it felt lovely.",
+      {
+       "ask": [
+        [
+         "It'll come back.",
+         "If it doesn't, I'll have it again tomorrow."
+        ],
+        [
+         "Decide something else.",
+         "I'll stay for the whole cup. There."
+        ]
+       ]
+      },
+      "Bramble decides things like this. Bang. Like a nail. I decide like snow. It comes down, and then you look, and it's melted.",
+      {
+       "ask": [
+        [
+         "Snow gets there, too.",
+         "It does, doesn't it? If there's enough of it. I just need more weather."
+        ],
+        [
+         "Borrow a hammer.",
+         "I did once. I couldn't decide where to hit."
+        ]
+       ]
+      }
      ]
     },
     {
-     "line": "Do you ever wonder what's past the ridge?",
-     "replies": [
-      "Sometimes.",
-      "I've all I need here."
-     ],
-     "answers": [
-      "Me too. Mostly on Tuesdays.",
-      "You make that sound easy."
+     "back": "I asked Old Moss what's past the ridge. \"Another ridge\" was the answer. That's either very sad or very nice.",
+     "steps": [
+      "Do you ever wonder what's past the ridge?",
+      {
+       "ask": [
+        [
+         "Sometimes.",
+         "Me too. Mostly on Tuesdays."
+        ],
+        [
+         "I've all I need here.",
+         "You make that sound easy."
+        ]
+       ]
+      },
+      "I've packed sandwiches for it four times. I've always eaten them on the wall by the gate. It's a very good wall.",
+      {
+       "ask": [
+        [
+         "How far do you get?",
+         "To the gate and a bit. The bit's getting longer. It's nearly a stretch by now."
+        ],
+        [
+         "What do you look at there?",
+         "The road. And then a beetle, usually. And then it's time for supper."
+        ]
+       ]
+      },
+      "Next time I'll make five. Then one's left over for the way."
      ]
     }
    ]
@@ -158,69 +404,191 @@
    "level": 3,
    "chats": [
     {
-     "line": "There was one table here once. It wobbled. We all loved it.",
-     "replies": [
-      "What happened to it?",
-      "I'll keep one wobbly."
-     ],
-     "answers": [
-      "It retired. So did the wobble.",
-      "That's the spirit."
+     "back": "I looked for the paper that used to be under the table leg. Then I sat down and forgot what I was looking for. A good morning.",
+     "steps": [
+      "There was one table here once. It wobbled. We all loved it.",
+      {
+       "ask": [
+        [
+         "What happened to it?",
+         "It retired. So did the wobble."
+        ],
+        [
+         "I'll keep one wobbly.",
+         "That's the spirit."
+        ]
+       ]
+      },
+      "It wobbled to the left. If you put your elbows on it, it came to you. We thought that it was being friendly.",
+      {
+       "ask": [
+        [
+         "It probably was.",
+         "Mm. Nobody has ever proved otherwise."
+        ],
+        [
+         "Didn't things spill?",
+         "All the time. You got to know people by what they spilled."
+        ]
+       ]
+      }
      ]
     },
     {
-     "line": "I started walking here after breakfast. Yesterday.",
-     "replies": [
-      "Worth the trip?",
-      "I'd have met you halfway."
-     ],
-     "answers": [
-      "Ask me when I've finished the cup.",
-      "You'd have waited a while."
+     "back": "I set off earlier this time. On Tuesday. I got here before my tea was cold. My tea at home, I mean.",
+     "steps": [
+      "I started walking here after breakfast. Yesterday.",
+      {
+       "ask": [
+        [
+         "Worth the trip?",
+         "Ask me when I've finished the cup."
+        ],
+        [
+         "I'd have met you halfway.",
+         "You'd have waited a while."
+        ]
+       ]
+      },
+      "You see a good deal, if you're slow. There's a snail on that path who overtakes me every spring. We nod.",
+      {
+       "ask": [
+        [
+         "Which of you is faster?",
+         "He is. But he's always in such a rush. I worry about him."
+        ],
+        [
+         "What did you see today?",
+         "A leaf that I'd met last year. It's got on."
+        ]
+       ]
+      },
+      "The young ones run past and say \"hurry up, Moss\". What for? It's all still here when I arrive."
      ]
     },
     {
-     "line": "The one before you hummed while the kettle boiled.",
-     "replies": [
-      "What tune?",
-      "I'll have to learn it."
-     ],
-     "answers": [
-      "Always the same three notes. I never asked for the fourth.",
-      "It'll find you. Kettles remember."
+     "back": "I heard your kettle from the path. I came in on the third note, like in a choir.",
+     "steps": [
+      "The one before you hummed while the kettle boiled.",
+      {
+       "ask": [
+        [
+         "What tune?",
+         "Always the same three notes. I never asked for the fourth."
+        ],
+        [
+         "I'll have to learn it.",
+         "It'll find you. Kettles remember."
+        ]
+       ]
+      },
+      "I tried to whistle it at home. The blackbird corrected me. He's quite right, I was flat.",
+      {
+       "ask": [
+        [
+         "Blackbirds are strict.",
+         "That one certainly is. His father was easier."
+        ],
+        [
+         "Whistle it for me.",
+         "Fff. Fff. There. That's age. The tune's in there, it just doesn't come out with the air."
+        ]
+       ]
+      }
      ]
     },
     {
-     "line": "The door used to stick in autumn. You had to lift it a little.",
-     "replies": [
-      "It still does.",
-      "I mended it."
-     ],
-     "answers": [
-      "Good. A door should ask something of you.",
-      "Ah. I'll miss the lifting."
+     "back": "The door let me in at once today. No lifting. I stood there with my shoulder out, like a fool.",
+     "steps": [
+      "The door used to stick in autumn. You had to lift it a little.",
+      {
+       "ask": [
+        [
+         "It still does.",
+         "Good. A door should ask something of you."
+        ],
+        [
+         "I mended it.",
+         "Ah. I'll miss the lifting."
+        ]
+       ]
+      },
+      "A house learns who you are. That door knew my shoulder. It took about eleven autumns.",
+      {
+       "ask": [
+        [
+         "It'll learn it again.",
+         "I've got the time. Has the door?"
+        ],
+        [
+         "I like that thought.",
+         "So does the door. It's stopped creaking. It's listening."
+        ]
+       ]
+      },
+      "Give it a pat when you lock up. Nobody's looking."
      ]
     },
     {
-     "line": "Same tea, forty years. I'm nearly sure I like it.",
-     "replies": [
-      "Take your time deciding.",
-      "Want to try another?"
-     ],
-     "answers": [
-      "I shall.",
-      "Let's not rush."
+     "back": "I've thought about the tea. Yes. I like it. I didn't want to say so in haste.",
+     "steps": [
+      "Same tea, forty years. I'm nearly sure I like it.",
+      {
+       "ask": [
+        [
+         "Take your time deciding.",
+         "I shall."
+        ],
+        [
+         "Want to try another?",
+         "Let's not rush."
+        ]
+       ]
+      },
+      "There was a week, once, when I had coffee. I saw everything. Every leaf. I could hear the grass getting taller. Never again.",
+      {
+       "ask": [
+        [
+         "How long were you awake?",
+         "I believe that it's only just wearing off."
+        ],
+        [
+         "I'd have liked to see that.",
+         "I walked home in a single afternoon. People talked about it for years."
+        ]
+       ]
+      }
      ]
     },
     {
-     "line": "You've moved something. No, don't tell me.",
-     "replies": [
-      "The table?",
-      "I'll give you a week."
-     ],
-     "answers": [
-      "I said don't tell me.",
-      "A week. Generous."
+     "back": "It was the lamp. A finger's width to the left. I had it by Thursday. Don't move it back, I've grown used to it.",
+     "steps": [
+      "You've moved something. No, don't tell me.",
+      {
+       "ask": [
+        [
+         "The table?",
+         "I said don't tell me."
+        ],
+        [
+         "I'll give you a week.",
+         "A week. Generous."
+        ]
+       ]
+      },
+      "She used to move things, too. One chair, every spring. She'd wait to see how long I took. I always knew at once. I never let on until June.",
+      {
+       "ask": [
+        [
+         "Why did you wait?",
+         "She enjoyed the waiting. So did I. You can live on that sort of thing."
+        ],
+        [
+         "I'll move one in spring.",
+         "Then I'd better start not noticing."
+        ]
+       ]
+      }
      ]
     }
    ]
@@ -233,69 +601,191 @@
    "level": 4,
    "chats": [
     {
-     "line": "I counted your shelves. Only for fun. Mostly.",
-     "replies": [
-      "How many?",
-      "Are you planning something?"
-     ],
-     "answers": [
-      "Enough. You leave space between things. That's clever.",
-      "No. Maybe. It's very small, the plan."
+     "back": "I counted your shelves again. There's one more. Or I was nervous last time and skipped one.",
+     "steps": [
+      "I counted your shelves. Only for fun. Mostly.",
+      {
+       "ask": [
+        [
+         "How many?",
+         "Enough. You leave space between things. That's clever."
+        ],
+        [
+         "Are you planning something?",
+         "No. Maybe. It's very small, the plan."
+        ]
+       ]
+      },
+      "I'd put the small things in front. Otherwise nobody sees that they're there. And then they think it's their own fault.",
+      {
+       "ask": [
+        [
+         "The shelves or the things?",
+         "The things. ... And, um. Other small things."
+        ],
+        [
+         "I'll try that.",
+         "Oh! You will? In your real shop? I need to sit down. I am sitting down."
+        ]
+       ]
+      }
      ]
     },
     {
-     "line": "If I had a shop it would be tiny. One chair, maybe.",
-     "replies": [
-      "Small is lovely.",
-      "Who sits in the chair?"
-     ],
-     "answers": [
-      "Do you think so? I'll write that down.",
-      "Whoever's tired. Or me, if nobody comes."
+     "back": "I've thought about the chair. It should be a bit too big. Then whoever sits in it can put their feet up and not be seen from the door.",
+     "steps": [
+      "If I had a shop it would be tiny. One chair, maybe.",
+      {
+       "ask": [
+        [
+         "Small is lovely.",
+         "Do you think so? I'll write that down."
+        ],
+        [
+         "Who sits in the chair?",
+         "Whoever's tired. Or me, if nobody comes."
+        ]
+       ]
+      },
+      "I walk round in it, in my head, before I go to sleep. It smells of string. I know where the light switch is.",
+      {
+       "ask": [
+        [
+         "What do you sell first?",
+         "A single button. To somebody who's had to hold their coat shut all winter."
+        ],
+        [
+         "Is anybody else in there?",
+         "Not yet. But the bell moves a bit. As if somebody was just about to."
+        ]
+       ]
+      },
+      "I've never told anybody that it smells of string."
      ]
     },
     {
-     "line": "How did you know you were ready to open?",
-     "replies": [
-      "I didn't.",
-      "I opened the door and hoped."
-     ],
-     "answers": [
-      "Oh. That helps, somehow.",
-      "And somebody came in. Imagine."
+     "back": "I tried it. I opened my window and hoped. A moth came in! It's a start.",
+     "steps": [
+      "How did you know you were ready to open?",
+      {
+       "ask": [
+        [
+         "I didn't.",
+         "Oh. That helps, somehow."
+        ],
+        [
+         "I opened the door and hoped.",
+         "And somebody came in. Imagine."
+        ]
+       ]
+      },
+      "Do you still get frightened? When the door opens?",
+      {
+       "ask": [
+        [
+         "Every morning, for a second.",
+         "You? With the apron and everything? ... I thought that it stops. It's nearly nicer that it doesn't."
+        ],
+        [
+         "Only when it's the wind.",
+         "I like the wind. It comes in, it looks round, and it doesn't want to talk."
+        ]
+       ]
+      }
      ]
     },
     {
-     "line": "I said good morning to four people on the way here.",
-     "replies": [
-      "That's a lot!",
-      "Did they say it back?"
-     ],
-     "answers": [
-      "I practised on a tree first.",
-      "Three did. The fourth was a scarecrow."
+     "back": "Five good mornings today. The scarecrow's getting better, too. He leaned.",
+     "steps": [
+      "I said good morning to four people on the way here.",
+      {
+       "ask": [
+        [
+         "That's a lot!",
+         "I practised on a tree first."
+        ],
+        [
+         "Did they say it back?",
+         "Three did. The fourth was a scarecrow."
+        ]
+       ]
+      },
+      "It's the eyes that are hard. If I look at people's ears, it works. They think that I'm looking at them.",
+      {
+       "ask": [
+        [
+         "You're looking at my ears now.",
+         "... They're very kind ears. I didn't mean for you to find out."
+        ],
+        [
+         "Ears are a good place to start.",
+         "I'll work my way in. By winter I might get as far as eyebrows."
+        ]
+       ]
+      },
+      "You said good morning first today. Thank you. That's the heaviest end."
      ]
     },
     {
-     "line": "I made a sign. It doesn't say anything yet.",
-     "replies": [
-      "What might it say?",
-      "Hang it anyway."
-     ],
-     "answers": [
-      "\"Open\", one day. I've done the O.",
-      "A quiet sign. I like that."
+     "back": "I'm nearly sure what comes after the O. I'm not going to say it. It might hear me.",
+     "steps": [
+      "I made a sign. It doesn't say anything yet.",
+      {
+       "ask": [
+        [
+         "What might it say?",
+         "\"Open\", one day. I've done the O."
+        ],
+        [
+         "Hang it anyway.",
+         "A quiet sign. I like that."
+        ]
+       ]
+      },
+      "I practise with the sign turned to the wall. Then only the wall knows.",
+      {
+       "ask": [
+        [
+         "What does the wall think?",
+         "It hasn't said no."
+        ],
+        [
+         "You could turn it round.",
+         "For how long? A minute? With nobody on the lane? ... I could do a minute."
+        ]
+       ]
+      }
      ]
     },
     {
-     "line": "Can I sit here until I stop being nervous?",
-     "replies": [
-      "Of course.",
-      "What about?"
-     ],
-     "answers": [
-      "It's already a bit better.",
-      "Everything with a door on it."
+     "back": "I wasn't nervous for a whole cup yesterday. I noticed, and then I was again. But a whole cup!",
+     "steps": [
+      "Can I sit here until I stop being nervous?",
+      {
+       "ask": [
+        [
+         "Of course.",
+         "It's already a bit better."
+        ],
+        [
+         "What about?",
+         "Everything with a door on it."
+        ]
+       ]
+      },
+      "It starts in my tail. Then it goes up. If I hold something warm, it stops at about here.",
+      {
+       "ask": [
+        [
+         "Then hold on to it.",
+         "I've been holding it since it was empty. It still works a bit."
+        ],
+        [
+         "I'll fill it up.",
+         "Up to the top? Then I've got to sit very still. That's clever. That's a trick, isn't it?"
+        ]
+       ]
+      }
      ]
     }
    ]
@@ -749,222 +1239,956 @@
  ],
  "manners": {
   "shy": [
-   {"back": "Oh, hello. I came exactly on time today. I waited behind the tree until it was.", "steps": ["Oh. Hello. I hoped you wouldn't notice I'm early.", {"ask": [["You're right on time.", "That's kind. I walked round the pond twice, so as not to be."], ["I saved you the seat.", "For me? Oh my. I'd have walked faster."]]}, "I'm always early. If you're late, everybody looks up when you come in.", {"ask": [["I look up either way.", "Yes, but yours is a nice look. It's got a cup in it."], ["What if you're early and they're early too?", "Then we all look at the floor together. It's quite friendly."]]}, "I think I'll be a tiny bit late one day. Just to see."]},
-   {"back": "I ordered without practising today. Did you notice? I nearly said \"spoon\".", "steps": ["I practised ordering on the way here. It went well.", {"ask": [["It showed.", "Did it? I did it to a hedge. The hedge was very patient."], ["Practise on me any time.", "Even the long ones? There's one with three words."]]}, "The hard bit is when somebody says \"anything else?\". I never practise that far.", {"ask": [["You can just say no.", "Just no? By itself? ... No. Oh! That was quite easy."], ["I'll stop asking you.", "You don't have to. I'd miss it, I think."]]}]},
-   {"back": "I tried the middle of the table. For a minute. There's a draught, but you can see everything.", "steps": ["I like the corner of the table. It doesn't ask much.", {"ask": [["Corners are good listeners.", "That's it exactly. And they never repeat anything."], ["You can have the middle too.", "The whole middle? What would I put in it?"]]}, "At home I've got a corner with a cushion. It took me two years to choose the cushion.", {"ask": [["What colour is it?", "Brown. I wanted yellow. I'm telling you that in confidence."], ["It must be a good cushion.", "It's all right. I chose it because it was the last one and nobody else had."]]}, "Next time I'll say yellow. Out loud, in the shop."]},
-   {"back": "They waved again. The same one! And I was in time. I dropped my bag, but I was in time.", "steps": ["Somebody waved at me outside. I waved after they had gone.", {"ask": [["It still counts.", "I hope it reached them. It was a small one."], ["They'll be back.", "Then I'm one wave ahead. I've never been ahead."]]}, "I think they meant me. There was only me and a wheelbarrow.", {"ask": [["It's a popular wheelbarrow.", "It is quite a nice one... You're joking. I got it! I got it in time."], ["They meant you.", "You weren't even there, and you're so sure. I like that."]]}]},
-   {"back": "I'd like to sit for a bit again. I liked how it went last time.", "steps": ["Is it all right if I just sit for a bit?", {"ask": [["That's what chairs are for.", "Then I'm using it properly. Good."], ["As long as you like.", "I'll be very light. You won't notice the chair is full."]]}, "It's loud at home. Not bad loud. Just everybody at once.", {"ask": [["It's loud here too.", "Yes, but none of it's for me. That's the nice kind."], ["Come here when it gets too much.", "I do. That's what I was doing. I didn't think it showed."]]}, "Another five minutes, and then I'll have enough quiet to take some home."]},
-   {"back": "I said it! \"Nice cup.\" They said \"thank you\". I've been living on that for days.", "steps": ["I nearly said something to the one next to me.", {"ask": [["What was it?", "\"Nice cup.\" It really was a nice cup."], ["Next time, then.", "Yes. I'm keeping the sentence. It doesn't go off."]]}, "I had it all ready, and then they put the cup down, and then it was just a table.", {"ask": [["\"Nice table\" works too.", "You're so quick. I'd have thought of that by Thursday."], ["They might have been shy too.", "Both of us? Sitting there with a sentence each? Oh, I hope so."]]}]}
+   {
+    "back": "Oh, hello. I came exactly on time today. I waited behind the tree until it was.",
+    "steps": [
+     "Oh. Hello. I hoped you wouldn't notice I'm early.",
+     {
+      "ask": [
+       [
+        "You're right on time.",
+        "That's kind. I walked round the pond twice, so as not to be."
+       ],
+       [
+        "I saved you the seat.",
+        "For me? Oh my. I'd have walked faster."
+       ]
+      ]
+     },
+     "I'm always early. If you're late, everybody looks up when you come in.",
+     {
+      "ask": [
+       [
+        "I look up either way.",
+        "Yes, but yours is a nice look. It's got a cup in it."
+       ],
+       [
+        "What if you're early and they're early too?",
+        "Then we all look at the floor together. It's quite friendly."
+       ]
+      ]
+     },
+     "I think I'll be a tiny bit late one day. Just to see."
+    ]
+   },
+   {
+    "back": "I ordered without practising today. Did you notice? I nearly said \"spoon\".",
+    "steps": [
+     "I practised ordering on the way here. It went well.",
+     {
+      "ask": [
+       [
+        "It showed.",
+        "Did it? I did it to a hedge. The hedge was very patient."
+       ],
+       [
+        "Practise on me any time.",
+        "Even the long ones? There's one with three words."
+       ]
+      ]
+     },
+     "The hard bit is when somebody says \"anything else?\". I never practise that far.",
+     {
+      "ask": [
+       [
+        "You can just say no.",
+        "Just no? By itself? ... No. Oh! That was quite easy."
+       ],
+       [
+        "I'll stop asking you.",
+        "You don't have to. I'd miss it, I think."
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "back": "I tried the middle of the table. For a minute. There's a draught, but you can see everything.",
+    "steps": [
+     "I like the corner of the table. It doesn't ask much.",
+     {
+      "ask": [
+       [
+        "Corners are good listeners.",
+        "That's it exactly. And they never repeat anything."
+       ],
+       [
+        "You can have the middle too.",
+        "The whole middle? What would I put in it?"
+       ]
+      ]
+     },
+     "At home I've got a corner with a cushion. It took me two years to choose the cushion.",
+     {
+      "ask": [
+       [
+        "What colour is it?",
+        "Brown. I wanted yellow. I'm telling you that in confidence."
+       ],
+       [
+        "It must be a good cushion.",
+        "It's all right. I chose it because it was the last one and nobody else had."
+       ]
+      ]
+     },
+     "Next time I'll say yellow. Out loud, in the shop."
+    ]
+   },
+   {
+    "back": "They waved again. The same one! And I was in time. I dropped my bag, but I was in time.",
+    "steps": [
+     "Somebody waved at me outside. I waved after they had gone.",
+     {
+      "ask": [
+       [
+        "It still counts.",
+        "I hope it reached them. It was a small one."
+       ],
+       [
+        "They'll be back.",
+        "Then I'm one wave ahead. I've never been ahead."
+       ]
+      ]
+     },
+     "I think they meant me. There was only me and a wheelbarrow.",
+     {
+      "ask": [
+       [
+        "It's a popular wheelbarrow.",
+        "It is quite a nice one... You're joking. I got it! I got it in time."
+       ],
+       [
+        "They meant you.",
+        "You weren't even there, and you're so sure. I like that."
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "back": "I'd like to sit for a bit again. I liked how it went last time.",
+    "steps": [
+     "Is it all right if I just sit for a bit?",
+     {
+      "ask": [
+       [
+        "That's what chairs are for.",
+        "Then I'm using it properly. Good."
+       ],
+       [
+        "As long as you like.",
+        "I'll be very light. You won't notice the chair is full."
+       ]
+      ]
+     },
+     "It's loud at home. Not bad loud. Just everybody at once.",
+     {
+      "ask": [
+       [
+        "It's loud here too.",
+        "Yes, but none of it's for me. That's the nice kind."
+       ],
+       [
+        "Come here when it gets too much.",
+        "I do. That's what I was doing. I didn't think it showed."
+       ]
+      ]
+     },
+     "Another five minutes, and then I'll have enough quiet to take some home."
+    ]
+   },
+   {
+    "back": "I said it! \"Nice cup.\" They said \"thank you\". I've been living on that for days.",
+    "steps": [
+     "I nearly said something to the one next to me.",
+     {
+      "ask": [
+       [
+        "What was it?",
+        "\"Nice cup.\" It really was a nice cup."
+       ],
+       [
+        "Next time, then.",
+        "Yes. I'm keeping the sentence. It doesn't go off."
+       ]
+      ]
+     },
+     "I had it all ready, and then they put the cup down, and then it was just a table.",
+     {
+      "ask": [
+       [
+        "\"Nice table\" works too.",
+        "You're so quick. I'd have thought of that by Thursday."
+       ],
+       [
+        "They might have been shy too.",
+        "Both of us? Sitting there with a sentence each? Oh, I hope so."
+       ]
+      ]
+     }
+    ]
+   }
   ],
   "chatty": [
-   {"back": "I found it! The third thing! It was about soup after all. Too much salt. That's the whole story.", "steps": ["There you are! I've got three things to tell you and I've lost two.", {"ask": [["Start with the third.", "It was about soup. No. It was near some soup."], ["They'll turn up.", "They always do. Usually at bedtime, and then who do I tell? The lamp!"]]}, "I had them all when I left the house. I said them out loud on the bridge, and somebody said \"good for you\".", {"ask": [["Perhaps they've got them now.", "Then they're walking about with my news! I hope they do the voices."], ["You could write them down.", "I did! I've lost the paper. That was the second thing!"]]}, "Well, that's one back. It's been a good visit."]},
-   {"back": "More about the ladder! The owl has been found. He says he never left.", "steps": ["Did you hear about the ladder? No? Nobody was hurt, that's the best part.", {"ask": [["What's the rest?", "A pear, a bucket and a very surprised owl."], ["Whose ladder?", "That's what everybody asks! It was just there. Leaning."]]}, "So up she goes for the pear, and the bucket's on the other foot, if you see what I mean.", {"ask": [["I don't.", "No, nobody does. You've got to see me do it with a chair. Have you got a chair?"], ["And the owl?", "Asleep on the top step! Since Tuesday! He thought it was a branch with ideas."]]}, "They've hung a sign on it now. It says \"Not a tree\"."]},
-   {"back": "Only a minute today, I promise. I've told them at home it's an hour.", "steps": ["I only came in for a minute. That was a while ago.", {"ask": [["Minutes are long here.", "They are! Same as my aunt's. She's got a clock that's only for looking at."], ["Shall I count them?", "Please don't, I'd have to leave."]]}, "I've got bread in the oven. Well. I had bread in the oven.", {"ask": [["Shouldn't you go?", "It's either perfect or it's a roof tile by now. Running won't change it."], ["What sort of bread?", "The kind you can build with, I should think. We needed a doorstop."]]}, "If you smell something, it's me. I mean, it's mine."]},
-   {"back": "The post told the miller, and now the miller's coming. I said you'd wave.", "steps": ["I told the baker about you, and the baker told the post, so now everybody knows.", {"ask": [["Knows what?", "That you're nice! What did you think? Is there something else? Is there?"], ["I'd better bake more.", "That's what the baker said! He didn't look pleased about it."]]}, "By the time it got back to me, you were seven feet tall and you'd wrestled a goose.", {"ask": [["Who won?", "You did! In my version. I put that back in for you."], ["I've never met a goose.", "That's just what somebody who'd wrestled one would say."]]}]},
-   {"back": "Where was I? The wheelbarrow! Right. It turned out it wasn't even his.", "steps": ["You're a good listener. Most people are halfway out of the door by now.", {"ask": [["I live here.", "That does help! I should visit more people at home."], ["Go on, then.", "Right. So. It all began with a wheelbarrow."]]}, "My sister says I talk so that nobody can ask me anything.", {"ask": [["Is she right?", "... That was a question. Look at that. You got one in."], ["What should I ask?", "How I am. Nobody gets that far. I'm fine! I'm mostly fine. Thank you."]]}, "Now I've gone quiet. Quick, say something about the weather."]},
-   {"back": "It nearly snowed! I nearly had to tell you the story! I'd got the first word out.", "steps": ["I'm saving my best story for winter. It's got snow in it.", {"ask": [["Just a hint?", "There's a sledge. I've said too much."], ["I'll keep a seat free.", "Two seats. It's a long one, and it needs somewhere for its legs."]]}, "You can't tell it in the sun. I tried. Everybody just wanted ice.", {"ask": [["What if it doesn't snow?", "Then I'll have two winters' worth next year! You'll want to bring a cushion."], ["I could close the curtains.", "You'd do that? Don't tempt me. I'll do it. I'll do the sledge noise."]]}, "No. Winter. I promised the story."]}
+   {
+    "back": "I found it! The third thing! It was about soup after all. Too much salt. That's the whole story.",
+    "steps": [
+     "There you are! I've got three things to tell you and I've lost two.",
+     {
+      "ask": [
+       [
+        "Start with the third.",
+        "It was about soup. No. It was near some soup."
+       ],
+       [
+        "They'll turn up.",
+        "They always do. Usually at bedtime, and then who do I tell? The lamp!"
+       ]
+      ]
+     },
+     "I had them all when I left the house. I said them out loud on the bridge, and somebody said \"good for you\".",
+     {
+      "ask": [
+       [
+        "Perhaps they've got them now.",
+        "Then they're walking about with my news! I hope they do the voices."
+       ],
+       [
+        "You could write them down.",
+        "I did! I've lost the paper. That was the second thing!"
+       ]
+      ]
+     },
+     "Well, that's one back. It's been a good visit."
+    ]
+   },
+   {
+    "back": "More about the ladder! The owl has been found. He says he never left.",
+    "steps": [
+     "Did you hear about the ladder? No? Nobody was hurt, that's the best part.",
+     {
+      "ask": [
+       [
+        "What's the rest?",
+        "A pear, a bucket and a very surprised owl."
+       ],
+       [
+        "Whose ladder?",
+        "That's what everybody asks! It was just there. Leaning."
+       ]
+      ]
+     },
+     "So up she goes for the pear, and the bucket's on the other foot, if you see what I mean.",
+     {
+      "ask": [
+       [
+        "I don't.",
+        "No, nobody does. You've got to see me do it with a chair. Have you got a chair?"
+       ],
+       [
+        "And the owl?",
+        "Asleep on the top step! Since Tuesday! He thought it was a branch with ideas."
+       ]
+      ]
+     },
+     "They've hung a sign on it now. It says \"Not a tree\"."
+    ]
+   },
+   {
+    "back": "Only a minute today, I promise. I've told them at home it's an hour.",
+    "steps": [
+     "I only came in for a minute. That was a while ago.",
+     {
+      "ask": [
+       [
+        "Minutes are long here.",
+        "They are! Same as my aunt's. She's got a clock that's only for looking at."
+       ],
+       [
+        "Shall I count them?",
+        "Please don't, I'd have to leave."
+       ]
+      ]
+     },
+     "I've got bread in the oven. Well. I had bread in the oven.",
+     {
+      "ask": [
+       [
+        "Shouldn't you go?",
+        "It's either perfect or it's a roof tile by now. Running won't change it."
+       ],
+       [
+        "What sort of bread?",
+        "The kind you can build with, I should think. We needed a doorstop."
+       ]
+      ]
+     },
+     "If you smell something, it's me. I mean, it's mine."
+    ]
+   },
+   {
+    "back": "The post told the miller, and now the miller's coming. I said you'd wave.",
+    "steps": [
+     "I told the baker about you, and the baker told the post, so now everybody knows.",
+     {
+      "ask": [
+       [
+        "Knows what?",
+        "That you're nice! What did you think? Is there something else? Is there?"
+       ],
+       [
+        "I'd better bake more.",
+        "That's what the baker said! He didn't look pleased about it."
+       ]
+      ]
+     },
+     "By the time it got back to me, you were seven feet tall and you'd wrestled a goose.",
+     {
+      "ask": [
+       [
+        "Who won?",
+        "You did! In my version. I put that back in for you."
+       ],
+       [
+        "I've never met a goose.",
+        "That's just what somebody who'd wrestled one would say."
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "back": "Where was I? The wheelbarrow! Right. It turned out it wasn't even his.",
+    "steps": [
+     "You're a good listener. Most people are halfway out of the door by now.",
+     {
+      "ask": [
+       [
+        "I live here.",
+        "That does help! I should visit more people at home."
+       ],
+       [
+        "Go on, then.",
+        "Right. So. It all began with a wheelbarrow."
+       ]
+      ]
+     },
+     "My sister says I talk so that nobody can ask me anything.",
+     {
+      "ask": [
+       [
+        "Is she right?",
+        "... That was a question. Look at that. You got one in."
+       ],
+       [
+        "What should I ask?",
+        "How I am. Nobody gets that far. I'm fine! I'm mostly fine. Thank you."
+       ]
+      ]
+     },
+     "Now I've gone quiet. Quick, say something about the weather."
+    ]
+   },
+   {
+    "back": "It nearly snowed! I nearly had to tell you the story! I'd got the first word out.",
+    "steps": [
+     "I'm saving my best story for winter. It's got snow in it.",
+     {
+      "ask": [
+       [
+        "Just a hint?",
+        "There's a sledge. I've said too much."
+       ],
+       [
+        "I'll keep a seat free.",
+        "Two seats. It's a long one, and it needs somewhere for its legs."
+       ]
+      ]
+     },
+     "You can't tell it in the sun. I tried. Everybody just wanted ice.",
+     {
+      "ask": [
+       [
+        "What if it doesn't snow?",
+        "Then I'll have two winters' worth next year! You'll want to bring a cushion."
+       ],
+       [
+        "I could close the curtains.",
+        "You'd do that? Don't tempt me. I'll do it. I'll do the sledge noise."
+       ]
+      ]
+     },
+     "No. Winter. I promised the story."
+    ]
+   }
   ],
   "grumpy": [
    {
-    "line": "The rain was wet again.",
-    "replies": [
-     "It does that.",
-     "Dry in here, though."
-    ],
-    "answers": [
-     "Every time. You'd think it would learn.",
-     "Hm. I'll give you that."
+    "back": "It rained again. I told you that it would. Nobody ever listens to me about the rain.",
+    "steps": [
+     "The rain was wet again.",
+     {
+      "ask": [
+       [
+        "It does that.",
+        "Every time. You'd think it would learn."
+       ],
+       [
+        "Dry in here, though.",
+        "Hm. I'll give you that."
+       ]
+      ]
+     },
+     "And then the sun comes out, as if nothing had happened. No apology.",
+     {
+      "ask": [
+       [
+        "What would it say?",
+        "\"Sorry about Tuesday.\" That's all. I'd take that."
+       ],
+       [
+        "At least it came back.",
+        "Late. And right in my eyes."
+       ]
+      ]
+     }
     ]
    },
    {
-    "line": "I don't like it when chairs are too comfortable. You never get anything done.",
-    "replies": [
-     "I can find you a worse one.",
-     "And how's this one?"
-    ],
-    "answers": [
-     "Don't you dare.",
-     "Terrible. I've been here an hour."
+    "back": "It's still too comfortable, that chair. I've written to it. In my head.",
+    "steps": [
+     "I don't like it when chairs are too comfortable. You never get anything done.",
+     {
+      "ask": [
+       [
+        "I can find you a worse one.",
+        "Don't you dare."
+       ],
+       [
+        "And how's this one?",
+        "Terrible. I've been here an hour."
+       ]
+      ]
+     },
+     "At home I've got a proper one. It's hard, it's crooked, and it pinches. You know where you are with it.",
+     {
+      "ask": [
+       [
+        "Do you sit in it?",
+        "Of course not. It's horrible. It's for visitors."
+       ],
+       [
+        "I could saw a leg off this one.",
+        "You leave that leg alone. We've only just got to know each other."
+       ]
+      ]
+     },
+     "I'm staying until it gets uncomfortable. It can't be long now. I've been saying that since noon."
     ]
    },
    {
-    "line": "Everybody's cheerful today. It's exhausting.",
-    "replies": [
-     "I'll frown with you.",
-     "It'll pass."
-    ],
-    "answers": [
-     "That's the nicest thing I've heard all week.",
-     "Everything does. Except Mondays."
+    "back": "They're cheerful again. I've counted. Four of them, and one was humming.",
+    "steps": [
+     "Everybody's cheerful today. It's exhausting.",
+     {
+      "ask": [
+       [
+        "I'll frown with you.",
+        "That's the nicest thing I've heard all week."
+       ],
+       [
+        "It'll pass.",
+        "Everything does. Except Mondays."
+       ]
+      ]
+     },
+     "Somebody said \"lovely day\" to me on the path. I hadn't done anything to them.",
+     {
+      "ask": [
+       [
+        "What did you say?",
+        "\"Is it?\" And then I had to look. It was, more or less. That's my whole morning gone."
+       ],
+       [
+        "How rude of them.",
+        "Thank you. Finally somebody understands."
+       ]
+      ]
+     }
     ]
    },
    {
-    "line": "In my day a cup was a cup.",
-    "replies": [
-     "What is it now?",
-     "This one's still a cup."
-    ],
-    "answers": [
-     "Also a cup. That's not the point.",
-     "Hm. So it is. Good handle, too."
+    "back": "The cup still has a good handle. I checked. You can't be too careful with cups.",
+    "steps": [
+     "In my day a cup was a cup.",
+     {
+      "ask": [
+       [
+        "What is it now?",
+        "Also a cup. That's not the point."
+       ],
+       [
+        "This one's still a cup.",
+        "Hm. So it is. Good handle, too."
+       ]
+      ]
+     },
+     "They've made one now with no handle at all. What are you meant to hold? The tea?",
+     {
+      "ask": [
+       [
+        "Both paws round it.",
+        "Hm. Like a bird. ... That's not the worst idea. Don't tell anybody that I said so."
+       ],
+       [
+        "I'll never buy one.",
+        "Good. Then there's one honest house left."
+       ]
+      ]
+     }
     ]
    },
    {
-    "line": "I'm not smiling. I've got a crumb.",
-    "replies": [
-     "Of course.",
-     "Big crumb."
-    ],
-    "answers": [
-     "Glad we understand each other.",
-     "Enormous. Leave it be."
+    "back": "No crumb today. So if you see anything on my face, it's the light.",
+    "steps": [
+     "I'm not smiling. I've got a crumb.",
+     {
+      "ask": [
+       [
+        "Of course.",
+        "Glad we understand each other."
+       ],
+       [
+        "Big crumb.",
+        "Enormous. Leave it be."
+       ]
+      ]
+     },
+     "My aunt used to say, if the wind changes, your face will stay like that. I waited for years. Nothing.",
+     {
+      "ask": [
+       [
+        "It suits you.",
+        "Does it? ... Well. It's taken a lot of work."
+       ],
+       [
+        "Try the other face.",
+        "I've got it at home. It's for best."
+       ]
+      ]
+     },
+     "There. That was it. That was a big one. You'll not see that again before spring."
     ]
    },
    {
-    "line": "I had a complaint. It was a good one, too. Now I've forgotten it.",
-    "replies": [
-     "Shall I remind you to be cross?",
-     "Must be the tea."
-    ],
-    "answers": [
-     "Please. Around four.",
-     "That's what's wrong with it. It works."
+    "back": "I remembered the complaint. It was about the draught. Then you'd gone and shut the window. Outrageous.",
+    "steps": [
+     "I had a complaint. It was a good one, too. Now I've forgotten it.",
+     {
+      "ask": [
+       [
+        "Shall I remind you to be cross?",
+        "Please. Around four."
+       ],
+       [
+        "Must be the tea.",
+        "That's what's wrong with it. It works."
+       ]
+      ]
+     },
+     "I had a whole list for you. The bell's too bright. The spoons are too shiny. And it closes, that's the worst of all.",
+     {
+      "ask": [
+       [
+        "It closes?",
+        "In the evening! Just when a person's got used to it."
+       ],
+       [
+        "I'll write it all down.",
+        "Put my name on it. In capitals. And put down that the soup was all right, or it'll look one-sided."
+       ]
+      ]
+     }
     ]
    }
   ],
   "dreamy": [
    {
-    "line": "I watched a leaf come down. It took the long way.",
-    "replies": [
-     "Where did it land?",
-     "The best ones do."
-    ],
-    "answers": [
-     "On another leaf. They seemed pleased.",
-     "I'd like to fall like that. Slowly, and only once."
+    "back": "I went to see the leaf. It's still lying there. I think it's found its place.",
+    "steps": [
+     "I watched a leaf come down. It took the long way.",
+     {
+      "ask": [
+       [
+        "Where did it land?",
+        "On another leaf. They seemed pleased."
+       ],
+       [
+        "The best ones do.",
+        "I'd like to fall like that. Slowly, and only once."
+       ]
+      ]
+     },
+     "There's one left at the very top of the oak. Everybody else has gone. I wonder what it's waiting for.",
+     {
+      "ask": [
+       [
+        "A good wind.",
+        "Or for somebody to look up. I did, just in case."
+       ],
+       [
+        "It likes the view.",
+        "I'd stay for that, too. Until the first snow. And then I'd jump on its back."
+       ]
+      ]
+     }
     ]
    },
    {
-    "line": "Do you think the kettle knows what the tea will be?",
-    "replies": [
-     "It hums the right tune.",
-     "It likes surprises."
-    ],
-    "answers": [
-     "I thought so. It was humming mint just now.",
-     "Then we're the same, the kettle and I."
+    "back": "The kettle hummed something new today. In a minor key. Is it all right?",
+    "steps": [
+     "Do you think the kettle knows what the tea will be?",
+     {
+      "ask": [
+       [
+        "It hums the right tune.",
+        "I thought so. It was humming mint just now."
+       ],
+       [
+        "It likes surprises.",
+        "Then we're the same, the kettle and I."
+       ]
+      ]
+     },
+     "I think that things have a favourite time of day. Spoons like the morning. Curtains like about four o'clock.",
+     {
+      "ask": [
+       [
+        "And you?",
+        "Just before the lamp goes on. When you can't tell whether it's dark in here or only blue."
+       ],
+       [
+        "What does the door like?",
+        "Being nearly closed. You can hear it hold its breath."
+       ]
+      ]
+     }
     ]
    },
    {
-    "line": "I dreamt the river came in and ordered something.",
-    "replies": [
-     "What did it have?",
-     "Did it pay?"
-    ],
-    "answers": [
-     "Anything, as long as it was warm.",
-     "In pebbles. You were very polite about it."
+    "back": "The river didn't come last night. I'd laid a place for it. A fish came instead and said that it was sorry.",
+    "steps": [
+     "I dreamt the river came in and ordered something.",
+     {
+      "ask": [
+       [
+        "What did it have?",
+        "Anything, as long as it was warm."
+       ],
+       [
+        "Did it pay?",
+        "In pebbles. You were very polite about it."
+       ]
+      ]
+     },
+     "If you dream of a place often enough, is there a chair there with your name on it?",
+     {
+      "ask": [
+       [
+        "I'd think so.",
+        "Then I've got one under the willow. It's always a bit damp."
+       ],
+       [
+        "There's one here.",
+        "Oh. Then this is one of them. I'd wondered why I knew the ceiling."
+       ]
+      ]
+     },
+     "If I'm asleep right now, please don't wake me. It's just got to the good bit."
     ]
    },
    {
-    "line": "There's a cloud over the ridge that looks like your apron.",
-    "replies": [
-     "With the pocket?",
-     "Is it clean?"
-    ],
-    "answers": [
-     "With the pocket. There's a bird in it.",
-     "Whiter than yours, if I'm honest."
+    "back": "Your apron was over the ridge again today. It had a hole in it. Have you got a hole?",
+    "steps": [
+     "There's a cloud over the ridge that looks like your apron.",
+     {
+      "ask": [
+       [
+        "With the pocket?",
+        "With the pocket. There's a bird in it."
+       ],
+       [
+        "Is it clean?",
+        "Whiter than yours, if I'm honest."
+       ]
+      ]
+     },
+     "I collect them. Clouds. I've got a jar for them. It looks empty, but it's a very light collection.",
+     {
+      "ask": [
+       [
+        "May I see it?",
+        "You have to hold it up to the window. There. That one's from Sunday."
+       ],
+       [
+        "Don't they fade?",
+        "They do. Then I open the lid and put them back. Somebody else may want them."
+       ]
+      ]
+     }
     ]
    },
    {
-    "line": "If you look into the cup long enough, the room is in there too.",
-    "replies": [
-     "Are we in it?",
-     "Mind you don't fall in."
-    ],
-    "answers": [
-     "Very small. We look happy.",
-     "I've been in. It's warm."
+    "back": "I looked into the cup at home. It isn't the same room. It's only my kitchen in there.",
+    "steps": [
+     "If you look into the cup long enough, the room is in there too.",
+     {
+      "ask": [
+       [
+        "Are we in it?",
+        "Very small. We look happy."
+       ],
+       [
+        "Mind you don't fall in.",
+        "I've been in. It's warm."
+       ]
+      ]
+     },
+     "I once saw somebody in there who I didn't know. They waved. I think it was me, from later.",
+     {
+      "ask": [
+       [
+        "How did you look?",
+        "Rested. And I was wearing a very good scarf. I've been looking for that scarf ever since."
+       ],
+       [
+        "Did you wave back?",
+        "Of course. You don't want to be rude to somebody that you're going to be."
+       ]
+      ]
+     }
     ]
    },
    {
-    "line": "I was on my way somewhere. This might be it.",
-    "replies": [
-     "It might.",
-     "Where did you set out for?"
-    ],
-    "answers": [
-     "Then I'm early. Lovely.",
-     "I only remember that it smelled like this."
+    "back": "I was on my way somewhere again. I've worked it out. It's always here.",
+    "steps": [
+     "I was on my way somewhere. This might be it.",
+     {
+      "ask": [
+       [
+        "It might.",
+        "Then I'm early. Lovely."
+       ],
+       [
+        "Where did you set out for?",
+        "I only remember that it smelled like this."
+       ]
+      ]
+     },
+     "I used to have a map. But I folded it into a boat, and it knew the way better like that.",
+     {
+      "ask": [
+       [
+        "Where did it go?",
+        "Round the bend. Everything nice is just round the bend."
+       ],
+       [
+        "How did you get home?",
+        "I walked behind the smell of bread. It's never been wrong."
+       ]
+      ]
+     },
+     "If I get up now, I'll forget where I was going. So I'd better have another."
     ]
    }
   ],
   "busy": [
    {
-    "line": "Quick cup, then the post, then the fence, then the other fence.",
-    "replies": [
-     "Two fences?",
-     "Drink first."
-    ],
-    "answers": [
-     "One on each side. I blame the garden.",
-     "Right. Drink. That's on the list too."
+    "back": "The fence is done! Both sides! Then I leaned on it. Now it's on the list again.",
+    "steps": [
+     "Quick cup, then the post, then the fence, then the other fence.",
+     {
+      "ask": [
+       [
+        "Two fences?",
+        "One on each side. I blame the garden."
+       ],
+       [
+        "Drink first.",
+        "Right. Drink. That's on the list too."
+       ]
+      ]
+     },
+     "It's the garden that starts it. It grows at night. I can hear it. I lie there and think, that's going to need cutting.",
+     {
+      "ask": [
+       [
+        "Let it grow for a week.",
+        "A week! It'd be at the window! ... It'd be rather pretty at the window."
+       ],
+       [
+        "Do you ever sit in it?",
+        "The garden? I've got a bench. I painted it. I've never tried it."
+       ]
+      ]
+     }
     ]
    },
    {
-    "line": "I've got four minutes. Three, if I take the hill.",
-    "replies": [
-     "Take the river path.",
-     "Spend one sitting down."
-    ],
-    "answers": [
-     "That's nine! But it's pretty. Oh, dear.",
-     "One. I can do one."
+    "back": "I took the river path. Nine minutes! I saw a heron. I've put him on the list, under \"seen\".",
+    "steps": [
+     "I've got four minutes. Three, if I take the hill.",
+     {
+      "ask": [
+       [
+        "Take the river path.",
+        "That's nine! But it's pretty. Oh, dear."
+       ],
+       [
+        "Spend one sitting down.",
+        "One. I can do one."
+       ]
+      ]
+     },
+     "I've saved up eleven minutes since Monday. I don't know where I've put them.",
+     {
+      "ask": [
+       [
+        "In that chair, I think.",
+        "Ha! Is that what this is? It's very soft, for minutes."
+       ],
+       [
+        "You could spend them here.",
+        "All at once? Isn't that a bit wild? ... Go on, then. Put them on the table."
+       ]
+      ]
+     },
+     "That was three. It felt like more. They must be the good kind."
     ]
    },
    {
-    "line": "I made a list of my lists this morning.",
-    "replies": [
-     "Is this place on it?",
-     "How many are there?"
-    ],
-    "answers": [
-     "Twice. Don't tell the other lists.",
-     "Five. Six, with that one."
+    "back": "I've lost the list of lists. It's been the best day in weeks.",
+    "steps": [
+     "I made a list of my lists this morning.",
+     {
+      "ask": [
+       [
+        "Is this place on it?",
+        "Twice. Don't tell the other lists."
+       ],
+       [
+        "How many are there?",
+        "Five. Six, with that one."
+       ]
+      ]
+     },
+     "If I do something that isn't on the list, I write it down afterwards and cross it out. Do you do that?",
+     {
+      "ask": [
+       [
+        "Every single day.",
+        "Oh, thank goodness. I thought it was just me."
+       ],
+       [
+        "That's cheating.",
+        "It's bookkeeping! It's a very small stroke of the pen, and it feels wonderful."
+       ]
+      ]
+     }
     ]
    },
    {
-    "line": "Don't mind me, I'm counting jars in my head.",
-    "replies": [
-     "How far have you got?",
-     "I'll whisper."
-    ],
-    "answers": [
-     "Forty... you know, it doesn't matter.",
-     "Thank you. Thirty-eight. Thirty-ten. No."
+    "back": "It's forty six. Jars. I dreamt it. I counted them again and it was forty five. Somebody's eating the jam.",
+    "steps": [
+     "Don't mind me, I'm counting jars in my head.",
+     {
+      "ask": [
+       [
+        "How far have you got?",
+        "Forty... you know, it doesn't matter."
+       ],
+       [
+        "I'll whisper.",
+        "Thank you. Thirty-eight. Thirty-ten. No."
+       ]
+      ]
+     },
+     "What do I need forty six jars for? I don't even like plum. It was just there, and it was ripe, and nobody was doing anything about it.",
+     {
+      "ask": [
+       [
+        "Give some away.",
+        "I do. They give me the empty jars back. And then there I am, with an empty jar."
+       ],
+       [
+        "Bring me one.",
+        "One? I'll bring you nine. No, I'll bring you the plum. All of the plum."
+       ]
+      ]
+     }
     ]
    },
    {
-    "line": "I sat down and nothing fell over. Odd.",
-    "replies": [
-     "Try it again tomorrow.",
-     "The world held on."
-    ],
-    "answers": [
-     "I'll write it in. Between the jam and the roof.",
-     "Without me! I'm not sure how I feel."
+    "back": "I sat down again. Nothing fell over again. I'm starting to think that it isn't me who's holding it all up.",
+    "steps": [
+     "I sat down and nothing fell over. Odd.",
+     {
+      "ask": [
+       [
+        "Try it again tomorrow.",
+        "I'll write it in. Between the jam and the roof."
+       ],
+       [
+        "The world held on.",
+        "Without me! I'm not sure how I feel."
+       ]
+      ]
+     },
+     "My mother never sat down. She used to eat standing at the stove. I found out years later that she did have a chair. She kept the washing on it.",
+     {
+      "ask": [
+       [
+        "What do you keep on yours?",
+        "... The washing. Oh. Well. I'll see to that tonight."
+       ],
+       [
+        "And now you're sitting.",
+        "And I'm eating with a fork. She'd say, \"who do you think you are?\" And then she'd want to try the cake."
+       ]
+      ]
+     }
     ]
    },
    {
-    "line": "Somebody has to carry the ladder back. It's always me.",
-    "replies": [
-     "I'll help after closing.",
-     "Leave it a day."
-    ],
-    "answers": [
-     "You would? I'll bring the light end.",
-     "A whole day? Hm. It's not going anywhere."
+    "back": "The ladder's gone back. We carried it between us, do you remember? I've been telling everybody. It's half as heavy.",
+    "steps": [
+     "Somebody has to carry the ladder back. It's always me.",
+     {
+      "ask": [
+       [
+        "I'll help after closing.",
+        "You would? I'll bring the light end."
+       ],
+       [
+        "Leave it a day.",
+        "A whole day? Hm. It's not going anywhere."
+       ]
+      ]
+     },
+     "People say \"just ask\". But by the time I've explained it to them, I've done it myself.",
+     {
+      "ask": [
+       [
+        "Then it's done, and you're tired.",
+        "That's the bit that I leave out when I tell it."
+       ],
+       [
+        "Explain it to me.",
+        "You take that end. ... Oh. That was all of it. That didn't take long."
+       ]
+      ]
+     },
+     "I'll ask twice this week. I'll put it on the list, then I can cross it out."
     ]
    }
   ]

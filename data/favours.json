@@ -1,0 +1,51 @@
+{
+ "lost": {
+  "title": "Somebody's {thing}",
+  "find": "Something is lying on the floor again. Have a look.",
+  "found": ["({thing_a}, all by itself. There's a name sewn on, stuck on or scratched in: {a}.)"],
+  "knew": "{thing_a}, with {a}'s name on it.",
+  "give": "Give {a} the {thing} back.",
+  "things": [
+   { "id": "lost_mitten", "name": "mitten", "one": "A mitten" },
+   { "id": "lost_marble", "name": "marble", "one": "A marble" },
+   { "id": "lost_spoon", "name": "travelling spoon", "one": "A travelling spoon" },
+   { "id": "lost_bell", "name": "little bell", "one": "A little bell" }
+  ],
+  "talks": [
+   ["My {thing}! I've looked everywhere. I even looked in places I've never been.", { "ask": [["Where did you have it last?", "If I knew that, it wouldn't have been lost, would it?"], ["It was right here.", "The one place I didn't look, because I was sitting on it."]] }, "Here, for your trouble. No, take it. It's cheaper than a new one."],
+   ["You found it! I told everybody I didn't mind. I minded a lot.", { "ask": [["It's good to have it back.", "I'll tie it on. I said that last time as well."], ["Is it special?", "It isn't. That's what's so sad about losing it. Nobody else would have looked."]] }, "Something small for you. And I'll sit somewhere with a better floor next time. Joke. It's a lovely floor."],
+   ["Is that... it is! Where was it hiding?", { "ask": [["Under the table.", "It always goes under. It's never once been lost on top of something."], ["It was waiting for you.", "Then it's got more patience than I have."]] }, "Take this. I'd put it aside for a new one, and now I've got two reasons to be glad."],
+   ["Oh, good. I'd already written it a goodbye letter. In my head, mostly.", { "ask": [["What did it say?", "\"Dear {thing}, you were always the better one of us.\" It rather went on."], ["You won't need it now.", "I'll keep it. The letter. For the next time."]] }, "This is for you. Finders should get something, or nobody would look down."]
+  ]
+ },
+ "note": {
+  "title": "A note for {b}",
+  "ask": "{a} would like you to pass something on.",
+  "knew": "{a} gave you a folded note for {b}.",
+  "give": "Take the note to {b}.",
+  "asks": [
+   ["Do you see {b} now and then? I've got a note, and I can't seem to be here at the same time.", { "ask": [["I'll pass it on.", "You're kind. It's folded twice. That means it's private, but not very."], ["What's it about?", "Jam. Mostly jam. There's one line in it that isn't about jam."]] }, "No hurry. It's waited in my pocket since Monday. It's quite warm by now."],
+   ["Could you be the post for a moment? It's only one letter, and it's only for {b}.", { "ask": [["Does it need a stamp?", "I've drawn one. It's you, with a letter. You can tell by the apron."], ["Give it here.", "Thank you. Careful, the ink's still thinking."]] }, "If {b} smiles, tell me. If not, don't tell me."],
+   ["I owe {b} an answer. I've owed it for so long that I'm embarrassed to bring it.", { "ask": [["I'll say you were busy.", "Would you? I was. I was busy being embarrassed."], ["What was the question?", "\"How are you?\" It turned out to be a hard one."]] }, "It's all in there. Both sides of the page."]
+  ],
+  "talks": [
+   ["From {a}? For me?", "(It's read once quickly, and once slowly, and then it goes into a pocket. The good pocket.)", { "ask": [["Good news?", "Ordinary news. That's the best sort, from the right person."], ["Will you answer?", "I'll start now. Then it'll be ready by winter."]] }, "Thank you for carrying it. Here's something for your pantry. I had it with me, and now I know why."],
+   ["A note! Nobody writes me notes. They just shout over the hedge.", { "ask": [["This one's quiet.", "It is, isn't it? You can read it as slowly as you like."], ["What does it say?", "That I'm to come round. And bring my own chair."]] }, "Take this for your pantry. You've earned a bit of the good stuff."],
+   ["Ah. I've been waiting for this and I've been pretending that I wasn't.", { "ask": [["You hid it well.", "I asked the post every day. The post knows."], ["Was it worth the wait?", "It's a very short note. Yes."]] }, "That's for you, for the way. It isn't far, but somebody had to walk it."]
+  ]
+ },
+ "ill": {
+  "title": "Something warm for {b}",
+  "ask": "{a} looks worried about something.",
+  "knew": "{b} is in bed with a cold, and {a} is looking after them.",
+  "give": "{a} is coming back for a cup or a plate to take along: {dish}.",
+  "asks": [
+   ["{b} is in bed. It's only a cold, but it's a big one, and it's got all the blankets.", { "ask": [["What would help?", "Something from here. {b} says that home tastes of handkerchief just now."], ["Poor {b}.", "I'll pass that on. Being pitied is half of getting better."]] }, "I'll come back when I've found my flask. Could it be this: {dish}?"],
+   ["I've been sitting with {b} since last night. Sneezing, mostly. Me, by now, as well.", { "ask": [["Sit down for a moment.", "Only a moment. If I sit longer, then I'm ill too."], ["Can I send something along?", "I was hoping that you'd say that. I'd have asked, but I'd have been hoarse."]] }, "I'll be back soon. {b} would like one thing: {dish}."]
+  ],
+  "talks": [
+   ["That's it. I'll wrap it in my scarf, then it's still warm when I get there.", { "ask": [["Tell {b} to get well soon.", "I'll say it's an order. {b} likes orders. Then there's something to grumble at."], ["And you?", "Me? I had a sip. For testing. I'm much better."]] }, "This is from {b}'s jar by the bed. \"For the café,\" it says on it. In a very shaky hand."],
+   ["It smells of being up and about. That's just the thing.", { "ask": [["Bring the cup back whenever you like.", "I'll bring it back with {b} behind it."], ["Walk carefully.", "I'll go the long way, round the stones. Nothing spills on the long way."]] }, "And this is for you. Don't argue, I haven't got the voice for it."]
+  ]
+ }
+}

@@ -235,7 +235,8 @@ export function createPanels(game) {
 
   // ---------- notebook ----------
   function notes() {
-    const { open: now, done } = notebook(catalog, state);
+    const { open: all, done } = notebook(catalog, state);
+    const [now, small] = [all.filter((o) => !o.small), all.filter((o) => o.small)];
     const head = (key) => el('h3', { className: 'part', textContent: text(key) });
     const page = ({ title, knew, note, goal }) => el('div', { className: 'story' }, el('h3', { textContent: title }),
       ...knew.map((line) => el('p', { textContent: line })), el('p', { className: 'next', textContent: note }),
@@ -244,8 +245,9 @@ export function createPanels(game) {
       el('div', {}, el('h3', { textContent: `${title}: ${end}` }), el('p', { textContent: note }), el('p', { textContent: text('notebook_gift', { gift: catalog.item(gift).name.toLowerCase() }) })));
     open(text('notebook'), [
       ...(now.length ? [head('notebook_open'), ...now.map(page)] : []),
+      ...(small.length ? [head('notebook_small'), ...small.map(page)] : []),
       ...(done.length ? [head('notebook_done'), ...done.map(over)] : []),
-      ...(now.length || done.length ? [] : [el('p', { textContent: text('notebook_empty') })])]);
+      ...(all.length || done.length ? [] : [el('p', { textContent: text('notebook_empty') })])]);
   }
 
   // ---------- cards ----------

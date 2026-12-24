@@ -11,6 +11,8 @@ export function pictureNames(catalog, sprites) {
     if (item.floor) names.push(`floor_${item.floor}`);
     if (item.wallpaper) names.push(`wall_${item.wallpaper}`);
   }
+  for (const { thing } of catalog.quests.flatMap((q) => q.steps)) if (thing && !names.includes(thing)) names.push(thing);
+  names.push(...catalog.favours.lost.things.map((t) => t.id));
   names.push(`floor_${catalog.start.floor}`, `wall_${catalog.start.wallpaper}`);
   for (const { hat } of catalog.items) if (hat) names.push(...[0, 2, 3].map((dir) => `hat_${hat}_${dir}`));
   for (const { id } of catalog.recipes) names.push(`dish_${id}`);

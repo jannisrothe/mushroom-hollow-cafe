@@ -30,5 +30,6 @@
   {"id": "lantern_cordial", "name": "Lantern cordial", "station": "tea_station", "uses": ["jam", "honey"], "price": 33, "actions": ["pour", "finish"], "topping": "honey", "mood": "sweet"},
   {"id": "bridge_stew", "name": "Bridge stew", "station": "oven", "uses": ["mushrooms", "butter"], "price": 36, "actions": ["bake", "finish"], "food": true, "topping": "butter"},
   {"id": "three_flower_tea", "name": "Three-flower tea", "station": "tea_station", "uses": ["leaves", "dandelions", "honey"], "price": 32, "actions": ["pour", "finish"], "topping": "honey", "mood": "calming"},
-  {"id": "o_buns", "name": "Round buns", "station": "oven", "uses": ["flour", "jam"], "price": 34, "actions": ["bake", "finish"], "food": true, "topping": "jam"}
+  {"id": "o_buns", "name": "Round buns", "station": "oven", "uses": ["flour", "jam"], "price": 34, "actions": ["bake", "finish"], "food": true, "topping": "jam"},
+  {"id": "market_cake", "name": "Market cake", "station": "oven", "uses": ["flour", "jam", "honey"], "price": 34, "actions": ["bake", "finish"], "food": true, "topping": "honey"}
 ]

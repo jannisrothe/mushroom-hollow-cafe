@@ -9,7 +9,7 @@ function index(kind, list) {
   };
 }
 
-export function createCatalog({ items, recipes, guests, text, levels, managing, evenings, festivals, looks, quests }) {
+export function createCatalog({ items, recipes, guests, text, levels, managing, evenings, festivals, looks, quests, favours }) {
   const guest = index('guest', guests.guests);
   const item = index('item', items);
   // Chats have a name to be remembered by. Short ones are a line with two answers.
@@ -93,6 +93,7 @@ export function createCatalog({ items, recipes, guests, text, levels, managing, 
     // The kind of guest with this name, or null.
     named: (name) => kinds.get(name) ?? null,
     quests,
+    favours,
     quest: index('quest', quests),
     levels: levels.levels,
     stock: levels.stock,

@@ -464,6 +464,10 @@
  "quest_noted": "You've written that in your notebook.",
  "quest_gift": "You'll find it in your storeroom: {gift}. The notebook keeps the rest.",
  "star_here": "{name} has come in and has something to tell you. Look for the star once they've been served.",
+ "star_dish": "{name} has come in. Bring them this and you'll hear more: {dish}.",
+ "favour_heart": "{name} won't forget that. One more heart for the café.",
+ "favour_coins": "{name} gives you {n} coins for your trouble.",
+ "notebook_small": "Small favours",
  "now_star": "{name} has something to tell you. Look for the star.",
  "talk_leave": "I have to get back to work"
 }

@@ -45,7 +45,7 @@ const tabStorage = {
 };
 
 async function readData() {
-  const names = ['items', 'recipes', 'guests', 'text', 'levels', 'managing', 'evenings', 'festivals', 'looks', 'quests', 'sprites'];
+  const names = ['items', 'recipes', 'guests', 'text', 'levels', 'managing', 'evenings', 'festivals', 'looks', 'quests', 'favours', 'sprites'];
   const files = await Promise.all(names.map(async (name) => {
     const response = await fetch(`data/${name}.json`);
     if (!response.ok) throw new Error(name);

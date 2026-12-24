@@ -1,5 +1,5 @@
 // Draws the café. It reads the state and never changes it.
-import { hasStar } from './quests.js';
+import { hasStar, questOf } from './quests.js';
 import { CELL, area, floors, hatches, indoors, isHatch, passes, seatArea, seatPiece } from './grid.js';
 import { feastOf } from './feasts.js';
 import { TILE } from './plan.js';
@@ -387,9 +387,10 @@ export function createView(canvas, catalog, sprites, art) {
     c.fillRect(x + 2, y + 7, 4, 2);
   };
   // Something small on the floor that catches the light.
-  function glint({ spot, id }, time) {
+  function glint(o, time) {
+    const { spot, id } = o;
     const [x, y] = [(spot.x + 0.5) * CELL, (spot.y + 0.5) * CELL];
-    const image = art[catalog.quest(id).steps.find((s) => s.thing).thing];
+    const image = art[questOf(catalog, o).steps[o.step].thing];
     c.drawImage(image, x - 9, y - 7, 18, (18 * image.height) / image.width);
     const long = Math.round(4 + 5 * Math.max(0, Math.sin(time * 2.6)));
     c.fillStyle = '#fff6d2';
