@@ -123,12 +123,11 @@ export function createView(canvas, catalog, sprites, art) {
 
   function personBox(state, g) {
     const height = sprites.people[g.job ? 'helper' : g.crates ? 'courier' : g.who ?? 'pip'];
-    const size = (g.who && catalog.look(g)?.size) || 1;
     if (g.who && g.state !== 'arriving' && g.state !== 'leaving') {
       const seat = state.placed.find((p) => p.id === seatPiece(g.seat));
       const image = wardrobe.picture(g, g.face === 1 ? 3 : g.face);
       const box = seatArea(catalog, seat, g.seat);
-      const tall = height.sit * size;
+      const tall = height.sit;
       const w = (image.width / image.height) * (1 + (image.headroom ?? 0)) * tall;
       const bottom = (box.y + box.d) * CELL - (g.face % 2 && sprites.pieces[seat.item].deep?.lift || sprites.pieces[seat.item].lift) + 8;
       return { image, x: (box.x + box.w / 2) * CELL - w / 2, y: bottom - tall, w, h: tall, flip: g.face === 1, frames: 1 };
@@ -144,8 +143,8 @@ export function createView(canvas, catalog, sprites, art) {
       return { image, x: (g.x + 0.5) * CELL - w / 2, y: feet(g) - h, w, h, flip: g.dir === 1, frames: 4 };
     }
     const image = g.who ? wardrobe.picture(g, 'walk') : art[`${g.job ? g.id : g.crates ? 'courier' : 'pip'}_walk_${g.dir === 1 ? 3 : g.dir}`];
-    const w = (image.width / 4 / image.height) * (1 + (image.headroom ?? 0)) * height.stand * size;
-    return { image, x: (g.x + 0.5) * CELL - w / 2, y: feet(g) - height.stand * size, w, h: height.stand * size, flip: g.who ? flips.get(g.id) ?? false : g.dir === 1, frames: 4 };
+    const w = (image.width / 4 / image.height) * (1 + (image.headroom ?? 0)) * height.stand;
+    return { image, x: (g.x + 0.5) * CELL - w / 2, y: feet(g) - height.stand, w, h: height.stand, flip: g.who ? flips.get(g.id) ?? false : g.dir === 1, frames: 4 };
   }
 
   function settingSpot(state, { table, seat }) {

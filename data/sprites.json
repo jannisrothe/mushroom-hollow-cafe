@@ -511,43 +511,43 @@
   },
   "clover": {
    "stand": 72,
-   "sit": 62
+   "sit": 66
   },
   "moss": {
-   "stand": 60,
-   "sit": 58
+   "stand": 72,
+   "sit": 66
   },
   "fern": {
-   "stand": 60,
-   "sit": 56
+   "stand": 72,
+   "sit": 66
   },
   "mouse": {
-   "stand": 54,
-   "sit": 50
+   "stand": 72,
+   "sit": 66
   },
   "duck": {
-   "stand": 58,
-   "sit": 54
+   "stand": 72,
+   "sit": 66
   },
   "squirrel": {
-   "stand": 58,
-   "sit": 54
+   "stand": 72,
+   "sit": 66
   },
   "owl": {
-   "stand": 58,
-   "sit": 54
+   "stand": 72,
+   "sit": 66
   },
   "frog": {
-   "stand": 56,
-   "sit": 52
+   "stand": 72,
+   "sit": 66
   },
   "mole": {
-   "stand": 56,
-   "sit": 52
+   "stand": 72,
+   "sit": 66
   },
   "otter": {
-   "stand": 60,
-   "sit": 54
+   "stand": 72,
+   "sit": 66
   },
   "courier": {
    "stand": 78
