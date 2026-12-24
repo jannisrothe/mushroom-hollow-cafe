@@ -58,8 +58,8 @@ export function createWardrobe(catalog, art) {
   }
 
   // One frame of a picture. dx, dy: how far the head has moved since the first one.
-  function wear(c, who, pose, look, w, h, step) {
-    const fit = catalog.fit(who);
+  function wear(c, pose, look, w, h, step) {
+    const fit = catalog.fit(look.drawing);
     const [ex, ey] = pose === 'walk' ? fit.walk[step] : pose === '3' ? fit.side : [0, 0];
     const [dx, dy] = pose === 'walk' ? [ex - fit.walk[0][0], ey - fit.walk[0][1]] : [0, 0];
     const [hx, hy, hw] = fit.head[pose];
@@ -86,8 +86,8 @@ export function createWardrobe(catalog, art) {
     }
   }
 
-  function make(who, pose, look) {
-    const page = dye(`${who}_${pose === 'walk' ? 'walk' : `sit_${pose}`}`, look);
+  function make(pose, look) {
+    const page = dye(`${look.drawing}_${pose === 'walk' ? 'walk' : `sit_${pose}`}`, look);
     const headroom = ['hat', 'bow', 'flower'].includes(look.wears) ? HEADROOM : 0;
     const above = Math.round(page.height * headroom);
     const canvas = Object.assign(document.createElement('canvas'), { width: page.width, height: page.height + above, headroom: above / page.height });
@@ -98,7 +98,7 @@ export function createWardrobe(catalog, art) {
     for (let i = 0; i < frames; i++) {
       c.save();
       c.translate((i * page.width) / frames, above);
-      wear(c, who, pose, look, page.width / frames, page.height, i);
+      wear(c, pose, look, page.width / frames, page.height, i);
       c.restore();
     }
     return canvas;
@@ -113,7 +113,7 @@ export function createWardrobe(catalog, art) {
       const id = `${g.who} ${g.name} ${look.cousin ? g.id : ''} ${pose}`;
       if (!made.has(id)) {
         for (const [old, { used }] of made) if (now - used > KEEP) made.delete(old);
-        const image = make(g.who, String(pose), look);
+        const image = make(String(pose), look);
         const fresh = { image };
         made.set(id, fresh);
         // A finished picture is drawn much faster than a canvas. Until it is ready the canvas will do.

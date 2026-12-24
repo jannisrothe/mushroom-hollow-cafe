@@ -65,8 +65,8 @@ export function createCatalog({ items, recipes, guests, text, levels, managing, 
     if (!seen.has(key)) {
       const of = (list, n) => list[n % list.length];
       const furs = Object.keys(looks.fur[who]);
-      const one = known[name] ?? { cousin: true, cloth: of(Object.keys(looks.cloth), id * 5 + 3), fur: of([undefined, ...furs], id), size: 0.88 + ((id * 7) % 9) * 0.03, manner: of(Object.keys(guests.manners), id * 3) };
-      seen.set(key, { ...one, cloth: looks.cloth[one.cloth], fur: looks.fur[who][one.fur] ?? null, trim: looks.cloth[one.trim] ?? null });
+      const one = known[name] ?? { cousin: true, second: id % 2 === 1, cloth: of(Object.keys(looks.cloth), id * 5 + 3), fur: of([undefined, ...furs], id), size: 0.88 + ((id * 7) % 9) * 0.03, manner: of(Object.keys(guests.manners), id * 3) };
+      seen.set(key, { ...one, cloth: looks.cloth[one.cloth], fur: looks.fur[who][one.fur] ?? null, drawing: one.second ? `${who}_b` : who, trim: looks.cloth[one.trim] ?? null });
     }
     return seen.get(key);
   }
