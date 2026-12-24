@@ -38,7 +38,7 @@ function tidy(catalog, all, saved) {
   if (special) all.visit.who = special.who;
   // What is being carried in comes again after the reload.
   if (Object.keys(saved.courier?.crates ?? {}).length) saved.deliveries.unshift({ left: 0, crates: saved.courier.crates });
-  Object.assign(saved, { courier: null, guests: [], tables: {}, ready: [], staff: saved.staff.map(({ id, job, best, skill, worked, area }) => ({ id, job, best, skill, worked, area })) });
+  Object.assign(saved, { courier: null, guests: [], tables: {}, ready: [], staff: saved.staff.map(({ id, job, best, skill, worked, area, rest, posts }) => ({ id, job, best, skill, worked, area, rest, posts })) });
   saved.pip = { x: Math.round(saved.pip.x), y: Math.round(saved.pip.y), dir: saved.pip.dir, path: [], tray: [] };
 }
 
@@ -177,11 +177,11 @@ function unpack(all, raw, before = []) {
   const team = (job) => (together && job === 'kitchen' && teams.length ? teams[cooks++ % teams.length] : toTeam(catalog, job));
   const helpers = Array.isArray(raw.staff) && size ? raw.staff.filter((h) => (catalog.helpers.some((x) => x.id === h?.id) || /^more_\d{1,6}$/.test(h?.id)) && !before.some((c) => c.staff.some((x) => x.id === h.id))) : [];
   restaff(catalog, state, helpers.filter((h, i) => helpers.findIndex((x) => x.id === h.id) === i)
-    .map(({ id, job, best, skill, worked, area }) => {
+    .map(({ id, job, best, skill, worked, area, rest, posts }) => {
       const does = team(job);
       // Whoever liked the shared kitchen likes what they do now.
       const likes = together && best === 'kitchen' ? (['drinks', 'kitchen'].includes(does) ? does : catalog.helper(id).best) : toTeam(catalog, best) ?? catalog.helper(id).best;
-      return { id, area, best: likes, worked: worked === true, job: jobs(catalog, state).includes(does) ? does : 'serve', skill: [1, 2, 3].includes(skill) ? skill : 1 };
+      return { id, area, rest, posts, best: likes, worked: worked === true, job: jobs(catalog, state).includes(does) ? does : 'serve', skill: [1, 2, 3].includes(skill) ? skill : 1 };
     }));
   state.pip.dir = [0, 1, 2, 3].includes(dir) ? dir : 0;
   const cafes = [state];

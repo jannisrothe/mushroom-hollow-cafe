@@ -53,11 +53,17 @@
       </nav>
       <section id="area" aria-labelledby="area-title" hidden>
         <h2 id="area-title"></h2>
+        <div class="tabs" role="tablist">
+          <button role="tab" data-area="tables" data-text="area_tab"></button>
+          <button role="tab" data-area="rest" data-text="rest_tab"></button>
+        </div>
         <p role="status"></p>
         <div class="tools">
           <button data-area="smaller" data-text="area_smaller"></button>
           <button data-area="bigger" data-text="area_bigger"></button>
           <button data-area="all" data-text="area_whole"></button>
+          <button data-area="norest" data-text="rest_clear"></button>
+          <button data-area="everywhere" data-text="posts_clear"></button>
           <button data-area="next" data-text="area_next"></button>
           <button class="green" data-area="done" data-text="done"></button>
         </div>

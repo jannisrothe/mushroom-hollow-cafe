@@ -171,6 +171,7 @@ export function createLayout(catalog, state) {
       // Where they were going moves too. finish() finds the new way there.
       Object.assign(person, { x, y, path: person.path.map(([px, py]) => by({ x: px, y: py })).map((c) => [c.x, c.y]) });
       if (person.area) person.area = by(person.area);
+      if (person.rest) person.rest = by(person.rest);
     }
     enter(catalog, state);
   }

@@ -325,7 +325,7 @@ function play({ sprites, ...data }, catalog, art) {
     if (!mouse) return;
     let hand = null;
     if (decorate.open) hand = decorate.show.ghost ? 'hold' : view.thingAt(...mouse, ['piece']) && 'grab';
-    else if (areas.open) hand = areas.held ? 'hold' : view.thingAt(...mouse, ['helper']) ? 'point' : areas.over(...mouse) && 'grab';
+    else if (areas.open) hand = areas.held ? 'hold' : view.thingAt(...mouse, ['helper']) || areas.onStation(...mouse) ? 'point' : areas.over(...mouse) && 'grab';
     else if (!busy()) hand = handFor(catalog, state, view.thingAt(...mouse));
     $('#room').style.cursor = hands[hand] ?? '';
   }

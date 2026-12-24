@@ -4,7 +4,7 @@ import { feastOf } from './feasts.js';
 import { TILE } from './plan.js';
 import { dressHelper, pieceDirs } from './pictures.js';
 import { late } from './reputation.js';
-import { hasArea, workers } from './staff.js';
+import { MAKERS, hasPlace, workers } from './staff.js';
 
 const WALL = 150;
 const LEFT = -84;
@@ -370,6 +370,10 @@ export function createView(canvas, catalog, sprites, art) {
     c.fillRect(x - 2, y - 8, 4, 10);
     c.fillRect(x - 2, y + 4, 4, 4);
   };
+  const tick = (x, y) => {
+    c.fillStyle = '#4f7d33';
+    for (const [dx, dy] of [[-8, -1], [-5, 2], [-2, 5], [1, 2], [4, -1], [7, -4]]) c.fillRect(x + dx - 1, y + dy - 3, 4, 5);
+  };
   const dots = (x, y) => {
     c.fillStyle = WOOD.mid;
     for (const dx of [-8, -2, 4]) c.fillRect(x + dx, y - 2, 4, 4);
@@ -602,7 +606,38 @@ export function createView(canvas, catalog, sprites, art) {
   }
 
   // The part of the café each server looks after, in the colour of their scarf.
-  function drawAreas({ id, team }) {
+  // Where a server waits: a cushion in the colour of their scarf.
+  function cushion(h, mine) {
+    const [x, y] = [(h.rest.x + 0.5) * CELL, (h.rest.y + 0.6) * CELL];
+    c.globalAlpha = mine ? 1 : 0.6;
+    for (const [color, w, d, up] of [[WOOD.dark, 21, 13, 0], [catalog.helper(h.id).scarf, 18, 10, 0], ['rgb(255 246 228 / .35)', 12, 5, 3]]) {
+      c.fillStyle = color;
+      c.beginPath();
+      c.ellipse(x, y - up, w, d, 0, 0, 7);
+      c.fill();
+    }
+    if (mine) {
+      c.strokeStyle = '#fff6e4';
+      c.lineWidth = 3;
+      c.beginPath();
+      c.ellipse(x, y, 25, 16, 0, 0, 7);
+      c.stroke();
+    }
+    c.globalAlpha = 1;
+  }
+
+  function drawAreas(state, { id, team, mode, posts }) {
+    if (posts) {
+      for (const p of posts.all) {
+        const piece = state.placed.find((x) => x.id === p);
+        cells(piece, posts.own.includes(p) ? 'rgb(255 214 92 / .85)' : posts.own.length ? 'rgb(253 246 230 / .3)' : 'rgb(255 226 130 / .5)');
+      }
+      return;
+    }
+    if (mode === 'rest') {
+      for (const h of team.toSorted((a, b) => Number(a.id === id) - Number(b.id === id))) if (h.rest) cushion(h, h.id === id);
+      return;
+    }
     for (const h of team.toSorted((a, b) => Number(a.id === id) - Number(b.id === id))) {
       if (!h.area) continue;
       const { scarf } = catalog.helper(h.id);
@@ -751,7 +786,7 @@ export function createView(canvas, catalog, sprites, art) {
         c.fillRect(room.door.x * CELL, room.door.y * CELL, room.door.w * CELL, room.door.d * CELL);
       }
 
-      if (show.areas) drawAreas(show.areas);
+      if (show.areas) drawAreas(state, show.areas);
 
       boxes = [];
       const heads = [];
@@ -809,8 +844,7 @@ export function createView(canvas, catalog, sprites, art) {
         } else {
           const box = drawPerson(state, ref, show.time);
           if (kind === 'helper') signs.push([ref, box]);
-          // Whoever works at a station stands in front of it, so a tap there means the station.
-          if (kind === 'helper' && hasArea(ref)) boxes.push({ kind, ref, box });
+          if (kind === 'helper' && hasPlace(ref)) boxes.push({ kind, ref, box });
           if (kind === 'guest') {
             boxes.push({ kind, ref, box });
             heads.push([ref, box]);
@@ -828,7 +862,12 @@ export function createView(canvas, catalog, sprites, art) {
       if (show.areas) {
         for (const table of show.areas.alone) bubble(...topOf(state, { piece: table }), mark('#c64632'), 22);
         const me = signs.find(([h]) => h.id === show.areas.id);
-        if (me) arrow(me[1].x + me[1].w / 2, me[1].y - 2, show.time, true);
+        for (const p of show.areas.posts?.own ?? []) bubble(...topOf(state, { piece: p }), tick, 26);
+        const { posts } = show.areas;
+        const aim = posts?.aim && topOf(state, { piece: posts.aim });
+        // Above the tick, when there is one.
+        if (aim) arrow(aim[0], aim[1] - (posts.own.includes(posts.aim) ? 34 : 0), show.time, true);
+        else if (me) arrow(me[1].x + me[1].w / 2, me[1].y - 2, show.time, true);
       } else if (!show.decorating) {
         for (const [h, box] of signs) sign(h, box);
         for (const [cooks, box] of jobs) progress(cooks, box);
@@ -879,11 +918,15 @@ export function createView(canvas, catalog, sprites, art) {
       return [Math.max(room.left, Math.min(room.w - 1, Math.floor(x / CELL))), Math.max(room.top, Math.min(room.d - 1, Math.floor(y / CELL)))];
     },
     // The topmost guest or piece under the pointer.
-    thingAt(clientX, clientY, kinds = ['piece', 'guest', 'helper', 'dish']) {
+    thingAt(clientX, clientY, kinds = ['piece', 'guest', 'helper', 'dish'], fits = () => true) {
       const [x, y] = toWorld(clientX, clientY);
-      const over = boxes.filter(({ kind, box }) => kinds.includes(kind) && x >= box.x - 2 && x <= box.x + box.w + 2 && y >= box.y - (kind === 'guest' ? 34 : 2) && y <= box.y + box.h + 2);
+      const over = boxes.filter(({ kind, ref, box }) => kinds.includes(kind) && fits(ref) && x >= box.x - 2 && x <= box.x + box.w + 2 && y >= box.y - (kind === 'guest' ? 34 : 2) && y <= box.y + box.h + 2);
       // A server often stands right by a guest. The guest matters more.
-      return over.findLast((o) => o.kind === 'guest') ?? over.at(-1) ?? null;
+      const guest = over.findLast((o) => o.kind === 'guest');
+      // Whoever works at a station stands in front of it, so a tap there means the station.
+      const maker = over.at(-1)?.kind === 'helper' && MAKERS.includes(over.at(-1).ref.job);
+      const station = maker && over.findLast((o) => o.kind === 'dish' || (o.kind === 'piece' && catalog.item(o.ref.item).station));
+      return guest || station || over.at(-1) || null;
     },
     pop(state, target, text, icon = null) {
       const at = topOf(state, target);

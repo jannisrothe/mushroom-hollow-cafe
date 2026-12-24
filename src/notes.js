@@ -4,7 +4,7 @@ import { isHatch, seats } from './grid.js';
 import { lacks, level, owning } from './layout.js';
 import { available, onMenu } from './menu.js';
 import { late } from './reputation.js';
-import { brought, full, jobs, managed, uncovered } from './staff.js';
+import { brought, full, jobs, madeBy, managed, postsOf, uncovered, unstaffed } from './staff.js';
 
 export const LOW = 5;
 const ORDER = [['greet', 'order'], ['make', 'make'], ['serve', 'serve'], ['collect', 'collect'], ['stock', 'crate'], ['shop', 'buy'], ['place', 'place']];
@@ -105,6 +105,10 @@ export function alerts(catalog, state) {
     if (state.guests.filter((g) => g.state === 'seated').length >= 4 && available(catalog, state).length) add('asking', 'team');
     const alone = uncovered(catalog, state).length;
     if (alone) add(alone > 1 ? 'uncovered' : 'uncovered_one', 'areas', { n: alone });
+    const [empty] = unstaffed(catalog, state);
+    if (empty) add('no_maker', 'areas', { station: catalog.item(empty).name.toLowerCase() });
+    const lost = state.staff.find((h) => h.posts.length && !postsOf(catalog, state, h).length);
+    if (lost) add('posts_gone', 'areas', { name: catalog.helper(lost.id).name });
   }
   const offered = available(catalog, state).map((r) => r.id);
   const [asked] = Object.entries(state.asked).filter(([id, n]) => n >= 3 && !offered.includes(id)).sort((a, b) => b[1] - a[1]);
@@ -141,7 +145,7 @@ export function whatNow(catalog, state) {
   if (drink) return say('now_serve', { name: drink.name });
   const left = state.ready.find((r) => !brought(catalog, state, r));
   if (left) return isHatch(left.at) ? say('now_hatch') : say('now_ready', { station: catalog.item(catalog.station(state.placed.find((p) => p.id === left.at).item)).name.toLowerCase() });
-  const unmade = undone(catalog, state).filter((o) => !state.staff.some((h) => h.job === catalog.item(catalog.recipe(o.recipe).station).team));
+  const unmade = undone(catalog, state).filter((o) => !madeBy(catalog, state, catalog.recipe(o.recipe).station));
   if (unmade.length) return say('now_make', { n: unmade.length, station: catalog.item(catalog.recipe(unmade[0].recipe).station).name.toLowerCase() });
   const urgent = alerts(catalog, state).find((a) => ['gone', 'no_seat', 'menu_empty', 'no_station'].includes(a.key));
   if (urgent) return { text: urgent.text, panel: urgent.panel };

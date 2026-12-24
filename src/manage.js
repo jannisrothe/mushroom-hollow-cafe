@@ -6,7 +6,7 @@ import { level } from './layout.js';
 import { newsOf, priceLevel, priceOf } from './menu.js';
 import { dressHelper, pictureUrl } from './pictures.js';
 import { stars } from './reputation.js';
-import { TRAINING, hasArea, wageOf } from './staff.js';
+import { TRAINING, hasArea, hasPlace, postsOf, wageOf } from './staff.js';
 
 const MENU_LEVEL = 6;
 const PRICES = ['low', 'fair', 'high'];
@@ -65,6 +65,13 @@ export function createManage({ catalog, state, cafe, audio, changed, art, open, 
     return el('label', {}, box, text(`managing_${duty}`));
   }));
 
+  // What the button for somebody's places says.
+  function placeOf(h) {
+    const n = postsOf(catalog, state, h).length;
+    if (!hasArea(h)) return n ? text(n > 1 ? 'posts_set' : 'posts_set_one', { n }) : text('posts_set_all');
+    return h.area ? text('area_set', { n: cafe.team.covers(h.id).seats }) : text('area_set_all');
+  }
+
   function team() {
     const mine = state.staff.map((h) => {
       const who = catalog.helper(h.id);
@@ -75,7 +82,7 @@ export function createManage({ catalog, state, cafe, audio, changed, art, open, 
       return el('div', { className: 'item helper' }, face(h.id), el('div', {},
         el('h3', { textContent: `${who.name} · ${text('skill', { n: h.skill })}` }),
         el('p', { textContent: `${text('favourite', { job: jobName(h.best).toLowerCase() })} ${h.job === 'serve' ? `${text('carries', { n: cafe.team.carries(h.id) })} ` : ''}${text('wage', { n: cafe.team.wage(h.id) })}` }),
-        choice(text('job_of', { name: who.name }), cafe.team.jobs().map((j) => [j, jobName(j)]), h.job, (job) => act(() => cafe.team.setJob(h.id, job), `[data-id=job-${h.id}]`), `job-${h.id}`), ...(hasArea(h) ? [button(h.area ? text('area_set', { n: cafe.team.covers(h.id).seats }) : text('area_set_all'), () => { close(); areas(h.id); }, 'small')] : []), ...(h.job === 'manage' ? [duties(who.name)] : [])), train);
+        choice(text('job_of', { name: who.name }), cafe.team.jobs().map((j) => [j, jobName(j)]), h.job, (job) => act(() => cafe.team.setJob(h.id, job), `[data-id=job-${h.id}]`), `job-${h.id}`), ...(hasPlace(h) ? [button(placeOf(h), () => { close(); areas(h.id); }, 'small')] : []), ...(h.job === 'manage' ? [duties(who.name)] : [])), train);
     });
     const fee = cafe.team.fee();
     const roles = cafe.team.applicants().map(({ job, id }) => {

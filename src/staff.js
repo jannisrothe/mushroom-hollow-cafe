@@ -53,6 +53,19 @@ const SOON = 2;
 const SEATS = 8;
 
 const stationsOf = (catalog, state, job) => state.placed.filter((p) => catalog.item(p.item).team === job);
+// The stations somebody was given, as far as they still stand. Nobody's list is empty by accident: then they work everywhere.
+export const postsOf = (catalog, state, h) => (h.posts.length ? stationsOf(catalog, state, h.job).map((p) => p.id).filter((id) => h.posts.includes(id)) : []);
+export function mayWork(catalog, state, h, piece) {
+  const own = postsOf(catalog, state, h);
+  return h.job === catalog.item(piece.item).team && (!own.length || own.includes(piece.id));
+}
+// Whether a helper makes this kind of dish.
+export const madeBy = (catalog, state, station) => state.staff.some((h) => stationsOf(catalog, state, h.job).some((p) => catalog.station(p.item) === station && mayWork(catalog, state, h, p)));
+// Stations for something on the menu where nobody of their team may work.
+export function unstaffed(catalog, state) {
+  const wanted = new Set(state.recipes.filter((id) => !state.off.includes(id)).map((id) => catalog.recipe(id).station));
+  return [...wanted].filter((id) => state.placed.some((p) => catalog.station(p.item) === id) && state.staff.some((h) => h.job === catalog.item(id).team) && !madeBy(catalog, state, id));
+}
 export const workers = (catalog, piece) => catalog.item(piece.item).workers ?? 1;
 // One team for coffee and tea, one for bread and bakes. Each needs a station, a manager needs the bigger building.
 export const MAKERS = ['drinks', 'kitchen'];
@@ -76,23 +89,61 @@ export const managed = (state) => state.staff.some((h) => h.job === 'manage');
 // Good worktops and pans make everybody in the kitchen quicker.
 const heat = (catalog, state) => state.upgrades.reduce((sum, id) => sum + (catalog.item(id).quick ?? 0), 1);
 
-const atWork = (id, job, best, skill, [x, y], worked = false, square = null) => ({ id, job, best, skill, worked, area: square, since: 0, x, y, dir: 0, path: [], tray: [], task: null, left: 0, think: 0, idle: 0, moving: false });
+const atWork = (id, job, best, skill, [x, y], worked = false, square = null, rest = null, posts = []) => ({ id, job, best, skill, worked, area: square, rest, posts, since: 0, x, y, dir: 0, path: [], tray: [], task: null, left: 0, think: 0, idle: 0, moving: false });
 
 // Where somebody with nothing to do waits.
 function home(catalog, state, h) {
   const { room } = catalog;
   const filled = solid(catalog, state.placed);
   const nth = state.staff.findIndex((s) => s.id === h.id);
+  if (hasArea(h) && h.rest) return nearestFree(room, filled, [h.rest.x, h.rest.y]);
   if (hasArea(h) && h.area) return nearestFree(room, filled, [h.area.x, h.area.y]);
   const { kitchen } = room;
   if (kitchen && MAKERS.includes(h.job)) return beside(catalog, state, h) ?? nearestFree(room, filled, [2 + (nth * 3) % (kitchen.w - 4), kitchen.wall - 3]);
   const there = beside(catalog, state, h);
   if (there) return there;
+  const spot = h.job === 'serve' && spread(catalog, state).get(h.id);
+  if (spot) return nearestFree(room, filled, spot);
   // Spread out over all rooms, one after the other.
-  const free = state.staff.filter((s) => s.job === h.job && !(hasArea(s) && s.area)).findIndex((s) => s.id === h.id);
+  const free = state.staff.filter((s) => s.job === h.job && !(hasArea(s) && (s.area || s.rest))).findIndex((s) => s.id === h.id);
   const [floors, each] = [room.lowers.length + 1, Math.floor(free / (room.lowers.length + 1))];
   const { x, y } = room.lowers[(free % floors) - 1] ?? { x: 0, y: 0 };
   return nearestFree(room, filled, [x + indoors(room) - 2 - Math.floor(each / 5) * 2, y + 4 + (each % 5) * 2]);
+}
+
+// Servers without a place of their own: the first by the hatch or a station, each of the others where the tables are
+// furthest from everybody who waits already. Looked at again only when something changes.
+const TABLES = 40;
+const spreads = new WeakMap();
+function spread(catalog, state) {
+  const servers = state.staff.filter((s) => s.job === 'serve');
+  const used = new Set(seats(catalog, state.placed).map((s) => s.table));
+  const all = state.placed.filter((p) => used.has(p.id));
+  const sign = JSON.stringify([servers.map((s) => [s.id, s.area, s.rest]), all.map((p) => [p.id, p.x, p.y]), state.placed.length]);
+  const known = spreads.get(state);
+  if (known?.sign === sign && known.room === catalog.room) return known.spots;
+  const spots = new Map();
+  spreads.set(state, { sign, room: catalog.room, spots });
+  // Some of them will do in a very big café.
+  const every = Math.ceil(all.length / TABLES);
+  const tables = all.filter((_, i) => i % every === 0);
+  const taken = servers.map((s) => s.rest ?? s.area).filter(Boolean);
+  const out = hatches(catalog.room)[0] ?? state.placed.find((p) => catalog.item(p.item).team);
+  const far = tables.map((t) => Math.min(...taken.map((o) => way(catalog.room, o, t)), Infinity));
+  const stand = (id, at) => {
+    spots.set(id, [at.x, at.y]);
+    tables.forEach((t, i) => { far[i] = Math.min(far[i], way(catalog.room, at, t)); });
+  };
+  for (const { id } of servers.filter((s) => !s.area && !s.rest)) {
+    if (!spots.size && out) stand(id, { x: out.x + catalog.item(out.item).size[0], y: out.y + 3 });
+    else if (tables.length) {
+      const saved = (t) => tables.reduce((sum, o, i) => sum + Math.max(0, far[i] - way(catalog.room, t, o)), 0);
+      const best = tables.map((t) => [saved(t), t]).reduce((a, b) => (b[0] > a[0] ? b : a));
+      // With somebody at every table already they stand as before.
+      if (best[0] > 0) stand(id, best[1]);
+    }
+  }
+  return spots;
 }
 
 // A place in front of a station. along: cells from the middle, back: rows away from it.
@@ -122,7 +173,18 @@ function beside(catalog, state, h) {
   }
   const all = places(catalog, state, h.job);
   if (!all.length) return null;
-  const nth = state.staff.filter((s) => s.job === h.job).findIndex((s) => s.id === h.id);
+  const team = state.staff.filter((s) => s.job === h.job);
+  let nth = team.findIndex((s) => s.id === h.id);
+  // Whoever has stations of their own waits there, the others where there is room.
+  if (team.some((s) => postsOf(catalog, state, s).length)) {
+    const used = all.map(() => 0);
+    for (const s of team.toSorted((a, b) => Number(!a.posts.length) - Number(!b.posts.length))) {
+      const mine = all.map((_, n) => n).filter((n) => mayWork(catalog, state, s, all[n].piece));
+      const n = mine.reduce((a, b) => (used[b] < used[a] ? b : a));
+      if (s === h) nth = n + used[n] * all.length;
+      used[n]++;
+    }
+  }
   const { piece, i } = all[nth % all.length];
   return before(catalog, state, piece, i ? -edge(catalog, piece) : edge(catalog, piece), 1 + Math.floor(nth / all.length) * 2);
 }
@@ -141,6 +203,8 @@ const inArea = (catalog, { area: square }, table) => {
   return Math.max(Math.abs(box.x + box.w / 2 - square.x), Math.abs(box.y + box.d / 2 - square.y)) <= square.r;
 };
 export const hasArea = (h) => h.job === 'serve';
+// Servers have tables and a resting spot, makers have stations.
+export const hasPlace = (h) => hasArea(h) || MAKERS.includes(h.job);
 // Cells from the middle of the square to its sides.
 export const RADIUS = [3, 24];
 // So many seats one server keeps happy, measured with everybody else at hand.
@@ -150,6 +214,12 @@ export function toArea({ room }, square) {
   const keep = (v, low, high) => Math.max(low, Math.min(high, Math.round(v * 2) / 2));
   return { x: keep(square.x, room.left, room.w), y: keep(square.y, room.top, room.d), r: keep(square.r, ...RADIUS) };
 }
+export function toRest({ room }, at) {
+  if (!at || ![at.x, at.y].every(Number.isFinite)) return null;
+  return { x: Math.max(room.left, Math.min(room.w - 1, Math.round(at.x))), y: Math.max(room.top, Math.min(room.d - 1, Math.round(at.y))) };
+}
+// Whoever has a place of their own, set by hand.
+export const placedBy = (h) => Boolean((hasArea(h) && h.rest) || h.area || h.posts.length);
 // Tables with seats that no server looks after. With nobody serving, that is Pip's job anyway.
 export function uncovered(catalog, state) {
   const servers = state.staff.filter((h) => h.job === 'serve');
@@ -166,8 +236,9 @@ export function brought(catalog, state, { guest }) {
 
 export function restaff(catalog, state, list) {
   state.staff = [];
-  for (const { id, job, best, skill, worked, area: square } of list) {
-    state.staff.push(atWork(id, job, best, skill, [0, 0], worked, toArea(catalog, square)));
+  for (const { id, job, best, skill, worked, area: square, rest, posts } of list) {
+    const own = Array.isArray(posts) ? stationsOf(catalog, state, job).map((p) => p.id).filter((p) => posts.includes(p)) : [];
+    state.staff.push(atWork(id, job, best, skill, [0, 0], worked, toArea(catalog, square), toRest(catalog, rest), own));
     const h = state.staff.at(-1);
     [h.x, h.y] = home(catalog, state, h);
   }
@@ -338,16 +409,16 @@ export function createStaff(catalog, state, { random, does }) {
   // An order belongs to the station closest to its guest. When everybody there is busy, a maker
   // somewhere else helps out, without running over. Which order first: the longer the wait and the shorter the way, the sooner.
   function make(h) {
-    const open = places(catalog, state, h.job).filter(({ piece, i }) => !state.staff.some((s) => s.task?.kind === 'make' && s.task.at === piece.id && s.task.place === i));
+    const open = places(catalog, state, h.job).filter(({ piece, i }) => !state.staff.some((s) => s.task?.kind === 'make' && s.task.at === piece.id && s.task.place === i) && mayWork(catalog, state, h, piece));
     const others = state.staff.filter((s) => s !== h && s.job === h.job);
     const free = others.some((s) => !s.task && !s.tray.length);
     // Seconds until somebody could start at a station: what they are doing now, and the way there.
-    const until = (s, piece) => (s.task?.kind === 'make' ? s.left / pace(s) + SOON : s.task || s.tray.length ? SOON : 0) + way(catalog.room, s, piece) / SPEED;
+    const until = (s, piece) => (!mayWork(catalog, state, s, piece) ? Infinity : s.task?.kind === 'make' ? s.left / pace(s) + SOON : s.task || s.tray.length ? SOON : 0) + way(catalog.room, s, piece) / SPEED;
     const choices = [];
     for (const order of does.unmade()) {
       const { station } = catalog.recipe(order.recipe);
       const g = guest(order.guest);
-      const all = stationsOf(catalog, state, h.job).filter((p) => catalog.station(p.item) === station).map((piece) => ({ piece, away: fromStation(piece, g), walk: way(catalog.room, h, piece) }));
+      const all = stationsOf(catalog, state, h.job).filter((p) => catalog.station(p.item) === station && state.staff.some((s) => mayWork(catalog, state, s, p))).map((piece) => ({ piece, away: fromStation(piece, g), walk: way(catalog.room, h, piece) }));
       const [place] = open.filter((p) => catalog.station(p.piece.item) === station).map((p) => ({ ...p, ...all.find((a) => a.piece === p.piece) })).sort((a, b) => a.away + a.walk - b.away - b.walk || a.i - b.i);
       if (!place) continue;
       const mine = until(h, place.piece);
@@ -385,7 +456,7 @@ export function createStaff(catalog, state, { random, does }) {
   function transfer() {
     const [job, n] = Object.entries(piles()).sort((a, b) => b[1] - a[1])[0];
     const size = (team) => state.staff.filter((h) => h.job === team).length;
-    const free = state.staff.filter((h) => !['manage', 'off', job].includes(h.job) && !h.task && h.idle > 4 && h.since > SETTLE && size(h.job) > 1 && !h.area
+    const free = state.staff.filter((h) => !['manage', 'off', job].includes(h.job) && !h.task && h.idle > 4 && h.since > SETTLE && size(h.job) > 1 && !placedBy(h)
       && (h.job !== 'serve' || !uncovered(catalog, { ...state, staff: state.staff.filter((s) => s !== h) }).length));
     return n >= PILE && free.length ? { who: (free.find((h) => h.best === job) ?? free[0]).id, job } : null;
   }
@@ -549,9 +620,16 @@ export function createStaff(catalog, state, { random, does }) {
   function setJob(id, job) {
     const h = find(id);
     if (h.job === job || (job === 'manage' && managed(state))) return;
-    Object.assign(h, { job, task: null, path: [], think: 0, idle: 0, since: 0 });
+    Object.assign(h, { job, posts: [], task: null, path: [], think: 0, idle: 0, since: 0 });
     // Between two cells nobody can find the way.
     [h.x, h.y] = nearestFree(catalog.room, solid(catalog, state.placed), [h.x, h.y]);
+  }
+
+  // On a cell again, to go on from there.
+  function settle(h) {
+    [h.x, h.y] = nearestFree(catalog.room, solid(catalog, state.placed), [h.x, h.y]);
+    h.path = [];
+    if (h.task) does.route(h, h.task.to);
   }
 
   // The first ones cost more and more, after that the price stays.
@@ -591,9 +669,22 @@ export function createStaff(catalog, state, { random, does }) {
       const h = find(id);
       h.area = toArea(catalog, square);
       if (['order', 'tidy'].includes(h.task?.kind)) Object.assign(h, { task: null, path: [] });
-      [h.x, h.y] = nearestFree(catalog.room, solid(catalog, state.placed), [h.x, h.y]);
-      h.path = [];
-      if (h.task) does.route(h, h.task.to);
+      settle(h);
+    },
+    // Where a server waits, null for wherever it is good.
+    setRest(id, at) {
+      const h = find(id);
+      const spot = toRest(catalog, at);
+      h.rest = spot && toRest(catalog, Object.fromEntries(nearestFree(catalog.room, solid(catalog, state.placed), [spot.x, spot.y]).map((v, i) => ['xy'[i], v])));
+      settle(h);
+    },
+    // At which stations somebody works, none for all of them.
+    setPosts(id, posts) {
+      const h = find(id);
+      h.posts = posts;
+      const piece = h.task?.kind === 'make' && state.placed.find((p) => p.id === h.task.at);
+      if (piece && !mayWork(catalog, state, h, piece)) h.task = null;
+      settle(h);
     },
     covers(id) {
       const here = seats(catalog, state.placed).filter((s) => covers(find(id), s.table));
