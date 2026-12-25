@@ -68,7 +68,7 @@ export function createFeasts(catalog, state, random) {
     // A special guest has gone home. Returns what they leave behind the first time they liked it.
     thanks({ who, joy }) {
       const { special } = catalog.guest(who);
-      if (!special) return null;
+      if (!special?.gift) return null;
       const { met } = state.visit;
       const first = joy > 0 && !met[who];
       if (joy > 0) met[who] = (met[who] ?? 0) + 1;

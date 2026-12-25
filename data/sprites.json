@@ -517,6 +517,31 @@
   "clockwork_bird": {
    "height": 78
   },
+  "round_basket": {
+   "height": 46
+  },
+  "lynx_figure": {
+   "height": 34
+  },
+  "slow_clock": {
+   "height": 56
+  },
+  "moon_flower": {
+   "height": 66
+  },
+  "long_scarf": {
+   "height": 88
+  },
+  "shiny_nest": {
+   "height": 28
+  },
+  "iron_teapot": {
+   "height": 32
+  },
+  "ice_lantern": {
+   "height": 56,
+   "glow": 40
+  },
   "hatch": {
    "height": 96
   },
@@ -587,8 +612,40 @@
    "sit": 78
   },
   "raccoon": {
-   "stand": 62,
-   "sit": 58
+   "stand": 82,
+   "sit": 74
+  },
+  "pangolin": {
+   "stand": 82,
+   "sit": 74
+  },
+  "lynx": {
+   "stand": 82,
+   "sit": 74
+  },
+  "sloth": {
+   "stand": 82,
+   "sit": 74
+  },
+  "bat": {
+   "stand": 82,
+   "sit": 74
+  },
+  "wolf": {
+   "stand": 82,
+   "sit": 74
+  },
+  "magpie": {
+   "stand": 82,
+   "sit": 74
+  },
+  "redpanda": {
+   "stand": 82,
+   "sit": 74
+  },
+  "penguin": {
+   "stand": 82,
+   "sit": 74
   }
  },
  "other": [

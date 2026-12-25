@@ -17,10 +17,12 @@ import { createMaking } from './making.js';
 import { LOW, whatNow } from './notes.js';
 import { hasStar } from './quests.js';
 import { createPanels } from './panels.js';
-import { dressPip, loadPictures, pictureNames, stockUrl } from './pictures.js';
+import { dressPip, loadPictures, pictureNames, stockUrl, visitorPictures } from './pictures.js';
 import { stars } from './reputation.js';
 import { createPlaces } from './places.js';
 import { createSave } from './save.js';
+import { createSeating } from './seating.js';
+import { calling, visitorHere } from './visitors.js';
 import { managed } from './staff.js';
 import { createBeats } from './talk.js';
 import { createView } from './view.js';
@@ -45,7 +47,7 @@ const tabStorage = {
 };
 
 async function readData() {
-  const names = ['items', 'recipes', 'guests', 'text', 'levels', 'managing', 'evenings', 'festivals', 'looks', 'quests', 'favours', 'wishes', 'sprites'];
+  const names = ['items', 'recipes', 'guests', 'text', 'levels', 'managing', 'evenings', 'festivals', 'looks', 'quests', 'favours', 'wishes', 'visitors', 'sprites'];
   const files = await Promise.all(names.map(async (name) => {
     const response = await fetch(`data/${name}.json`);
     if (!response.ok) throw new Error(name);
@@ -104,8 +106,8 @@ function play({ sprites, ...data }, catalog, art) {
 
   // ---------- talking ----------
   // done: when everything is said. left: when Pip goes back to work before that.
-  function talk({ guest, who, name }, beats, done, left) {
-    const image = who ? view.face({ id: guest, who, name }) : art[beats.thing];
+  function talk({ guest, who, name, ball }, beats, done, left) {
+    const image = who ? view.face({ id: guest, who, name, ball }) ?? art.star : art[beats.thing];
     const c = $('#talk canvas').getContext('2d');
     c.imageSmoothingEnabled = false;
     c.clearRect(0, 0, 168, 168);
@@ -164,6 +166,14 @@ function play({ sprites, ...data }, catalog, art) {
       const step = cafe.quests.talk(event.quest, event.guest);
       talk(event, step, () => { if (step.finish()) audio.play('end'); }, () => {});
     }
+    if (event.type === 'visitor') {
+      const words = cafe.visitors.talk(event.guest);
+      talk(event, words, () => { if (words.finish()) audio.play('end'); }, () => {});
+    }
+    if (event.type === 'visitor_door') {
+      $('#say').hidden = true;
+      seating.start(event);
+    }
     if (event.type === 'open') panels.pantry();
     if (event.type === 'coins') {
       if (!event.by) audio.play('ingredient', 1.2);
@@ -220,6 +230,9 @@ function play({ sprites, ...data }, catalog, art) {
     $('#say').hidden = true;
     areas.start(id);
   };
+  const seating = createSeating({ catalog, cafe, view, audio, changed: store, closed: () => $('#room').focus({ preventScroll: true }), decorate: () => openDecorate() });
+  // What takes the taps and keys while the café stands still.
+  const tool = () => [decorate, areas, seating].find((t) => t.open) ?? null;
   const evening = createEveningScreen({
     catalog, state, art, audio, changed: store,
     left(piece) {
@@ -242,7 +255,14 @@ function play({ sprites, ...data }, catalog, art) {
     if (panel === 'travel') setOff();
     if (panel === 'close') closeUp();
     if (panel === 'open') openUp();
+    if (panel === 'visitor') goToVisitor();
   };
+  // Over to whoever is unusual, unless they would rather be left alone.
+  function goToVisitor() {
+    const g = visitorHere(catalog, state);
+    if (g && calling(g)) cafe.use(g.door === undefined ? g.table : 'visitor', g.seat);
+    else if (g) panels.notebook();
+  }
   // The first time only the door shuts. Whoever can't wait for the last guests asks a second time.
   function closeUp() {
     if (state.closing) dayOver(cafe.close());
@@ -324,7 +344,8 @@ function play({ sprites, ...data }, catalog, art) {
     }
     if (kind === 'guest') {
       if (ref.state === 'leaving') return false;
-      cafe.use(ref.table, ref.seat);
+      if (ref.door !== undefined) cafe.use('visitor');
+      else cafe.use(ref.table, ref.seat);
       return true;
     }
     const item = catalog.item(ref.item);
@@ -353,6 +374,7 @@ function play({ sprites, ...data }, catalog, art) {
     let hand = null;
     if (decorate.open) hand = decorate.show.ghost ? 'hold' : view.thingAt(...mouse, ['seat']) ? 'point' : view.thingAt(...mouse, ['piece']) && 'grab';
     else if (areas.open) hand = areas.held ? 'hold' : view.thingAt(...mouse, ['helper']) || areas.onPiece(...mouse) ? 'point' : areas.over(...mouse) && 'grab';
+    else if (seating.open) hand = view.thingAt(...mouse, ['seat']) && 'point';
     else if (!busy()) hand = handFor(catalog, state, view.thingAt(...mouse));
     $('#room').style.cursor = hands[hand] ?? '';
   }
@@ -365,12 +387,8 @@ function play({ sprites, ...data }, catalog, art) {
     },
     tap(x, y) {
       if (busy()) return;
-      if (decorate.open) {
-        decorate.tap(x, y);
-        return;
-      }
-      if (areas.open) {
-        areas.tap(x, y);
+      if (tool()) {
+        tool().tap(x, y);
         return;
       }
       byKeys = false;
@@ -380,27 +398,22 @@ function play({ sprites, ...data }, catalog, art) {
       cafe.walkTo(cell);
       view.ring(cell);
     },
-    dragStart: (x, y) => (decorate.open ? decorate : areas.open ? areas : null)?.dragStart(x, y),
+    dragStart: (x, y) => tool()?.dragStart(x, y),
     drag(x, y, dx, dy) {
-      if (decorate.open) decorate.drag(x, y, dx, dy);
-      else if (areas.open) areas.drag(x, y, dx, dy);
+      if (tool()) tool().drag(x, y, dx, dy);
       else view.pan(dx, dy);
     },
-    drop: (x, y, cancelled) => (decorate.open ? decorate : areas.open ? areas : null)?.drop(cancelled),
+    drop: (x, y, cancelled) => tool()?.drop(cancelled),
     key(name, direction) {
-      if (decorate.open) {
-        decorate.key(name, direction);
-        return;
-      }
-      if (areas.open) {
-        areas.key(name, direction);
+      if (tool()) {
+        tool().key(name, direction);
         return;
       }
       byKeys = true;
       if (name === 'move') view.cam.free = false;
       if (name === 'use' || name === 'KeyE') {
         const near = cafe.nearest();
-        if (near && !(near.seat === undefined && !String(near.id).startsWith('find_') && useThing({ kind: 'piece', ref: state.placed.find((p) => p.id === near.id) ?? hatches(catalog.room).find((o) => o.id === near.id) }))) cafe.use(near.id, near.seat);
+        if (near && !(near.seat === undefined && near.id !== 'visitor' && !String(near.id).startsWith('find_') && useThing({ kind: 'piece', ref: state.placed.find((p) => p.id === near.id) ?? hatches(catalog.room).find((o) => o.id === near.id) }))) cafe.use(near.id, near.seat);
       }
     },
   });
@@ -470,6 +483,16 @@ function play({ sprites, ...data }, catalog, art) {
     $('#trips').replaceChildren(...list.map(([crates, when]) => el('li', { className: 'pill' }, ...crates.slice(0, 4).map((id) => el('img', { src: stockUrl(id), alt: catalog.stock[id].name })), when)));
   }
 
+  // The pictures of whoever unusual comes next, well before they are at the door.
+  let fetching = null;
+  function fetchVisitor() {
+    const { who } = state.visitors;
+    if (!who || who === fetching || art[`${who}_walk`]) return;
+    fetching = who;
+    // Without a connection: once more in a while.
+    loadPictures(visitorPictures(catalog.visitor(who))).then((all) => Object.assign(art, all), () => setTimeout(() => { fetching = null; }, 10000));
+  }
+
   // ---------- running ----------
   let last = performance.now();
   let slow = 0;
@@ -481,7 +504,7 @@ function play({ sprites, ...data }, catalog, art) {
     // The café itself.
     const calm = dt * CALM;
     last = time;
-    const arranging = decorate.open || areas.open;
+    const arranging = Boolean(tool());
     const paused = talking || panels.open || arranging || evening.open;
     if (!paused) {
       moving += calm;
@@ -503,6 +526,7 @@ function play({ sprites, ...data }, catalog, art) {
     if ((slow -= dt) <= 0) {
       slow = 0.2;
       hud();
+      fetchVisitor();
       trips();
       showHand();
       near = byKeys && !busy() ? cafe.nearest()?.at : null;
@@ -511,14 +535,14 @@ function play({ sprites, ...data }, catalog, art) {
       $('#board').hidden = $('#trips').hidden = talking || arranging;
       $('#stock').disabled = arranging;
       $('#ui > header').hidden = arranging && innerHeight < 460;
-      Object.assign(view.cam, { fit: arranging, inset: arranging ? $(decorate.open ? '#decor' : '#area').offsetHeight + 30 : 74 });
+      Object.assign(view.cam, { fit: arranging, inset: arranging ? $(decorate.open ? '#decor' : areas.open ? '#area' : '#seat').offsetHeight + 30 : 74 });
       if (!evening.open) audio.setPaused(panels.open);
     }
     bench.draw(dt);
     if (evening.open) evening.draw(dt, still.matches);
     else view.draw(state, {
-      dt, time: moving, still: still.matches, decorating: decorate.open, ...(decorate.open ? decorate.show : areas.open ? areas.show : {}),
-      point: talking || areas.open ? null : guide.point, low: guide.low, near: busy() ? null : near,
+      dt, time: moving, still: still.matches, decorating: decorate.open, ...tool()?.show,
+      point: talking || areas.open || seating.open ? null : guide.point, low: guide.low, near: busy() ? null : near,
     });
     requestAnimationFrame(frame);
   }

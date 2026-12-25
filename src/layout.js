@@ -44,7 +44,7 @@ export function createLayout(catalog, state) {
   let past = [];
   const find = (id) => state.placed.find((p) => p.id === id);
   const remember = () => past.push(structuredClone(Object.fromEntries(KEPT.map((k) => [k, state[k]]))));
-  const inUse = (id) => state.ready.some((r) => r.at === id) || state.guests.some((g) => g.state !== 'leaving' && (seatPiece(g.seat) === id || g.table === id));
+  const inUse = (id) => state.ready.some((r) => r.at === id) || state.guests.some((g) => g.state !== 'leaving' && (seatPiece(g.seat) === id || g.table === id || g.took === id));
   // The only one of its kind, and somebody still waits for something from it.
   const needed = (id) => {
     const item = catalog.station(find(id).item);

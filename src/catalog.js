@@ -9,8 +9,10 @@ function index(kind, list) {
   };
 }
 
-export function createCatalog({ items, recipes, guests, text, levels, managing, evenings, festivals, looks, quests, favours, wishes }) {
-  const guest = index('guest', guests.guests);
+export function createCatalog({ items, recipes, guests, text, levels, managing, evenings, festivals, looks, quests, favours, wishes, visitors }) {
+  // Visitors come once and have a story of their own. What they think counts double.
+  const unusual = visitors.map((v) => ({ ...v, kind: v.id, visitor: true, special: { times: 2 } }));
+  const guest = index('guest', [...guests.guests, ...unusual]);
   const item = index('item', items);
   // Chats have a name to be remembered by. Short ones are a line with two answers.
   const whole = (list, name) => list?.map(({ line, replies, answers, steps, back = null }, i) => ({ id: `${name}_${i}`, back, steps: steps ?? [line, { ask: replies.map((r, k) => [r, answers[k]]) }] }));
@@ -97,6 +99,8 @@ export function createCatalog({ items, recipes, guests, text, levels, managing, 
     chats: (g) => own[guest(g.who).id] ?? manners[look(g)?.manner] ?? shared,
     // The kind of guest with this name, or null.
     named: (name) => kinds.get(name) ?? null,
+    visitors: unusual,
+    visitor: index('visitor', unusual),
     quests,
     favours,
     quest: index('quest', quests),

@@ -108,6 +108,7 @@ export function createWardrobe(catalog, art) {
     // pose: 'walk', or the direction somebody sits in: 0, 2 or 3.
     picture(g, pose) {
       const look = catalog.look(g);
+      if (g.ball !== undefined) return art[`${g.who}_ball_${g.ball}`];
       if (!look) return art[`${g.who}_${pose === 'walk' ? pose : `sit_${pose}`}`];
       const now = performance.now();
       const id = `${g.who} ${g.name} ${look.cousin ? g.id : ''} ${pose}`;

@@ -1,0 +1,294 @@
+[
+ {
+  "id": "pangolin", "name": "Bundle", "level": 4, "gift": "round_basket", "faults": 2, "ball": true, "pause": 9,
+  "steps": ["talk:first", "talk:second", "talk:third", "seated", "served", "talk:end"],
+  "hints": [
+   "Something round has rolled in and up onto a chair. There's a voice in it, very quiet: \"No rush, please.\"",
+   "The ball is back. \"Last time it all went a little fast for me,\" it says.",
+   "The ball is back once more. \"If nobody hurries me, I come out by myself,\" it says."
+  ],
+  "talks": {
+   "first": [
+    "(A ball of scales, about as big as a washtub. It's breathing.)",
+    "Is it loud out there?",
+    {"ask": [
+     ["Come on out! Nobody bites.", "(The ball gets a little tighter.)", "bad"],
+     ["It's a quiet table. Take all the time you like.", "That's good. I have a lot of time in here.", "good"],
+     ["Only the kettle. It hums.", "I hum too. Not now. Later, maybe.", "good"]
+    ]}
+   ],
+   "second": [
+    "I heard a spoon. Was that a nice spoon?",
+    {"ask": [
+     ["One of the good ones. It'll still be here later.", "Later is my favourite time.", "good"],
+     ["You could see it if you hurried up.", "(A scale clicks shut.) I could. I could also not.", "bad"],
+     ["I'll leave it on the table for you. No hurry.", "Next to the edge, please. I have short arms.", "good"]
+    ]}
+   ],
+   "third": [
+    "People mostly knock. You haven't knocked once.",
+    {"ask": [
+     ["I thought you'd open when you're ready.", "That's what I always say. Nobody hears it, because I say it in here.", "good"],
+     ["Should I knock now? There are other guests waiting.", "Oh. Then I should be quick. I'm not good at quick.", "bad"],
+     ["It's your ball.", "It is, isn't it? Thank you for noticing.", "good"]
+    ]},
+    "I think I could manage a cup of something."
+   ],
+   "end": [
+    "(Bundle is out all the way, scarf and everything.)",
+    "I haven't been this far out since spring.",
+    {"ask": [
+     ["How is it?", "Bright. Warm. It smells of cinnamon. Inside it only smells of me."],
+     ["You can roll up again if you like.", "I know. That's why I don't have to."]
+    ]},
+    "I brought my basket, in case I had to wait outside. I don't need it now. Somebody else might."
+   ]
+  },
+  "sorry": "I think I'll roll on for today. It was nothing you... well. A little.",
+  "note": "Came in as a ball and went home on foot. The basket stays here, for whoever needs a round place."
+ },
+ {
+  "id": "lynx", "name": "Isolde", "level": 5, "gift": "lynx_figure", "faults": 1, "quiet": true,
+  "steps": ["seated", "served", "talk:end"],
+  "order": "(A folded note lies on the edge of the table. It says: {recipe}, please. You don't have to say anything.)",
+  "hints": [
+   "Somebody with long ear tufts has slipped in and hopes nobody saw. A card in their paw says: \"Please don't mind me.\"",
+   "The ear tufts are back. This time the card says: \"I do talk. But I have to be the one who starts.\"",
+   "The ear tufts are back. The card is longer now: \"Bring what I order, say nothing, and wait until I've eaten. Thank you.\""
+  ],
+  "talks": {
+   "quiet": [
+    "(The ear tufts go flat. A whole lynx tries to fit behind the menu.)",
+    {"ask": [
+     ["Hello! Is everything all right?", "(A very small nod. The lynx looks at the door, and then at nothing else.)", "bad"],
+     ["(Step back and leave them be.)", "(One ear tuft comes up again.)"]
+    ]}
+   ],
+   "end": [
+    "You didn't say anything.",
+    "Everybody says something. \"Hello\", or \"nice weather\". Then I have to say something back, and by then the cup is cold.",
+    {"ask": [
+     ["It was nice to have you here.", "It was nice to be here. I didn't know it could be."],
+     ["(Nod.)", "(Isolde nods too. It's a whole conversation.)"]
+    ]},
+    "I carve when I don't talk. So I carve a lot.",
+    "This one is me. I thought it could stay when I can't."
+   ]
+  },
+  "sorry": "(A coin, a note and an empty chair. The note says: Maybe another time.)",
+  "note": "Said nothing for a whole meal and then quite a lot. The carving looks after the quiet table."
+ },
+ {
+  "id": "sloth", "name": "Mr Linger", "level": 6, "gift": "slow_clock", "faults": 2, "sleepy": true, "patience": 45,
+  "steps": ["talk:first", "seated", "talk:second", "served", "talk:end"],
+  "hints": [
+   "Somebody very slow has reached a chair. They were seen on the path this morning. And yesterday.",
+   "Mr Linger is back. \"I drop off when nobody talks to me,\" he says, and yawns for a while.",
+   "Mr Linger is back. \"Three little chats keep me up,\" he says. \"Before I order, before it comes, and after.\""
+  ],
+  "wake": ["(You put a cup down next to him, a little louder than needed. One eye opens. Then the other one.)", "I was only resting my ears."],
+  "talks": {
+   "first": [
+    "Good...",
+    "(You wait.)",
+    "...morning.",
+    {"ask": [
+     ["It's nearly noon.", "Then I'm early. For tomorrow."],
+     ["Good morning, Mr Linger.", "You know my name. Did I say it already? I may have started."]
+    ]},
+    "I'd like to order. Give me a moment to look forward to it."
+   ],
+   "second": [
+    "I'm glad that's done. Ordering, I mean.",
+    {"ask": [
+     ["Was it a long way here?", "Four trees. I left on Tuesday."],
+     ["It'll take a few minutes.", "Minutes. Are those the short ones?"]
+    ]},
+    "I'll stay awake for it. Watch me. Both eyes."
+   ],
+   "end": [
+    "That was the first warm one I've ever had. They're usually cold when I get round to them.",
+    {"ask": [
+     ["You were quick today.", "Was I? Don't tell the family."],
+     ["What will you do now?", "Sit. And then, when I've sat, a little more."]
+    ]},
+    "I made a clock. It has one hand. I never needed the other one.",
+    "It's yours. It says 'not yet', most of the day."
+   ]
+  },
+  "sorry": "Did I miss it? I think I missed it. I'll set off for the next one now.",
+  "note": "Stayed awake for a whole warm cup, for the first time. His clock has one hand and is never wrong by much."
+ },
+ {
+  "id": "bat", "name": "Vesper", "level": 7, "gift": "moon_flower", "faults": 2,
+  "steps": ["door", "seated", "served", "talk:end"],
+  "avoid": ["candle", "firefly_jar", "mushroom_lamp", "lantern", "string_lights", "paper_lantern", "garden_lantern", "glow_lamp", "lantern_arch", "crystals", "tiny_shop", "fireplace", "ice_lantern"],
+  "hints": [
+   "Somebody in dark glasses is standing at the door. \"Good evening. Is there a corner the lamps haven't found yet?\"",
+   "Vesper is back at the door, glasses on. \"Lamps, candles, fires. They all stare so.\"",
+   "Vesper is back at the door. \"A seat with nothing glowing near it. You may move a lamp, if it doesn't mind.\""
+  ],
+  "wrong": "How bright it is here. That's the {thing}, isn't it? It's looking right at me.",
+  "talks": {
+   "end": [
+    "(The dark glasses are lying on the table. The eyes behind them are very large.)",
+    "I can see the whole room from here. Most people think the dark is empty. It's only shy.",
+    {"ask": [
+     ["What do you see?", "A crumb under the third chair. And somebody who should sit down more often. That's you."],
+     ["You took your glasses off.", "I do that for friends. And for soup."]
+    ]},
+    "I've brought something from my garden. It opens when everybody else has gone home."
+   ]
+  },
+  "sorry": "It's a lovely café. A little too visible for me. I'll come back when the lamps are tired.",
+  "note": "Took off the dark glasses, which is rare. The moonflower opens after closing time."
+ },
+ {
+  "id": "wolf", "name": "Anselm", "level": 8, "gift": "long_scarf", "faults": 2, "beside": true,
+  "steps": ["door", "talk:meet", "seated", "served", "talk:end"],
+  "hints": [
+   "It has gone very quiet. There's a wolf at the door, in a cardigan. \"I can come back when it's empty. It's always empty when I come back.\"",
+   "Anselm is back at the door. \"I'd like to sit with somebody. If somebody would like to sit with me.\"",
+   "Anselm is back at the door. \"Put me at a table with somebody, and say something nice about me. Something small. About the wool, maybe.\""
+  ],
+  "wrong": "It's a good chair. But there's nobody at this table. I have a table with nobody at home.",
+  "talks": {
+   "meet": [
+    "({with} is holding on to the cup with both paws. Anselm is trying to be smaller.)",
+    "I'm not sure how this goes. Would you say something? To both of us?",
+    {"ask": [
+     ["Don't worry, {with}. He won't bite.", ["({with} hadn't thought of biting until now.)", "People always say that. Then everybody thinks about it. Maybe something else?", {"ask": [
+      ["{with}, Anselm knitted that cardigan himself.", ["({with} looks at the cardigan. Then at the pockets. The pockets are very good.)", "I dropped a stitch at the back. You can hardly see it."], "good"],
+      ["He only looks dangerous.", "(The cup rattles. Anselm stands up very carefully, so that nothing falls over.)", "bad"]
+     ]}], "bad"],
+     ["{with}, Anselm knitted that cardigan himself.", ["({with} looks at the cardigan. Then at the pockets. The pockets are very good.)", "I dropped a stitch at the back. You can hardly see it."], "good"],
+     ["Everybody, this is a wolf!", ["(Somebody drops a spoon.)", "Yes. That part they had noticed. Is there anything else about me?", {"ask": [
+      ["You're a very big wolf.", "(Everybody looks at how big. Anselm stands up very carefully, so that nothing falls over.)", "bad"],
+      ["You both like a warm cup and a quiet corner.", ["({with} pushes the sugar to the middle of the table.)", "Oh. That's for me? Thank you."], "good"]
+     ]}], "bad"]
+    ]}
+   ],
+   "end": [
+    "We talked about wool. For the whole cup!",
+    {"ask": [
+     ["What did you find out?", "That moss green is hard to wash. And that I laugh too loud. It was said kindly."],
+     ["You looked happy.", "Did I? With all the teeth? I try not to. Nobody minded."]
+    ]},
+    "I started this scarf when I had nobody to give it to. So it got rather long.",
+    "Hang it where people can reach it. It's enough for a whole table."
+   ]
+  },
+  "sorry": "It's all right. I'm used to doors. Thank you for holding this one.",
+  "note": "Sat with somebody and talked about wool. The scarf is long enough for a whole table."
+ },
+ {
+  "id": "magpie", "name": "Pocket", "level": 9, "gift": "shiny_nest", "faults": 1, "borrows": true,
+  "steps": ["take", "talk:thing", "seated", "served", "talk:end"],
+  "hints": [
+   "Somebody in a waistcoat has sat down and is looking at the ceiling. Very hard.",
+   "Pocket is back, looking at the ceiling again. \"Borrowing isn't taking. It's only a matter of who asks first, and how.\"",
+   "Pocket is back. \"I always give things back. It goes quicker when somebody has something round and golden to swap.\""
+  ],
+  "talks": {
+   "thing": [
+    "Lovely place. Very complete. Nothing missing at all.",
+    "(Under one wing you can see a bit of something. It looks a lot like this: {thing}.)",
+    "I collect, you know. What I don't have yet is something small and golden, that has kept a coat shut.",
+    {"ask": [
+     ["You took that! Give it back.", "(The waistcoat is done up, one button short. The thing is back in its place before you've finished.) Took. What a word.", "bad"],
+     ["Would you like to swap it for a teaspoon?", ["I have nine. They talk to each other at night. No, this one has two holes, or four.", {"ask": [
+      ["Then maybe for a brass button?", ["(Everything about Pocket goes still, except one eye.)", "Is that... it's got a rim. Oh, it's got a rim! Here. This was only visiting me."], "good"],
+      ["I'll count to three.", "(It's back in its place at two.) I only wanted to hold it for a while. Nobody asks.", "bad"]
+     ]}]],
+     ["Would you like to swap it for a brass button?", ["(Everything about Pocket goes still, except one eye.)", "Is that... it's got a rim. Oh, it's got a rim! Here. This was only visiting me."], "good"]
+    ]}
+   ],
+   "end": [
+    "Most places count the spoons when I come in.",
+    {"ask": [
+     ["Should I have?", "Yes. But it was nice that you didn't."],
+     ["We have enough spoons.", "Nobody has ever said that to me."]
+    ]},
+    "Here. It's my second-best nest. It only has things in it that nobody has asked for in years.",
+    "The marble looks at you. You'll get used to it."
+   ]
+  },
+  "sorry": "I was only looking after it for you. Good day.",
+  "note": "Gave back what was borrowed, and left a nest full of things nobody has missed."
+ },
+ {
+  "id": "redpanda", "name": "Madam Keemun", "level": 10, "gift": "iron_teapot", "faults": 2, "teas": 3,
+  "steps": ["talk:first", "served", "talk:next", "served", "talk:next", "served", "talk:end"],
+  "hints": [
+   "Somebody in an indigo robe has sat down very straight and is smelling the air. \"Three teas. In the right order. I will say everything once.\"",
+   "Madam Keemun is back. \"Listen to all three before you pour the first. What I say is in your notebook.\"",
+   "Madam Keemun is back. \"First the first, then the second, then the third. You'd be surprised how few manage it.\""
+  ],
+  "says": {
+   "berry_tea": "One that was picked along the hedge, by somebody with stained paws.",
+   "moss_matcha": "One that is green all the way down, like the floor of the forest.",
+   "mint_tea": "One that is cool in the nose, however hot the cup.",
+   "rosehip_tea": "One that used to be a rose, earlier in the year.",
+   "elderflower_tea": "One from the tree you should ask before you pick.",
+   "three_flower_tea": "One with more flowers in it than I have ears."
+  },
+  "right": ["(She closes her eyes.) Yes. That is how a visit begins.", "(One ear turns.) You were listening.", "(She puts both paws around nothing, ready for the cup.) And that is how it ends."],
+  "wrong": ["That is a tea. It isn't the one I spoke of. I'll drink it, and you'll think.", "No. (She folds her napkin into a very small square.)"],
+  "talks": {
+   "first": [
+    "I have been to a hundred and four tea rooms. In most of them I was asked if I'd like milk.",
+    "I'll describe three teas. You bring them one after the other.",
+    {"teas": "says"},
+    "Now. The first.",
+    {"teas": "pick"}
+   ],
+   "next": [
+    "(She turns the empty cup upside down, and up again.)",
+    "The next one, please.",
+    {"teas": "pick"}
+   ],
+   "end": [
+    "A hundred and five.",
+    {"ask": [
+     ["How did we do?", "I stopped counting my sips. That has happened twice."],
+     ["Would you like some milk?", "(A very long silence. Then she laughs, and nobody in the café has ever heard anything like it.)"]
+    ]},
+    "This pot has made tea for my grandmother, and for somebody's king. It never said which was better company.",
+    "It should be used. Things that are only looked at get cold."
+   ]
+  },
+  "sorry": "You were kind, and the water was hot. That is half of it. I'll be back for the other half.",
+  "note": "Three teas in the right order. She stopped counting her sips. Her teapot is older than the hollow."
+ },
+ {
+  "id": "penguin", "name": "Nils", "level": 11, "gift": "ice_lantern", "faults": 1, "cold": true,
+  "steps": ["door", "talk:drink", "served", "talk:end"],
+  "avoid": ["oven", "big_oven", "fireplace"],
+  "hints": [
+   "Somebody in a thick scarf is at the door, dripping a little. \"Is it always this warm on land?\"",
+   "Nils is back at the door, dripping. \"Somewhere away from the oven, please. I could feel my buttons last time. I don't have buttons.\"",
+   "Nils is back at the door. \"Far from the oven and the fire. And something cold to drink. Then I'll be fine. Probably.\""
+  ],
+  "wrong": "Phew. That's the {thing} there, isn't it? I'm going a bit soft.",
+  "talks": {
+   "drink": [
+    "Ah. This is better. My feet can feel the floor again.",
+    "Would you bring me something? You know what's good here.",
+    {"cold": "pick"}
+   ],
+   "end": [
+    "(Nils has put the empty glass on his head and isn't in a hurry to take it off.)",
+    {"ask": [
+     ["Why don't you take off the scarf?", "My mum knitted it. If I take it off she knows. She's two seas away, and she knows."],
+     ["Better?", "Much! I was nearly a puddle. Puddles don't get to see anything."]
+    ]},
+    "At home we make these for people who have a long way to go. It doesn't melt. Don't ask me how, I only carry it.",
+    "Now you've got one for people who have arrived."
+   ]
+  },
+  "right": "Is that... it's got a cold bit on the outside! Yes! That one!",
+  "hot": "That one's steaming, isn't it? I can see it from here. That's kind. I think I need to go and stand in the pond.",
+  "sorry": "I'll come again when there's a bit more winter in here.",
+  "note": "Cooled down on something cold, scarf on all the while. The lantern is ice and doesn't melt."
+ }
+]

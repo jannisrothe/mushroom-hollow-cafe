@@ -10,6 +10,7 @@ import { MAKERS, crew, jobs, restaff, toTeam } from './staff.js';
 import { owning } from './layout.js';
 import { GREEN } from './pictures.js';
 import { newState } from './state.js';
+import { unpackVisitors } from './visitors.js';
 
 const KEY = 'mushroom-hollow';
 const ASIDE = 'mushroom-hollow-aside';
@@ -37,7 +38,7 @@ function tidy(catalog, all, saved) {
   }
   for (const list of Object.values(saved.tables)) for (const t of list) pay(t.coins);
   // A special guest comes again.
-  const special = saved.guests.find((g) => catalog.guest(g.who).special && g.state !== 'leaving');
+  const special = saved.guests.find((g) => catalog.guest(g.who).special?.gift && g.state !== 'leaving');
   if (special) all.visit.who = special.who;
   // What is being carried in comes again after the reload.
   if (Object.keys(saved.courier?.crates ?? {}).length) saved.deliveries.unshift({ left: 0, crates: saved.courier.crates });
@@ -137,6 +138,7 @@ function unpack(all, raw, before = []) {
     ...unpackFeasts(catalog, raw, fresh),
     ...unpackQuests(catalog, raw),
     requests: unpackRequests(catalog, raw),
+    visitors: unpackVisitors(catalog, raw),
     // Big trays used to come first, so whoever has them has the tray before them too.
     upgrades: [...new Set([...raw.upgrades.filter(known), ...(raw.upgrades.includes('big_trays') ? ['long_tray'] : [])])],
     owned: raw.owned.filter(known),

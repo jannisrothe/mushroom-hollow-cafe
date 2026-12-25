@@ -11,6 +11,7 @@ import { LINGER, createQuests, hasStar, isAway, starOf, wishOf } from './quests.
 import { createRequests } from './requests.js';
 import { brought, createStaff, managed, pickUp, trays } from './staff.js';
 import { enter } from './state.js';
+import { createVisitors, isVisitor } from './visitors.js';
 
 const PIP_SPEED = 150 / 24;
 const GUEST_SPEED = 74 / 24;
@@ -62,6 +63,13 @@ export function createCafe(catalog, state, { random = Math.random } = {}) {
   const feasts = createFeasts(catalog, state, random);
   const quests = createQuests(catalog, state, { say: (...a) => say(...a), arrive: (...a) => arrive(...a), offers: (id) => available(catalog, state).some((r) => r.id === id), cells: () => reach(), isFree: (x, y) => inside(catalog.room, x, y) && !filled().has(key(x, y)), random });
   const requests = createRequests(catalog, state, { say: (...a) => say(...a), heart: (g) => tell('heart', { guest: g.id }), joy: (g, points) => (g ? feel(g, points) : tell('rate', { points, change: rate(state, points) })) });
+  const visitors = createVisitors(catalog, state, {
+    say: (...a) => say(...a), tell: (...a) => tell(...a), feel: (...a) => feel(...a), settle: (g) => settle(g), goHome: (g) => goHome(g), free: () => free(), doorway: () => doorway(),
+    walk: (g, to) => route(g, to),
+    // door: whether they wait there for a seat.
+    admit: (who, door) => (door ? comeIn(catalog.guest(who)) : arrive(who) && state.guests.at(-1)),
+    order: (g, recipe) => bring(g, recipe),
+  });
   const tell = (type, extra) => happened.push({ type, ...extra });
   const say = (which, values, name) => tell('say', { key: which, values, name });
   const pick = (list) => list[Math.floor(random() * list.length)];
@@ -132,30 +140,42 @@ export function createCafe(catalog, state, { random = Math.random } = {}) {
   function feel(g, points) {
     if (!points) return;
     points *= catalog.guest(g.who).special?.times ?? 1;
+    // Nothing is lost by an unusual visitor.
+    if (points < 0 && isVisitor(catalog, g)) return;
     g.joy += points;
     tell('rate', { guest: g.id, seat: g.seat, points, change: rate(state, points) });
+  }
+
+  const taken = (s) => state.guests.some((g) => g.state !== 'leaving' && g.seat === s.seat) || state.tables[s.table]?.some((t) => t.seat === s.seat);
+  const free = () => pairs().filter((s) => !taken(s));
+  // Just inside, out of everybody's way.
+  const doorway = () => [catalog.room.door.x + 1, catalog.room.door.y + 2];
+  // seat: where they go, or nobody knows yet.
+  function comeIn(who, name = who.name, seat = null) {
+    const door = [catalog.room.door.x, catalog.room.door.y + 1];
+    const path = [door, ...(seat ? findPath(catalog.room, filled(), door, seat.cell) : [doorway()])];
+    const g = { id: nextGuest++, who: who.id, name, seat: seat?.seat ?? null, table: seat?.table ?? null, face: seat?.dir ?? 0, state: 'arriving', x: OUTSIDE[0], y: OUTSIDE[1], dir: 3, path, chatted: false, soothed: false, wants: [], had: [], pay: 0, joy: 0, waited: 0, round: 1 };
+    state.guests.push(g);
+    tell('arrive', { who: who.id });
+    return g;
   }
 
   // special: somebody who comes even when the café is as full as it usually gets.
   // name and table: for somebody in particular, who would like to sit there.
   function arrive(special = null, name = null, table = null) {
     if (!special && state.guests.filter((g) => g.state !== 'leaving').length >= full()) return false;
-    const taken = (s) => state.guests.some((g) => g.state !== 'leaving' && g.seat === s.seat) || state.tables[s.table]?.some((t) => t.seat === s.seat);
-    const free = pairs().filter((s) => !taken(s));
-    const seat = free.find((s) => s.table === table) ?? pick(free);
+    const spots = free();
+    const seat = spots.find((s) => s.table === table) ?? pick(spots);
     const now = level(catalog, state.renown);
-    const all = catalog.guests.filter((g) => (special ? g.id === special : !g.special && g.level <= now));
+    const all = special ? [catalog.guest(special)] : catalog.guests.filter((g) => !g.special && g.level <= now);
     // In a very big café every name is taken at some point. Then a cousin of Pim comes.
     const some = all.filter((g) => freeNames(g).length);
     const known = some.length || special ? some : all.filter((g) => names(g).length > 1);
     const here = (g) => state.guests.filter((x) => x.who === g.id).length;
     const who = pick(known.filter((g) => here(g) === Math.min(...known.map(here))));
     if (!seat || !who) return false;
-    const door = [catalog.room.door.x, catalog.room.door.y + 1];
-    const path = [door, ...findPath(catalog.room, filled(), door, seat.cell)];
-    state.guests.push({ id: nextGuest++, who: who.id, name: name ?? (freeNames(who).length ? pick(freeNames(who)) : catalog.text('cousin', { name: pick(names(who)) })), seat: seat.seat, table: seat.table, face: seat.dir, state: 'arriving', x: OUTSIDE[0], y: OUTSIDE[1], dir: 3, path, chatted: false, soothed: false, wants: [], had: [], pay: 0, joy: 0, waited: 0, round: 1 });
-    quests.came(state.guests.at(-1).name, seat.table);
-    tell('arrive', { who: who.id });
+    const g = comeIn(who, name ?? (freeNames(who).length ? pick(freeNames(who)) : catalog.text('cousin', { name: pick(names(who)) })), seat);
+    quests.came(g.name, seat.table);
     return true;
   }
 
@@ -190,8 +210,9 @@ export function createCafe(catalog, state, { random = Math.random } = {}) {
   }
 
   function goHome(g) {
-    const spot = pairs().find((s) => s.seat === g.seat)?.cell ?? [1, 9];
-    [g.x, g.y] = spot;
+    // Whoever never sat down goes from where they are.
+    const spot = g.state === 'arriving' ? nearestFree(catalog.room, filled(), [g.x, g.y]) : pairs().find((s) => s.seat === g.seat)?.cell ?? [1, 9];
+    if (g.state !== 'arriving') [g.x, g.y] = spot;
     g.state = 'leaving';
     const door = [catalog.room.door.x, catalog.room.door.y + 1];
     g.path = [...findPath(catalog.room, filled(), spot, door), OUTSIDE];
@@ -202,10 +223,16 @@ export function createCafe(catalog, state, { random = Math.random } = {}) {
     if (g.path.length) walk(g, GUEST_SPEED * dt);
     if (g.path.length) return;
     if (g.state === 'seated' || g.state === 'waiting') g.waited += dt;
+    // At the door until somebody shows them a seat.
+    if (g.door !== undefined) return;
     if (g.state === 'arriving') g.state = 'seated';
     // Whoever has something to say stays a little for it.
     else if (g.left <= dt && hasStar(catalog, state, g) && (g.lingers = (g.lingers ?? 0) + dt) < LINGER) return;
     else if (g.state === 'enjoying' && (g.left -= dt) <= 0) {
+      if (isVisitor(catalog, g)) {
+        visitors.eaten(g);
+        return;
+      }
       if (again(g)) {
         Object.assign(g, { state: 'seated', waited: 0, round: g.round + 1, cleared: g.had.length });
         return;
@@ -238,10 +265,21 @@ export function createCafe(catalog, state, { random = Math.random } = {}) {
     state.did.order = true;
     tell('order', { who: g.who, by: by?.id });
     if (by) return undefined;
+    const note = catalog.guest(g.who).order;
+    if (note) return say('visitor_note', { note: note.replace('{recipe}', recipes.map((r) => r.name).join(' & ')) });
     if (missed) return say('order_missed', { missed: catalog.recipe(missed).name.toLowerCase(), recipe: recipe.name }, g.name);
     if (second) return say('order_two', { recipe: recipe.name, second: second.name.toLowerCase() }, g.name);
     if (g.round > 1) return say('order_again', { recipe: recipe.name }, g.name);
     return say(priceLevel(state, recipe.id) === 'high' ? 'order_dear' : 'order', { recipe: recipe.name }, g.name);
+  }
+
+  // What an unusual visitor was promised. There is always just enough left for it.
+  function bring(g, recipe) {
+    for (const s of catalog.recipe(recipe).uses) {
+      state.stock[s] = Math.max(0, state.stock[s] - 1);
+      state.used[s] = (state.used[s] ?? 0) + 1;
+    }
+    Object.assign(g, { wants: [recipe], cleared: g.had.length, round: g.had.length ? g.round + 1 : g.round });
   }
 
   // Chats and favourite orders bring regulars closer, see evenings.js.
@@ -268,6 +306,10 @@ export function createCafe(catalog, state, { random = Math.random } = {}) {
     tell('serve', { who: g.who, by: by?.id });
     if (by) return;
     state.pip.tray = state.pip.tray.filter((d) => d !== drink);
+    if (catalog.guest(g.who).quiet) {
+      say('visitor_nod');
+      return;
+    }
     say(!good ? 'thanks' : catalog.recipe(recipe).food ? 'thanks_good_food' : 'thanks_good', {}, g.name);
   }
 
@@ -285,9 +327,14 @@ export function createCafe(catalog, state, { random = Math.random } = {}) {
     if (seat && here.some((g) => g.seat === seat)) here = here.filter((g) => g.seat === seat);
     const served = here.filter((g) => state.pip.tray.some((d) => d.guest === g.id));
     if (served.length) return served.forEach((g) => state.pip.tray.filter((d) => d.guest === g.id).forEach((d) => serve(g, d)));
+    const unusual = here.find((g) => isVisitor(catalog, g));
+    if (unusual?.state === 'talking') return visitors.greet(unusual);
     const asking = here.find((g) => g.state === 'seated');
     if (asking) return takeOrder(asking);
     if (state.tables[id]) return collect(id);
+    // Only when nobody else at the table could be meant.
+    if (unusual && here.length === 1) return visitors.greet(unusual);
+    if (unusual) here = here.filter((g) => g !== unusual);
     const star = here.find((g) => hasStar(catalog, state, g));
     if (star) return tell('quest', { quest: starOf(catalog, state, star.name), guest: star.id, who: star.who, name: star.name });
     const chatty = here.find((g) => g.state === 'enjoying' && !g.chatted);
@@ -334,6 +381,11 @@ export function createCafe(catalog, state, { random = Math.random } = {}) {
 
   const found = (id) => state.quests.open.find((o) => o.spot && `find_${o.id}` === id);
   function act({ id, seat, of }) {
+    if (id === 'visitor') {
+      const g = visitors.atDoor();
+      if (g) tell('visitor_door', { guest: g.id, name: g.name, hint: visitors.hint() });
+      return;
+    }
     if (found(id)) {
       tell('quest', { quest: found(id).id });
       return;
@@ -378,7 +430,9 @@ export function createCafe(catalog, state, { random = Math.random } = {}) {
   // of: the guest whose dish Pip should take, when a dish was tapped.
   function use(id, seat, of) {
     const thing = found(id);
-    const to = thing ? [thing.spot.x, thing.spot.y] : standAt({ id, seat });
+    const unusual = id === 'visitor' && visitors.atDoor();
+    if (id === 'visitor' && !unusual) return undefined;
+    const to = unusual ? [unusual.x + 2, unusual.y] : thing ? [thing.spot.x, thing.spot.y] : standAt({ id, seat });
     if (!to) return say(catalog.item(find(id).item).table ? 'free_table' : 'unreachable');
     route(state.pip, to);
     goal = { id, seat, of };
@@ -588,6 +642,7 @@ export function createCafe(catalog, state, { random = Math.random } = {}) {
       feasts.morning();
       tell('news', { text: newsOf(catalog, state).text });
     }
+    visitors.morning();
   }
 
   return {
@@ -603,6 +658,7 @@ export function createCafe(catalog, state, { random = Math.random } = {}) {
     team: staff,
     menu: createMenu(state),
     feasts,
+    visitors,
     get tray() {
       return tray();
     },
@@ -614,6 +670,7 @@ export function createCafe(catalog, state, { random = Math.random } = {}) {
       state.clock += dt;
       pipStep(dt);
       for (const g of [...state.guests]) guestStep(g, dt);
+      visitors.tick(dt);
       staff.step(dt);
       stockStep(dt);
       doorStep(dt);
@@ -647,7 +704,7 @@ export function createCafe(catalog, state, { random = Math.random } = {}) {
       const need = (s) => {
         const g = state.guests.find((v) => v.seat === s.seat && !['arriving', 'leaving'].includes(v.state));
         if (g && state.pip.tray.some((d) => d.guest === g.id)) return 0;
-        if (g?.state === 'seated') return 1;
+        if (g?.state === 'seated' || g?.state === 'talking') return 1;
         if (state.tables[s.id]) return 2;
         return (g?.state === 'enjoying' && (!g.chatted || hasStar(catalog, state, g))) || (g?.state === 'waiting' && !g.soothed) ? 3 : 4;
       };
@@ -661,6 +718,8 @@ export function createCafe(catalog, state, { random = Math.random } = {}) {
         if (item.station || item.store || item.wardrobe) options.push({ id: p.id, at: front(catalog, state.placed, p), busy: true });
       }
       for (const { id } of hatches(catalog.room)) options.push({ id, at: standAt({ id }), busy: true });
+      const unusual = visitors.atDoor();
+      if (unusual) options.push({ id: 'visitor', at: [unusual.x + 2, unusual.y], busy: true });
       for (const { id, spot } of state.quests.open) if (spot) options.push({ id: `find_${id}`, at: [spot.x, spot.y], busy: true });
       const near = options.filter((o) => o.at && Math.hypot(o.at[0] - x, o.at[1] - y) < 3.2);
       const far = (o) => Math.hypot(o.at[0] - x, o.at[1] - y) + (o.busy ? 0 : 2);

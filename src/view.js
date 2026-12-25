@@ -8,6 +8,7 @@ import { TILE } from './plan.js';
 import { createWardrobe } from './looks.js';
 import { dressHelper, pieceDirs } from './pictures.js';
 import { late } from './reputation.js';
+import { borrowed, calling, isVisitor } from './visitors.js';
 import { MAKERS, absent, hasPlace, tablesOf, workers } from './staff.js';
 
 const WALL = 150;
@@ -24,6 +25,8 @@ const SHAKE = { coffee_machine: 1, tea_station: 0.5, bread_counter: 0, oven: 0 }
 const SMALLER = 0.8;
 // The signs on the seats while decorating, from bare to lovely.
 const SIGNS = ['#d9cbb8', '#f1e4cb', '#ffe39a', '#ffc46b', '#ffa9a0'];
+// How tall the pangolin is, rolled up and halfway out, as part of the usual height.
+const BALL = [0.74, 0.74, 0.9];
 const WOOD = { dark: '#4a2916', mid: '#7a4526', light: '#b06c3a' };
 
 const bottomOf = (catalog, piece) => {
@@ -150,7 +153,7 @@ export function createView(canvas, catalog, sprites, art) {
       const seat = state.placed.find((p) => p.id === seatPiece(g.seat));
       const image = wardrobe.picture(g, g.face === 1 ? 3 : g.face);
       const box = seatArea(catalog, seat, g.seat);
-      const tall = height.sit;
+      const tall = height.sit * (BALL[g.ball] ?? 1);
       const w = (image.width / image.height) * (1 + (image.headroom ?? 0)) * tall;
       const bottom = (box.y + box.d) * CELL - (g.face % 2 && sprites.pieces[seat.item].deep?.lift || sprites.pieces[seat.item].lift) + 8;
       return { image, x: (box.x + box.w / 2) * CELL - w / 2, y: bottom - tall, w, h: tall, flip: g.face === 1, frames: 1 };
@@ -165,6 +168,12 @@ export function createView(canvas, catalog, sprites, art) {
       const h = (height.stand * plain) / walk.height;
       const w = (image.width / 4 / plain) * h;
       return { image, x: (g.x + 0.5) * CELL - w / 2, y: feet(g) - h, w, h, flip: g.dir === 1, frames: 4 };
+    }
+    if (g.ball !== undefined) {
+      const image = wardrobe.picture(g, 'walk');
+      const tall = height.sit * BALL[g.ball];
+      const w = (image.width / image.height) * tall;
+      return { image, x: (g.x + 0.5) * CELL - w / 2, y: feet(g) - tall, w, h: tall, flip: false, frames: 1, roll: (g.x * CELL) / (w / 2) };
     }
     const image = g.who ? wardrobe.picture(g, 'walk') : art[`${g.job ? g.id : g.crates ? 'courier' : 'pip'}_walk_${g.dir === 1 ? 3 : g.dir}`];
     const w = (image.width / 4 / image.height) * (1 + (image.headroom ?? 0)) * height.stand;
@@ -402,6 +411,22 @@ export function createView(canvas, catalog, sprites, art) {
     c.fillRect(x - 2, y - 8, 4, 10);
     c.fillRect(x - 2, y + 4, 4, 4);
   };
+  // Somebody unusual, and nobody knows yet what for.
+  const query = (x, y) => {
+    c.fillStyle = WOOD.dark;
+    for (const [dx, dy, w, h] of [[-5, -8, 10, 3], [4, -6, 3, 5], [-1, -1, 6, 3], [-1, 1, 3, 2], [-1, 5, 3, 3], [-7, -6, 3, 3]]) c.fillRect(x + dx, y + dy, w, h);
+  };
+  const asleep = (x, y) => {
+    c.fillStyle = WOOD.dark;
+    for (const [dx, dy, n] of [[-9, -4, 5], [1, -8, 4]]) for (const [px, py, w] of [[0, 0, n * 2], [n - 1, 2, 3], [n - 3, n, 3], [0, n + 2, n * 2]]) c.fillRect(x + dx + px, y + dy + py, w, 2);
+  };
+  // Over whoever is unusual, for as long as they are here.
+  function unusualSign(g, x, y) {
+    if (g.asleep) bubble(x, y, asleep, 28, 0, HONEY);
+    else if (calling(g) || g.state === 'seated') bubble(x, y, mark(WOOD.dark), 24, 0, HONEY);
+    else if (g.state === 'waiting') bubble(x, y, dishes(g.wants), 8 + 26 * g.wants.length, 0, HONEY);
+    else if (g.state !== 'leaving') bubble(x, y, query, 24, 0, HONEY);
+  }
   const tick = (x, y) => {
     c.fillStyle = '#4f7d33';
     for (const [dx, dy] of [[-8, -1], [-5, 2], [-2, 5], [1, 2], [4, -1], [7, -4]]) c.fillRect(x + dx - 1, y + dy - 3, 4, 5);
@@ -473,14 +498,21 @@ export function createView(canvas, catalog, sprites, art) {
   function drawPerson(state, g, time) {
     const box = personBox(state, g);
     const moving = g.who ? g.path.length > 0 : g.moving;
-    if (box.frames > 1) shadow(box.x + box.w / 2, box.y + box.h - 2, box.w * 0.8);
+    if (box.frames > 1 || box.roll !== undefined) shadow(box.x + box.w / 2, box.y + box.h - 2, box.w * 0.8);
     // Seen from behind, the tray is on the far side of Pip.
     if (g.tray && g.dir === 2) drawTray(g, box);
     const hat = box.h * (box.image.headroom ?? 0);
     let step = box.frames > 1 ? 1 : 0;
     if (box.frames > 1 && moving) step = Math.floor(time * 8 + (Number(g.id) || 0)) % 4;
     if (g.job && working(g)) step = Math.floor(time * 5) % 4;
-    put(box.image, box.x, box.y - hat, box.w, box.h + hat, box.flip, step, box.frames);
+    if (box.roll === undefined) put(box.image, box.x, box.y - hat, box.w, box.h + hat, box.flip, step, box.frames);
+    else {
+      c.save();
+      c.translate(box.x + box.w / 2, box.y + box.h / 2);
+      c.rotate(box.roll);
+      put(box.image, -box.w / 2, -box.h / 2, box.w, box.h);
+      c.restore();
+    }
     if (g.who && g.state !== 'arriving' && g.state !== 'leaving') drawArm(state, g);
     if (g.tray && g.dir !== 2) drawTray(g, box);
     if (g.job && working(g)) sweat(box, time);
@@ -746,6 +778,23 @@ export function createView(canvas, catalog, sprites, art) {
     boxes.push({ kind: 'seat', ref: { seat }, box: { x: x - w / 2, y: y - h / 2, w, h } });
   }
 
+  // A seat somebody unusual could have.
+  function freeSign(state, seat, aimed) {
+    const box = seatArea(catalog, state.placed.find((p) => p.id === seatPiece(seat)), seat);
+    const k = Math.max(1, 0.95 / cam.scale);
+    const [x, y, r] = [(box.x + box.w / 2) * CELL, (box.y + box.d / 2) * CELL - 8, 13 * k];
+    for (const [colour, wide] of [[WOOD.dark, r + 3], [aimed ? '#fff6e4' : HONEY, r]]) {
+      c.fillStyle = colour;
+      c.beginPath();
+      c.arc(x, y, wide, 0, 7);
+      c.fill();
+    }
+    c.fillStyle = WOOD.dark;
+    c.fillRect(x - 6 * k, y - 1.5 * k, 12 * k, 3 * k);
+    c.fillRect(x - 1.5 * k, y - 6 * k, 3 * k, 12 * k);
+    boxes.push({ kind: 'seat', ref: { seat }, box: { x: x - r - 6, y: y - r - 6, w: r * 2 + 12, h: r * 2 + 12 } });
+  }
+
   function drawLight(state) {
     const t = state.clock;
     const noon = Math.max(0, Math.min(1, (t - 140) / 60));
@@ -771,7 +820,7 @@ export function createView(canvas, catalog, sprites, art) {
     glow(indoors(room) * CELL * 0.5, 40, 330, 0.2);
     for (const p of state.placed) {
       const height = sprites.pieces[p.item].glow;
-      if (!height) continue;
+      if (!height || p.id === borrowed(state)) continue;
       const box = pieceBox(state, p);
       glow(box.x + box.w / 2, box.y + box.h - height, 110, 0.42);
     }
@@ -804,6 +853,9 @@ export function createView(canvas, catalog, sprites, art) {
     }
   }
 
+  // The pictures of an unusual visitor come a moment later than all others.
+  const drawn = (g) => !isVisitor(catalog, g) || Boolean(art[`${g.who}_walk`]);
+
   function place() {
     const k = cam.scale * size.dpr;
     c.setTransform(k, 0, 0, k, Math.round(-cam.x * k), Math.round(-cam.y * k));
@@ -813,7 +865,7 @@ export function createView(canvas, catalog, sprites, art) {
   function topOf(state, { guest, piece }) {
     const g = state.guests.find((x) => x.id === guest);
     const p = state.placed.find((x) => x.id === piece);
-    if (!g && !p) return null;
+    if ((!g && !p) || (g && !drawn(g))) return null;
     const box = g ? personBox(state, g) : pieceBox(state, p);
     return [box.x + box.w / 2, box.y];
   }
@@ -876,7 +928,8 @@ export function createView(canvas, catalog, sprites, art) {
       const jobs = [];
       const ghostId = show.ghost?.id;
       const riding = (p) => ghostId && (p.id === ghostId || p.on === ghostId);
-      const order = drawOrder(catalog, state);
+      const gone = borrowed(state);
+      const order = drawOrder(catalog, state).filter(({ kind, ref }) => (kind === 'guest' ? drawn(ref) : kind !== 'piece' || ref.id !== gone || show.decorating));
       laid = Map.groupBy(order.filter((o) => o.kind === 'setting').map((o) => o.ref), (s) => s.table);
       for (const { kind, ref } of order) {
         if (kind === 'doorway') {
@@ -887,7 +940,7 @@ export function createView(canvas, catalog, sprites, art) {
         else if (kind === 'piece') {
           if (show.selected === ref.id && !show.ghost) cells(ref, 'rgb(255 226 130 / .55)');
           const cooks = state.staff.filter((h) => working(h) && h.task.at === ref.id);
-          boxes.push({ kind, ref, box: drawPiece(state, ref, riding(ref) ? 0.35 : 1, cooks.length && !show.still ? (Math.floor(show.time * 14) % 2) * SHAKE[catalog.station(ref.item)] : 0) });
+          boxes.push({ kind, ref, box: drawPiece(state, ref, riding(ref) || ref.id === gone ? 0.35 : 1, cooks.length && !show.still ? (Math.floor(show.time * 14) % 2) * SHAKE[catalog.station(ref.item)] : 0) });
           // It is part of the house, so there is nothing to take hold of.
           if (isHatch(ref.id) && show.decorating) boxes.pop();
           if (cooks.length) {
@@ -937,6 +990,7 @@ export function createView(canvas, catalog, sprites, art) {
       const feast = feastOf(catalog, state);
       if (feast && !show.decorating) drawAir(feast.air, show.still ? 1 : show.time);
       place();
+      for (const seat of show.free?.seats ?? []) freeSign(state, seat, seat === show.free.aim);
       for (const s of show.signs ?? []) seatSign(state, s, show.ghost);
       // In the hand: over everything else and out of the evening light, so it can't get lost in a full room.
       if (show.ghost) {
@@ -965,6 +1019,10 @@ export function createView(canvas, catalog, sprites, art) {
         for (const [g, box] of heads) {
           // Hats stay in sight.
           const [x, y] = [box.x + box.w / 2, box.y - 2 - (box.image.headroom ? box.h * 0.1 : 0)];
+          if (isVisitor(catalog, g)) {
+            unusualSign(g, x, y);
+            continue;
+          }
           if (g.state === 'seated') bubble(x, y, mark('#c64632'), 22, late(g));
           if (g.state === 'waiting') bubble(x, y, dishes(g.wants), 8 + 26 * g.wants.length, late(g));
           if (hasStar(catalog, state, g)) bubble(x, y, star, 28, 0, HONEY);

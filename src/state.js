@@ -1,5 +1,6 @@
 import { noQuests } from './quests.js';
 import { noRequests } from './requests.js';
+import { noVisitors } from './visitors.js';
 
 // The room grows with the café.
 export function enter(catalog, state) {
@@ -63,6 +64,8 @@ export function newState(catalog) {
     feast: { next: null, today: null, last: 0, held: {} },
     // The special guest who comes today and when, the day of the last visit, and how often each liked it.
     visit: { who: null, at: 0, last: 0, met: {} },
+    // Whoever unusual comes next, and how it went with the others, see visitors.js.
+    visitors: noVisitors(),
     outfit: null,
     // What the whole team wears. null: their own cream apron and cap.
     uniform: null,

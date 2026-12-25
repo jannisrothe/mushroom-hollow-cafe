@@ -9,7 +9,11 @@ export function createBeats(steps, leans = []) {
     if (step === undefined) beat = { kind: 'end' };
     else if (step.drink) beat = { kind: 'drink', mood: step.drink, step };
     else if (step.ask) beat = { kind: 'ask', replies: step.ask };
-    else if (step.startsWith('(')) beat = { kind: 'scene', text: step.slice(1, -1) };
+    else if (/^\(.*[^)]$/.test(step)) {
+      // Done first, then said.
+      const end = step.indexOf(')');
+      say([step.slice(0, end + 1), step.slice(end + 1).trim()]);
+    } else if (step.startsWith('(')) beat = { kind: 'scene', text: step.slice(1, -1) };
     else beat = { kind: 'line', text: step };
   }
   // What comes right now, before the rest.

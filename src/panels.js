@@ -9,6 +9,7 @@ import { notebook } from './quests.js';
 import { stars } from './reputation.js';
 import { requestsOf } from './requests.js';
 import { crew, managed } from './staff.js';
+import { visitorsOf } from './visitors.js';
 
 const $ = (s) => document.querySelector(s);
 const GROUPS = ['tables', 'seats', 'equipment', 'recipes', 'plants', 'rooms', 'decor', 'outfits', 'buildings'];
@@ -263,13 +264,19 @@ export function createPanels(game) {
       el('h3', { textContent: `${name} · ${text(left > 1 ? 'request_left' : 'request_last', { n: left })}` }), el('p', { textContent: line }),
       el('p', { textContent: [local && seat === null && text('request_moved'), ideas.length ? text('request_ideas', { list: new Intl.ListFormat('en-GB', { type: 'disjunction' }).format(ideas.slice(0, 4).map((i) => i.name.toLowerCase())) }) : text('request_ideas_none')].filter(Boolean).join(' ') })),
     button(text(seat === null ? 'request_open' : 'request_show'), () => { close(); game.decorate(null, seat); }, 'green'));
+    const unusual = visitorsOf(catalog, state);
+    const expected = ({ name, hints, here }) => el('div', { className: 'story' }, el('h3', { textContent: name }), ...hints.map((line) => el('p', { textContent: line })), ...(here ? [] : [el('p', { className: 'next', textContent: text('notebook_visitor_open') })]));
+    const content = ({ name, note, gift }) => el('div', { className: 'item' }, picture(pictureUrl(`${gift}_0`)),
+      el('div', {}, el('h3', { textContent: name }), el('p', { textContent: note }), el('p', { textContent: text('notebook_gift', { gift: catalog.item(gift).name }) })));
+    const strangers = [...unusual.open.map(expected), ...unusual.done.map(content)];
     const wishes = requestsOf(catalog, state);
     open(text('notebook'), [
       ...(wishes.length ? [head('notebook_requests'), ...wishes.map(wish)] : []),
       ...(now.length ? [head('notebook_open'), ...now.map(page)] : []),
+      ...(strangers.length ? [head('notebook_visitors'), ...strangers] : []),
       ...(small.length ? [head('notebook_small'), ...small.map(page)] : []),
       ...(done.length ? [head('notebook_done'), ...done.map(over)] : []),
-      ...(all.length || done.length || wishes.length ? [] : [el('p', { textContent: text('notebook_empty') })])]);
+      ...(all.length || done.length || wishes.length || strangers.length ? [] : [el('p', { textContent: text('notebook_empty') })])]);
   }
 
   // ---------- cards ----------

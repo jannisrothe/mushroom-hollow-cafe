@@ -5,6 +5,7 @@ import { lacks, level, owning } from './layout.js';
 import { available, onMenu } from './menu.js';
 import { hasStar } from './quests.js';
 import { late } from './reputation.js';
+import { calling, isVisitor, visitorHere } from './visitors.js';
 import { brought, crew, full, hasArea, jobs, madeBy, managed, postsOf, tablesOf, uncovered, unstaffed } from './staff.js';
 
 export const LOW = 5;
@@ -82,6 +83,8 @@ const undone = (catalog, state) => state.guests.filter((g) => g.state === 'waiti
 export function alerts(catalog, state) {
   const list = [];
   const add = (key, panel, values, tab) => list.push({ key, text: catalog.text(key, values), panel, tab });
+  const unusual = visitorHere(catalog, state);
+  if (unusual) add('visitor_board', 'visitor', { name: unusual.name });
   const short = usedStocks(catalog, state).filter((s) => !onTheWay(state, s));
   const names = (stocks) => new Intl.ListFormat('en-GB').format(stocks.map((s) => catalog.stock[s].name.toLowerCase()));
   const gone = short.filter((s) => state.stock[s] === 0);
@@ -94,7 +97,7 @@ export function alerts(catalog, state) {
   }
   const low = short.filter((s) => state.stock[s] > 0 && state.stock[s] <= LOW && (s !== 'acorns' || state.notesOff || state.hushed.includes('stock') || state.steps > STOCK_STEP));
   if (low.length) add('low', 'pantry', { name: names(low) });
-  if (state.guests.some((g) => late(g) > 1) && available(catalog, state).length) add('slow', null);
+  if (state.guests.some((g) => late(g) > 1 && !isVisitor(catalog, g)) && available(catalog, state).length) add('slow', null);
   if (state.size) {
     const pile = ({ id }) => undone(catalog, state).filter((o) => catalog.recipe(o.recipe).station === id).length;
     const [{ id, name, n }] = catalog.items.filter((i) => i.station === i.id).map((i) => ({ ...i, n: pile(i) })).sort((a, b) => b.n - a.n);
@@ -156,6 +159,8 @@ export function whatNow(catalog, state) {
   if (urgent) return { text: urgent.text, panel: urgent.panel };
   const asking = state.guests.find((g) => g.state === 'seated');
   if (asking) return say('now_greet', { name: asking.name });
+  const unusual = visitorHere(catalog, state);
+  if (unusual && calling(unusual)) return say('now_visitor', { name: unusual.name });
   if (Object.keys(state.tables).length) return say('now_collect');
   const star = state.guests.find((g) => hasStar(catalog, state, g));
   if (star) return say('now_star', { name: star.name });

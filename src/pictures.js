@@ -25,6 +25,9 @@ export function pictureNames(catalog, sprites) {
   return names;
 }
 
+// Of an unusual visitor. Only fetched when one of them is expected.
+export const visitorPictures = ({ id, ball }) => [`${id}_walk`, ...[0, 2, 3].map((dir) => `${id}_sit_${dir}`), ...(ball ? [0, 1, 2].map((n) => `${id}_ball_${n}`) : [])];
+
 export const pictureUrl = (name) => `assets/pixel/${name}.webp`;
 
 // Ingredients come in crates, or as they are.
