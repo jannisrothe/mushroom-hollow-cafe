@@ -23,8 +23,8 @@ const LEAST = 0.13;
 const SHAKE = { coffee_machine: 1, tea_station: 0.5, bread_counter: 0, oven: 0 };
 // Decor on a table where somebody eats.
 const SMALLER = 0.8;
-// The signs on the seats while decorating, from bare to lovely.
-const SIGNS = ['#d9cbb8', '#f1e4cb', '#ffe39a', '#ffc46b', '#ffa9a0'];
+// The signs on the seats while decorating, from bare to lovely: red to green.
+const SIGNS = ['#f0958a', '#f6bd84', '#fbe38f', '#cfe08c', '#8fcb74'];
 // How tall the pangolin is, rolled up and halfway out, as part of the usual height.
 const BALL = [0.74, 0.74, 0.9];
 const WOOD = { dark: '#4a2916', mid: '#7a4526', light: '#b06c3a' };
