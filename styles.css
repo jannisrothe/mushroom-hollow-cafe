@@ -128,8 +128,8 @@ button:disabled { color: #9a8069; background: var(--soft); cursor: default; }
 .party { padding: 10px 14px; background: #f3dc9c; }
 .duties { border: 0; margin: 8px 0 0; padding: 0; display: grid; gap: 6px; }
 .duties legend { font-weight: 700; padding: 0 0 4px; }
-.duties label { display: flex; gap: 8px; align-items: center; cursor: pointer; }
-.duties input { width: 20px; height: 20px; flex: none; accent-color: #5d8a4a; }
+.duties label, .shift { display: flex; gap: 8px; align-items: center; cursor: pointer; }
+.duties input, .shift input { width: 20px; height: 20px; flex: none; accent-color: #5d8a4a; }
 
 /* Pop-ups */
 dialog { margin: auto; padding: 18px 20px 21px; max-width: min(720px, calc(100vw - 26px)); max-height: calc(100dvh - 26px); overflow: hidden; }

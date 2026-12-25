@@ -2,10 +2,11 @@
 import { STEPS, area, cutOff, floors, front, hatches, inside, key, passes, problem, seatPiece, seats, solid, wallRows, within, zoneOf } from './grid.js';
 import { findPath, nearestFree } from './path.js';
 import { TILE, free, sound, usual } from './plan.js';
-import { jobs } from './staff.js';
+import { GREEN } from './pictures.js';
+import { crew, jobs } from './staff.js';
 import { enter } from './state.js';
 
-const KEPT = ['coins', 'placed', 'storeroom', 'upgrades', 'recipes', 'stock', 'owned', 'outfit', 'floor', 'wallpaper', 'tables', 'today', 'did', 'deliveries'];
+const KEPT = ['coins', 'placed', 'storeroom', 'upgrades', 'recipes', 'stock', 'owned', 'outfit', 'uniform', 'floor', 'wallpaper', 'tables', 'today', 'did', 'deliveries'];
 // How much of a new ingredient comes with the recipe that needs it.
 const SUPPLY = 8;
 const yes = (extra) => ({ ok: true, ...extra });
@@ -260,6 +261,10 @@ export function createLayout(catalog, state) {
     dress(id) {
       if (id === null || (state.owned.includes(id) && catalog.item(id).outfit)) state.outfit = id;
     },
+    // What the whole team has on. Nothing means their own cream apron.
+    dressTeam(id) {
+      if ([null, GREEN].includes(id) || (state.owned.includes(id) && catalog.item(id).outfit)) state.uniform = id;
+    },
     move,
     spot: (id, near) => spots(id, near).next().value ?? null,
     // How a new chair has to stand so that somebody can sit on it at a table. Everything else stays as it is.
@@ -388,10 +393,12 @@ export function createLayout(catalog, state) {
     finish() {
       past = [];
       const offered = jobs(catalog, state);
-      for (const h of state.staff) if (!offered.includes(h.job)) h.job = 'serve';
+      for (const h of crew(state)) if (!offered.includes(h.job)) h.job = 'serve';
       const filled = solid(catalog, state.placed);
       for (const person of [state.pip, ...state.guests.filter((g) => g.path.length), ...state.staff, ...(state.courier ? [state.courier] : [])]) {
         // Helpers look round and start again.
+        if (person.away === 'going') person.away = null;
+        else if (person.away) continue;
         if (person.job) Object.assign(person, { path: [], task: null });
         const goal = person.path.at(-1);
         [person.x, person.y] = nearestFree(catalog.room, filled, [person.x, person.y]);

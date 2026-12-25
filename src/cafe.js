@@ -360,7 +360,7 @@ export function createCafe(catalog, state, { random = Math.random } = {}) {
   const staff = createStaff(catalog, state, {
     random,
     does: {
-      find, say, walk, route, lookAt, standAt, unmade, batch, takeOrder, serve, collect,
+      find, say, walk, outside: OUTSIDE, route, lookAt, standAt, unmade, batch, takeOrder, serve, collect,
       hatchFor: (table) => hatches(catalog.room)[floorOf(catalog.room, find(table) ?? { x: 0, y: 0 })].id,
       frontOf: (id) => find(id) && stationSpot(find(id)),
       running, order, soothe, late,
@@ -584,6 +584,7 @@ export function createCafe(catalog, state, { random = Math.random } = {}) {
     // The first round of the morning.
     for (const d of state.deliveries) d.left = Math.min(d.left, 8);
     staff.newDay();
+    staff.arrive();
     quests.morning();
     state.asked = Object.fromEntries(Object.entries(state.asked).map(([id, n]) => [id, Math.floor(n / 2)]).filter(([, n]) => n));
     if (state.size) {

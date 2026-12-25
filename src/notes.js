@@ -5,7 +5,7 @@ import { lacks, level, owning } from './layout.js';
 import { available, onMenu } from './menu.js';
 import { hasStar } from './quests.js';
 import { late } from './reputation.js';
-import { brought, full, hasArea, jobs, madeBy, managed, postsOf, tablesOf, uncovered, unstaffed } from './staff.js';
+import { brought, crew, full, hasArea, jobs, madeBy, managed, postsOf, tablesOf, uncovered, unstaffed } from './staff.js';
 
 export const LOW = 5;
 const ORDER = [['greet', 'order'], ['make', 'make'], ['serve', 'serve'], ['collect', 'collect'], ['stock', 'crate'], ['shop', 'buy'], ['place', 'place']];
@@ -33,7 +33,7 @@ function news(catalog, state) {
   const at = (item) => (item.level ?? 1) <= now && (item.price ?? item.fee) <= state.coins;
   const open = (key) => !state.hushed.includes(key);
   if (!state.size) return open('build') && at(catalog.item('busy_cafe')) ? ['build', 'shop'] : null;
-  if (!state.staff.length && !state.did.hire && open('hire')) return catalog.fees[0] <= state.coins ? ['hire', 'manage'] : null;
+  if (!crew(state).length && !state.did.hire && open('hire')) return catalog.fees[0] <= state.coins ? ['hire', 'manage'] : null;
   if (!owning(catalog, state, 'oven') && open('oven')) return at(catalog.item('oven')) ? ['oven', 'shop'] : null;
   if (now >= 6 && !state.did.menu && open('menu')) return ['menu', 'manage'];
   if (now >= 10 && state.size < 2 && open('grow')) return at(catalog.item('big_building')) ? ['grow', 'shop'] : null;
@@ -108,6 +108,8 @@ export function alerts(catalog, state) {
     if (alone) add(alone > 1 ? 'uncovered' : 'uncovered_one', 'areas', { n: alone });
     const [empty] = unstaffed(catalog, state);
     if (empty) add('no_maker', 'areas', { station: catalog.item(empty).name.toLowerCase() });
+    const missed = !state.closed && state.resting.find((h) => !state.staff.some((s) => s.job === h.job));
+    if (missed) add('job_empty', 'team', { job: catalog.text(`job_${missed.job}`).toLowerCase() });
     const lost = state.staff.find((h) => h.posts.length && !postsOf(catalog, state, h).length);
     if (lost) add('posts_gone', 'areas', { name: catalog.helper(lost.id).name });
     const bare = state.staff.find((h) => hasArea(h) && h.tables.length && !tablesOf(catalog, state, h).length);
@@ -121,11 +123,11 @@ export function alerts(catalog, state) {
   }
   if (state.size) {
     const shut = state.others.find((c) => c.closed && !managed(c));
-    const lacking = state.others.find((c) => managed(c) && !jobs(catalog, { ...c, size: state.size, storeroom: {} }).every((job) => ['manage', 'off'].includes(job) || c.staff.some((h) => h.job === job)));
+    const lacking = state.others.find((c) => managed(c) && !jobs(catalog, { ...c, size: state.size, storeroom: {} }).every((job) => job === 'manage' || c.staff.some((h) => h.job === job)));
     if (shut) add('other_alone', 'travel', { place: catalog.place(shut.place).name });
     else if (lacking) add('other_short', 'travel', { place: catalog.place(lacking.place).name });
     if (state.last && !state.last.seen && state.last.wages > state.last.earned) add('wages_high', 'books');
-    const bored = !state.closed && !state.closing && available(catalog, state).length && state.staff.find((h) => !['off', 'manage'].includes(h.job) && h.idle > 90);
+    const bored = !state.closed && !state.closing && available(catalog, state).length && state.staff.find((h) => h.job !== 'manage' && h.idle > 90);
     if (bored) add('bored', 'team', { name: catalog.helper(bored.id).name });
   }
   // The door always keeps its place: on a small screen this is the only button for it.

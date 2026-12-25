@@ -29,6 +29,8 @@ export function newState(catalog) {
     closing: false,
     size: 0,
     staff: [],
+    // Helpers who have a day off, or come back from one tomorrow.
+    resting: [],
     ready: [],
     off: [],
     prices: {},
@@ -57,6 +59,8 @@ export function newState(catalog) {
     // The special guest who comes today and when, the day of the last visit, and how often each liked it.
     visit: { who: null, at: 0, last: 0, met: {} },
     outfit: null,
+    // What the whole team wears. null: their own cream apron and cap.
+    uniform: null,
     // What the manager looks after, when there is one.
     managing: { stock: true, move: true, guests: true, hire: true, train: true, door: false },
     placed: start.placed.map(([item, px, py, dir], i) => ({ id: i + 1, item, x: px, y: py, dir, on: null })),

@@ -4,9 +4,9 @@ import { EVENINGS, endingOf, hearts, past } from './evenings.js';
 import { feastOf, feastsOpen, resting } from './feasts.js';
 import { level } from './layout.js';
 import { newsOf, priceLevel, priceOf } from './menu.js';
-import { dressHelper, pictureUrl } from './pictures.js';
+import { helperFace, pictureUrl } from './pictures.js';
 import { stars } from './reputation.js';
-import { TRAINING, hasArea, hasPlace, perks, postsOf, tablesOf, wageOf } from './staff.js';
+import { TRAINING, crew, hasArea, hasPlace, perks, postsOf, tablesOf, wageOf } from './staff.js';
 
 const MENU_LEVEL = 6;
 const PRICES = ['low', 'fair', 'high'];
@@ -36,13 +36,15 @@ export function createManage({ catalog, state, cafe, audio, changed, art, open, 
   const jobName = (job) => text(`job_${job}`);
 
   function face(id) {
-    dressHelper(catalog, art, id);
-    const image = art[`${id}_walk_0`];
+    const image = helperFace(catalog, art, id, state.uniform);
     const canvas = el('canvas', { width: 128, height: 128 });
     const c = canvas.getContext('2d');
     c.imageSmoothingEnabled = false;
     const w = image.width / 4;
-    c.drawImage(image, w, 0, w, w, 0, 0, 128, 128);
+    // Down to the chin, however tall the hat is.
+    const down = w + (image.height * image.headroom) / (1 + image.headroom);
+    const wide = (128 * w) / down;
+    c.drawImage(image, w, 0, w, down, 64 - wide / 2, 0, wide, 128);
     return canvas;
   }
 
@@ -75,7 +77,6 @@ export function createManage({ catalog, state, cafe, audio, changed, art, open, 
 
   // What somebody is like now, and after the next training.
   function skills(h) {
-    if (h.job === 'off') return [];
     const line = (n) => {
       const { quick, walk, good, tip, carries, seats } = perks(catalog, state, h, n);
       return text(`perks_${h.job === 'drinks' ? 'kitchen' : h.job}${n > 1 ? '' : '_first'}`, { quick, walk, good, tip, carries, seats });
@@ -83,8 +84,23 @@ export function createManage({ catalog, state, cafe, audio, changed, art, open, 
     return [text('perks_now', { list: line(h.skill) }), ...(TRAINING[h.skill - 1] ? [text('perks_next', { n: h.skill + 1, wage: perks(catalog, state, h, h.skill + 1).wage, list: line(h.skill + 1) })] : [])].map((textContent) => el('p', { className: 'perks', textContent }));
   }
 
+  // Whether somebody works. While the café is closed this is about tomorrow.
+  const shift = (id, on) => act(() => cafe.team.setShift(id, on), `[data-id=shift-${id}]`);
+  function shiftOf(h) {
+    const away = state.resting.includes(h);
+    const box = el('input', { type: 'checkbox', checked: !h.off, onchange: () => shift(h.id, box.checked) });
+    box.dataset.id = `shift-${h.id}`;
+    return el('label', { className: 'shift' }, box, text(h.off ? (away ? 'shift_off' : 'shift_leaving') : away ? 'shift_back' : 'shift_on'));
+  }
+  // Who comes in tomorrow, all at a glance.
+  const tomorrow = () => el('fieldset', { className: 'duties' }, el('legend', { textContent: text('shift_title') }), el('p', { textContent: text('shift_help') }), ...crew(state).map((h) => {
+    const box = el('input', { type: 'checkbox', checked: !h.off, onchange: () => act(() => cafe.team.setShift(h.id, box.checked), `[data-id=tomorrow-${h.id}]`) });
+    box.dataset.id = `tomorrow-${h.id}`;
+    return el('label', {}, box, `${catalog.helper(h.id).name} · ${jobName(h.job)}`);
+  }));
+
   function team() {
-    const mine = state.staff.map((h) => {
+    const mine = crew(state).map((h) => {
       const who = catalog.helper(h.id);
       const cost = TRAINING[h.skill - 1];
       const train = button(cost ? text('train', { n: cost }) : text('trained'), () => act(() => short(cost, cafe.team.train(h.id)), `[data-id=${TRAINING[h.skill] ? 'train' : 'job'}-${h.id}]`), cost && state.coins >= cost ? 'green' : '');
@@ -92,8 +108,8 @@ export function createManage({ catalog, state, cafe, audio, changed, art, open, 
       train.dataset.id = `train-${h.id}`;
       return el('div', { className: 'item helper' }, face(h.id), el('div', {},
         el('h3', { textContent: `${who.name} · ${text('skill', { n: h.skill })}` }),
-        el('p', { textContent: `${text('favourite', { job: jobName(h.best).toLowerCase() })} ${text('wage', { n: cafe.team.wage(h.id) })}` }), ...skills(h),
-        choice(text('job_of', { name: who.name }), cafe.team.jobs().map((j) => [j, jobName(j)]), h.job, (job) => act(() => cafe.team.setJob(h.id, job), `[data-id=job-${h.id}]`), `job-${h.id}`), ...(hasPlace(h) ? [button(placeOf(h), () => { close(); areas(h.id); }, 'small')] : []), ...(h.job === 'manage' ? [duties(who.name)] : [])), train);
+        el('p', { textContent: `${text('favourite', { job: jobName(h.best).toLowerCase() })} ${text('wage', { n: cafe.team.wage(h.id) })}` }), shiftOf(h), ...skills(h),
+        choice(text('job_of', { name: who.name }), cafe.team.jobs().map((j) => [j, jobName(j)]), h.job, (job) => act(() => cafe.team.setJob(h.id, job), `[data-id=job-${h.id}]`), `job-${h.id}`), ...(hasPlace(h) && !state.resting.includes(h) ? [button(placeOf(h), () => { close(); areas(h.id); }, 'small')] : []), ...(h.job === 'manage' ? [duties(who.name)] : [])), train);
     });
     const fee = cafe.team.fee();
     const roles = cafe.team.applicants().map(({ job, id }) => {
@@ -102,7 +118,7 @@ export function createManage({ catalog, state, cafe, audio, changed, art, open, 
       hire.dataset.id = `hire-${job}`;
       return el('div', { className: 'item helper' }, face(id), el('div', {}, el('h3', { textContent: `${who.name} · ${jobName(job)}` }), el('p', { textContent: `${who.text} ${text(`role_${job}`)} ${text('wage', { n: wageOf(catalog, { skill: 1, job }) })}` })), hire);
     });
-    return [el('p', { textContent: text(state.staff.length ? 'team_help' : 'team_empty') }), ...mine,
+    return [el('p', { textContent: text(crew(state).length ? 'team_help' : 'team_empty') }), ...(state.closed && crew(state).length ? [tomorrow()] : []), ...mine,
       el('h3', { textContent: text('hire_title') }), ...roles];
   }
 

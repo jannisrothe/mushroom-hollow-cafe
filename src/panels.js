@@ -3,11 +3,11 @@ import { el } from './dom.js';
 import { costOf, lacks, level, mostOf, owned } from './layout.js';
 import { askedFor, createManage, nameOf } from './manage.js';
 import { createPlan } from './plan-panel.js';
-import { pictureUrl, stockUrl } from './pictures.js';
+import { GREEN, helperFace, pictureUrl, stockUrl } from './pictures.js';
 import { nextEvening } from './evenings.js';
 import { notebook } from './quests.js';
 import { stars } from './reputation.js';
-import { managed } from './staff.js';
+import { crew, managed } from './staff.js';
 
 const $ = (s) => document.querySelector(s);
 const GROUPS = ['tables', 'seats', 'equipment', 'recipes', 'plants', 'rooms', 'decor', 'outfits', 'buildings'];
@@ -50,9 +50,8 @@ export function createPanels(game) {
     (focus && body.querySelector(focus))?.focus({ preventScroll: true });
   }
 
-  // Pip from the front, dressed.
-  function inOutfit(id) {
-    const image = game.pipIn(id);
+  // Pip from the front, dressed, or somebody else.
+  function inOutfit(id, image = game.pipIn(id)) {
     const canvas = el('canvas', { width: 128, height: 128 });
     const c = canvas.getContext('2d');
     c.imageSmoothingEnabled = false;
@@ -165,22 +164,38 @@ export function createPanels(game) {
   }
 
   // ---------- wardrobe ----------
-  function wardrobe() {
-    const mine = [null, ...state.owned.filter((id) => catalog.item(id).outfit)];
-    const rows = mine.map((id) => {
-      const on = state.outfit === id;
-      const wearIt = button(text(on ? 'wearing' : 'wear'), () => {
-        layout.dress(id);
-        game.wear();
+  // whose: pip, or team for everybody who works here. Both choose from the same outfits.
+  function wardrobe(whose = 'pip') {
+    const mine = state.owned.filter((id) => catalog.item(id).outfit);
+    const [first] = crew(state);
+    const team = whose === 'team' && first;
+    const nameOfOutfit = (id) => (id === null && team ? text('cream_apron') : [null, GREEN].includes(id) ? text('green_apron') : catalog.item(id).name);
+    const rows = (team ? [null, GREEN, ...mine] : [null, ...mine]).map((id) => {
+      const on = (team ? state.uniform : state.outfit) === id;
+      const wearIt = button(text(on ? (team ? 'team_wearing' : 'wearing') : team ? 'team_wear' : 'wear'), () => {
+        if (team) layout.dressTeam(id);
+        else {
+          layout.dress(id);
+          game.wear();
+        }
         audio.play('end');
         game.changed();
-        redraw(wardrobe, `[data-id=${id ?? 'green_apron'}]`);
+        redraw(() => wardrobe(whose), `[data-id=${id ?? 'own'}]`);
       }, on ? '' : 'green');
       wearIt.disabled = on;
-      wearIt.dataset.id = id ?? 'green_apron';
-      return el('div', { className: 'item' }, inOutfit(id), el('h3', { textContent: id ? catalog.item(id).name : text('green_apron') }), wearIt);
+      wearIt.dataset.id = id ?? 'own';
+      return el('div', { className: 'item' }, team ? inOutfit(id, helperFace(catalog, game.art, first.id, id)) : inOutfit(id), el('h3', { textContent: nameOfOutfit(id) }), wearIt);
     });
-    if (mine.length === 1) rows.push(el('p', { textContent: text('wardrobe_empty') }));
+    if (first) rows.unshift(el('div', { className: 'tabs', role: 'tablist' }, ...['pip', 'team'].map((who) => {
+      const b = button(text(`wardrobe_${who}`), () => {
+        audio.play('tap');
+        redraw(() => wardrobe(who), '[aria-selected=true]', true);
+      });
+      b.role = 'tab';
+      b.ariaSelected = String(who === whose);
+      return b;
+    })));
+    if (!mine.length) rows.push(el('p', { textContent: text('wardrobe_empty') }));
     rows.push(button(text('shop'), () => { tab = 'outfits'; shop(); }));
     open(text('wardrobe_title'), rows);
   }
@@ -263,7 +278,7 @@ export function createPanels(game) {
     open(text('level_up', { n }), nodes, { card: true });
   }
   function closing(summary) {
-    const facts = [['served', summary.served], ['earned', summary.earned], ['spent', summary.spent], ...(state.staff.length ? [['wages', summary.wages]] : []), ['reputation', `${stars(state.mood)} / 5`]].flatMap(([key, n]) => [el('span', { textContent: text(key) }), el('b', { textContent: n })]);
+    const facts = [['served', summary.served], ['earned', summary.earned], ['spent', summary.spent], ...(crew(state).length ? [['wages', summary.wages]] : []), ['reputation', `${stars(state.mood)} / 5`]].flatMap(([key, n]) => [el('span', { textContent: text(key) }), el('b', { textContent: n })]);
     audio.play('end', 0.9);
     const { feast } = summary;
     const party = feast && el('p', { className: 'party', textContent: text(feast.prize ? 'feast_done_prize' : feast.done ? 'feast_done' : 'feast_quiet', { name: catalog.festivals.find((f) => f.id === feast.id).name, n: feast.reward, prize: feast.prize && catalog.item(feast.prize).name.toLowerCase() }) });
@@ -273,6 +288,7 @@ export function createPanels(game) {
       ...(guest ? [button(text('sit_with', guest), () => { close(); game.evening(); }, 'honey')] : []),
       button(text('shop'), () => { close(); shop(); }),
       button(text('decorate'), () => { close(); game.decorate(); }, 'green'),
+      ...(crew(state).length ? [button(text('shift_title'), () => { close(); manage('team'); })] : []),
       button(text('next_day'), () => { close(); game.openUp(); }, 'red'),
       file,
       button(text('back'), close))], { card: true });

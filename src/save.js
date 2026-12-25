@@ -5,8 +5,9 @@ import { unpackQuests } from './quests.js';
 import { cutOff, inside, problem, solid } from './grid.js';
 import { nearestFree } from './path.js';
 import { local } from './places.js';
-import { MAKERS, jobs, restaff, toTeam } from './staff.js';
+import { MAKERS, crew, jobs, restaff, toTeam } from './staff.js';
 import { owning } from './layout.js';
+import { GREEN } from './pictures.js';
 import { newState } from './state.js';
 
 const KEY = 'mushroom-hollow';
@@ -39,7 +40,8 @@ function tidy(catalog, all, saved) {
   if (special) all.visit.who = special.who;
   // What is being carried in comes again after the reload.
   if (Object.keys(saved.courier?.crates ?? {}).length) saved.deliveries.unshift({ left: 0, crates: saved.courier.crates });
-  Object.assign(saved, { courier: null, guests: [], tables: {}, ready: [], staff: saved.staff.map(({ id, job, best, skill, worked, tables, rest, posts }) => ({ id, job, best, skill, worked, tables, rest, posts })) });
+  const plain = ({ id, job, best, skill, worked, tables, rest, posts, off }) => ({ id, job, best, skill, worked, tables, rest, posts, off });
+  Object.assign(saved, { courier: null, guests: [], tables: {}, ready: [], staff: saved.staff.map(plain), resting: saved.resting.map(plain) });
   saved.pip = { x: Math.round(saved.pip.x), y: Math.round(saved.pip.y), dir: saved.pip.dir, path: [], tray: [] };
 }
 
@@ -137,6 +139,7 @@ function unpack(all, raw, before = []) {
     recipes: [...new Set([...fresh.recipes, ...raw.recipes.filter((id) => catalog.recipes.some((r) => r.id === id))])],
     fresh: raw.fresh.filter((g) => ['team', 'menu', 'books', 'feasts'].includes(g) || catalog.items.some((i) => i.group === g)),
     outfit: raw.owned.includes(raw.outfit) && known(raw.outfit)?.outfit ? raw.outfit : null,
+    uniform: raw.uniform === GREEN || (raw.owned.includes(raw.uniform) && known(raw.uniform)?.outfit) ? raw.uniform : null,
     managing: Object.fromEntries(Object.entries(fresh.managing).map(([k, on]) => [k, // Training used to be off until somebody asked for it.
       typeof raw.managing?.[k] === 'boolean' && (k !== 'train' || 'hire' in raw.managing) ? raw.managing[k] : on])),
     floor: look('floor'),
@@ -177,13 +180,15 @@ function unpack(all, raw, before = []) {
   const many = (job) => state.placed.filter((p) => catalog.item(p.item).team === job).length;
   const teams = MAKERS.filter((job) => jobs(catalog, state).includes(job)).sort((a, b) => many(b) - many(a));
   const team = (job) => (together && job === 'kitchen' && teams.length ? teams[cooks++ % teams.length] : toTeam(catalog, job));
-  const helpers = Array.isArray(raw.staff) && size ? raw.staff.filter((h) => (catalog.helpers.some((x) => x.id === h?.id) || /^more_\d{1,6}$/.test(h?.id)) && !before.some((c) => c.staff.some((x) => x.id === h.id))) : [];
+  // Whoever comes back tomorrow is not here yet. A day off used to be a job.
+  const everybody = [...(Array.isArray(raw.staff) ? raw.staff.map((h) => ({ ...h, off: h?.off === true || h?.job === 'off' })) : []), ...(Array.isArray(raw.resting) ? raw.resting.map((h) => ({ ...h, resting: true })) : [])];
+  const helpers = size ? everybody.filter((h) => (catalog.helpers.some((x) => x.id === h?.id) || /^more_\d{1,6}$/.test(h?.id)) && !before.some((c) => crew(c).some((x) => x.id === h.id))) : [];
   restaff(catalog, state, helpers.filter((h, i) => helpers.findIndex((x) => x.id === h.id) === i)
-    .map(({ id, job, best, skill, worked, tables, area, rest, posts }) => {
-      const does = team(job);
+    .map(({ id, job, best, skill, worked, tables, area, rest, posts, off, resting }) => {
+      const does = team(job === 'off' ? best : job);
       // Whoever liked the shared kitchen likes what they do now.
       const likes = together && best === 'kitchen' ? (['drinks', 'kitchen'].includes(does) ? does : catalog.helper(id).best) : toTeam(catalog, best) ?? catalog.helper(id).best;
-      return { id, tables, area, rest, posts, best: likes, worked: worked === true, job: jobs(catalog, state).includes(does) ? does : 'serve', skill: [1, 2, 3].includes(skill) ? skill : 1 };
+      return { id, tables, area, rest, posts, off, resting, best: likes, worked: worked === true, job: jobs(catalog, state).includes(does) ? does : 'serve', skill: [1, 2, 3].includes(skill) ? skill : 1 };
     }));
   state.pip.dir = [0, 1, 2, 3].includes(dir) ? dir : 0;
   const cafes = [state];

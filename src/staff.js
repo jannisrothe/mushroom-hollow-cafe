@@ -3,6 +3,9 @@ import { STEPS, area, floorOf, hatches, indoors, inside, isHatch, key, kitchenAt
 import { nearestFree } from './path.js';
 import { late } from './reputation.js';
 
+// A day off costs this part of the wage. In the morning they come in one after the other, all within so many seconds.
+const HALF = 0.5;
+const [APART, WITHIN] = [0.6, 6];
 // Calm steps. Good rounds make up for it, see serve().
 const SPEED = 106 / 24;
 const MAKE = 11;
@@ -74,10 +77,10 @@ export const workers = (catalog, piece) => catalog.item(piece.item).workers ?? 1
 export const MAKERS = ['drinks', 'kitchen'];
 export const jobs = (catalog, state) => {
   const has = (team) => stationsOf(catalog, state, team).length || Object.keys(state.storeroom).some((id) => catalog.item(id).team === team);
-  return ['serve', ...MAKERS.filter(has), ...(state.size > 1 ? ['manage'] : []), 'off'];
+  return ['serve', ...MAKERS.filter(has), ...(state.size > 1 ? ['manage'] : [])];
 };
 // Everybody used to have one station, and tidying was a job of its own.
-export const toTeam = (catalog, job) => (job === 'tidy' ? 'serve' : ['serve', ...MAKERS, 'manage', 'off'].includes(job) ? job : catalog.items.find((i) => i.id === job)?.team ?? null);
+export const toTeam = (catalog, job) => (job === 'tidy' ? 'serve' : ['serve', ...MAKERS, 'manage'].includes(job) ? job : catalog.items.find((i) => i.id === job)?.team ?? null);
 // As many helpers as the team has places with something to do. waiting: every order still to be made.
 export function full(catalog, state, station, waiting) {
   const { team } = catalog.item(station);
@@ -89,10 +92,15 @@ export function full(catalog, state, station, waiting) {
 export const trays = (state) => TRAYS.filter((id) => state.upgrades.includes(id)).length;
 export const wageOf = (catalog, h) => catalog.wage + RAISE * (h.skill - 1) + (h.job === 'manage' ? MANAGES : 0);
 export const managed = (state) => state.staff.some((h) => h.job === 'manage');
+// Everybody who belongs to the café. state.staff are those on shift, state.resting those with a day off.
+export const crew = (state) => [...state.staff, ...state.resting];
+const hasManager = (state) => crew(state).some((h) => h.job === 'manage');
+// On the way in or out, or at home. Only the last can't be seen.
+export const absent = (h) => h.away === 'home' || (h.away === 'coming' && h.wait > 0);
 // Good worktops and pans make everybody in the kitchen quicker.
 const heat = (catalog, state) => state.upgrades.reduce((sum, id) => sum + (catalog.item(id).quick ?? 0), 1);
 
-const atWork = (id, job, best, skill, [x, y], worked = false, tables = [], rest = null, posts = []) => ({ id, job, best, skill, worked, tables, rest, posts, since: 0, x, y, dir: 0, path: [], tray: [], task: null, left: 0, think: 0, idle: 0, moving: false });
+const atWork = (id, job, best, skill, [x, y], worked = false, tables = [], rest = null, posts = []) => ({ id, job, best, skill, worked, tables, rest, posts, off: false, away: null, wait: 0, since: 0, x, y, dir: 0, path: [], tray: [], task: null, left: 0, think: 0, idle: 0, moving: false });
 
 // Where somebody with nothing to do waits.
 function home(catalog, state, h) {
@@ -250,18 +258,23 @@ export function brought(catalog, state, { guest }) {
 }
 
 export function restaff(catalog, state, list) {
-  state.staff = [];
-  for (const { id, job, best, skill, worked, tables, area: square, rest, posts } of list) {
+  Object.assign(state, { staff: [], resting: [] });
+  for (const { id, job, best, skill, worked, tables, area: square, rest, posts, off, resting } of list) {
     const own = Array.isArray(posts) ? stationsOf(catalog, state, job).map((p) => p.id).filter((p) => posts.includes(p)) : [];
     state.staff.push(atWork(id, job, best, skill, [0, 0], worked, toTables(catalog, state, tables, square), toRest(catalog, rest), own));
     const h = state.staff.at(-1);
     [h.x, h.y] = home(catalog, state, h);
+    h.off = off === true;
+    // At night only the manager is there, and nobody on a day off.
+    if (!h.off && !resting && (!state.closed || h.job === 'manage')) continue;
+    h.away = 'home';
+    if (h.off || (resting && !state.closed)) state.resting.push(state.staff.pop());
   }
 }
 
 // does: what the café lets a helper do (see cafe.js).
 export function createStaff(catalog, state, { random, does }) {
-  const find = (id) => state.staff.find((h) => h.id === id);
+  const find = (id) => crew(state).find((h) => h.id === id);
   const taken = (kind, what) => state.staff.some((h) => h.task?.kind === kind && Object.entries(what).every(([k, v]) => h.task[k] === v));
   const pace = (h) => PACE[h.skill - 1] * (h.best === h.job ? FAVOURITE : 1);
   const guest = (id) => state.guests.find((g) => g.id === id);
@@ -278,9 +291,9 @@ export function createStaff(catalog, state, { random, does }) {
   // One hedgehog for every job, each somebody else. Whoever is made for a job applies for it,
   // and when all of those work here already, somebody from the longest queue does.
   function applicants() {
-    const open = jobs(catalog, state).filter((j) => j !== 'off' && !(j === 'manage' && managed(state)));
+    const open = jobs(catalog, state).filter((j) => !(j === 'manage' && hasManager(state)));
     // Nobody works in two cafés.
-    const names = new Set((state.cafes ?? [state]).flatMap((c) => c.staff.map((h) => h.id)));
+    const names = new Set((state.cafes ?? [state]).flatMap((c) => crew(c).map((h) => h.id)));
     const hired = (id) => names.has(id);
     const free = catalog.helpers.filter((h) => !hired(h.id));
     for (let n = 0; free.length < open.length; n++) if (!hired(`more_${n}`)) free.push(catalog.helper(`more_${n}`));
@@ -319,6 +332,7 @@ export function createStaff(catalog, state, { random, does }) {
   }
   // Whether it is worth standing there a little longer.
   function stays(h, { at, dishes, stood = 0 }) {
+    if (h.off) return false;
     const whose = new Set([...h.tray, ...dishes].map((d) => d.guest));
     if (dishes.length >= room(h) || [...whose].some((id) => guest(id) && late(guest(id)))) return false;
     // Not while somebody would like to order and nobody else has time for them.
@@ -403,7 +417,8 @@ export function createStaff(catalog, state, { random, does }) {
   }
 
   function next(h) {
-    if (h.job === 'serve') return serve(h);
+    // Before a day off only what is in their hands already.
+    if (h.job === 'serve' && !h.off) return serve(h);
     // What is made in a kitchen goes out through its hatch.
     const out = MAKERS.includes(h.job) && h.tray.length ? handIn(h) : null;
     if (out) return { kind: 'pass', at: out.pass.id, to: hatchSpot(h, out), dir: out.dir, face: out.pass.id, time: 0.4 };
@@ -411,8 +426,8 @@ export function createStaff(catalog, state, { random, does }) {
     const carried = h.tray.map((d) => guest(d.guest)).find((g) => g?.state === 'waiting');
     if (carried) return { kind: 'bring', guest: carried.id, to: does.standAt({ id: carried.table, seat: carried.seat }), face: carried.table, time: 0.4 };
     h.tray = [];
-    if (h.job === 'manage') return manage(h);
-    return h.job === 'off' ? null : make(h);
+    if (h.off) return null;
+    return h.job === 'manage' ? manage(h) : make(h);
   }
 
   // How far a finished dish has to be carried. From a kitchen it only counts to the hatch on that floor.
@@ -471,20 +486,20 @@ export function createStaff(catalog, state, { random, does }) {
   function transfer() {
     const [job, n] = Object.entries(piles()).sort((a, b) => b[1] - a[1])[0];
     const size = (team) => state.staff.filter((h) => h.job === team).length;
-    const free = state.staff.filter((h) => !['manage', 'off', job].includes(h.job) && !h.task && h.idle > 4 && h.since > SETTLE && size(h.job) > 1 && !placedBy(h)
+    const free = state.staff.filter((h) => !['manage', job].includes(h.job) && !h.off && !h.away && !h.task && h.idle > 4 && h.since > SETTLE && size(h.job) > 1 && !placedBy(h)
       && (h.job !== 'serve' || !uncovered(catalog, { ...state, staff: state.staff.filter((s) => s !== h) }).length));
     return n >= PILE && free.length ? { who: (free.find((h) => h.best === job) ?? free[0]).id, job } : null;
   }
   // Somebody new, when a pile stays although nobody is free, and the café can pay for it.
   function recruit() {
     const [job, n] = Object.entries(piles()).sort((a, b) => b[1] - a[1])[0];
-    const wages = state.staff.filter((h) => h.job !== 'off').reduce((sum, h) => sum + wageOf(catalog, h), catalog.wage);
+    const wages = state.staff.reduce((sum, h) => sum + wageOf(catalog, h), catalog.wage + state.resting.reduce((sum, h) => sum + wageOf(catalog, h) * HALF, 0));
     const team = state.staff.filter((h) => h.job === job);
     // Everybody has something to do, nobody has only just come, and there are seats enough for one more server.
     const settled = team.every((h) => h.task && h.since >= SETTLE) && (job !== 'serve' || team.length < seats(catalog, state.placed).length / SEATS);
     return n >= CROWD && settled && fee() + ASIDE <= state.coins && wages <= Math.max(state.last?.earned ?? 0, state.today.earned) * PAYROLL ? job : null;
   }
-  const trainee = () => state.staff.filter((h) => h.job !== 'off' && TRAINING[h.skill - 1] * PLENTY + ASIDE <= state.coins).sort((a, b) => a.skill - b.skill)[0];
+  const trainee = () => state.staff.filter((h) => TRAINING[h.skill - 1] * PLENTY + ASIDE <= state.coins).sort((a, b) => a.skill - b.skill)[0];
   const near = (h, who, task) => ({ ...task, who, to: nearestFree(catalog.room, solid(catalog, state.placed), [Math.round(find(who).x) + (h.id === who ? 0 : 2), Math.round(find(who).y)]), time: 2 });
 
   function manage(h) {
@@ -572,9 +587,35 @@ export function createStaff(catalog, state, { random, does }) {
     if (['order', 'bring'].includes(kind) && state.tables[here]) does.collect(here, h);
   }
 
+  // The manager looks after things while the café is closed.
+  const atNight = (h) => state.closed && h.job !== 'manage';
+  // Out through the door, for the night or for a day off.
+  function goHome(h) {
+    const { door } = catalog.room;
+    does.route(h, [door.x, door.y + 1]);
+    h.path.push(does.outside);
+    h.away = 'going';
+  }
+  function gone(h) {
+    Object.assign(h, { away: 'home', path: [], tray: [], moving: false });
+    if (!h.off) return;
+    state.staff = state.staff.filter((s) => s !== h);
+    state.resting.push(h);
+  }
+  // On the way in or out. Nobody has time for anything else then.
+  function pass(h, dt) {
+    if (h.away === 'home' || (h.wait -= dt) > 0) return;
+    h.moving = true;
+    does.walk(h, SPEED * (1 + (h.skill - 1) * STRIDE) * dt);
+    if (h.path.length) return;
+    if (h.away === 'going') return gone(h);
+    Object.assign(h, { away: null, moving: false, think: 0 });
+  }
+
   function step(h, dt) {
-    // Whoever had a job at any time today is paid for the day.
-    if (!state.closed && h.job !== 'off') h.worked = true;
+    // Whoever was here at any time today is paid for the day.
+    if (h.away) return pass(h, dt);
+    if (!state.closed) h.worked = true;
     h.since += dt;
     h.moving = h.path.length > 0;
     // On the way to something. Whoever only goes back to their place looks round as they walk.
@@ -613,6 +654,7 @@ export function createStaff(catalog, state, { random, does }) {
       h.left = h.task.time;
       return does.route(h, h.task.to);
     }
+    if (h.off || atNight(h)) return goHome(h);
     h.idle += THINK;
     if (h.moving) return on();
     const to = home(catalog, state, h);
@@ -634,21 +676,54 @@ export function createStaff(catalog, state, { random, does }) {
 
   function setJob(id, job) {
     const h = find(id);
-    if (h.job === job || (job === 'manage' && managed(state))) return;
-    Object.assign(h, { job, posts: [], task: null, path: [], think: 0, idle: 0, since: 0 });
+    if (h.job === job || (job === 'manage' && hasManager(state))) return;
+    Object.assign(h, { job, posts: [], since: 0 });
+    if (h.away) return;
+    Object.assign(h, { task: null, path: [], think: 0, idle: 0 });
     // Between two cells nobody can find the way.
     [h.x, h.y] = nearestFree(catalog.room, solid(catalog, state.placed), [h.x, h.y]);
   }
 
   // On a cell again, to go on from there.
   function settle(h) {
+    if (h.away) return;
     [h.x, h.y] = nearestFree(catalog.room, solid(catalog, state.placed), [h.x, h.y]);
     h.path = [];
     if (h.task) does.route(h, h.task.to);
   }
 
+  // on: whether somebody works. Off, they finish what they hold and leave. On again, they come the next morning.
+  function setShift(id, on) {
+    const h = find(id);
+    h.off = !on;
+    if (state.resting.includes(h)) {
+      if (!on || !state.closed) return;
+      state.resting = state.resting.filter((s) => s !== h);
+      state.staff.push(h);
+    } else if (on) {
+      if (h.away !== 'going' || state.closed) return;
+      // Nearly out already, so back in through the door.
+      const { door } = catalog.room;
+      if (h.path.length < 2) return Object.assign(h, { away: 'coming', path: [[door.x, door.y + 1]] });
+      h.away = null;
+      settle(h);
+    } else if (state.closed || absent(h)) gone(h);
+    // What they had not begun is for the others.
+    else if (h.task && h.path.length && !['bring', 'pass'].includes(h.task.kind)) Object.assign(h, { task: null, path: [], think: 0 });
+  }
+  // A new day: everybody on shift comes in through the door.
+  function arrive() {
+    for (const h of state.staff.filter((s) => s.off)) gone(h);
+    const back = state.resting.filter((h) => !h.off);
+    state.resting = state.resting.filter((h) => h.off);
+    state.staff.push(...back);
+    const { door } = catalog.room;
+    const [x, y] = does.outside;
+    for (const [i, h] of state.staff.filter((s) => s.away || s.job !== 'manage').entries()) Object.assign(h, { away: 'coming', wait: (i + 1) * Math.min(APART, WITHIN / state.staff.length), x, y, dir: 3, path: [[door.x, door.y + 1]], task: null, tray: [], idle: 0 });
+  }
+
   // The first ones cost more and more, after that the price stays.
-  const fee = () => catalog.fees[Math.min(state.staff.length, catalog.fees.length - 1)];
+  const fee = () => catalog.fees[Math.min(crew(state).length, catalog.fees.length - 1)];
   // Somebody new for a job, which they will always like best.
   function hire(job) {
     if (!state.size) return no('needs_building');
@@ -667,16 +742,18 @@ export function createStaff(catalog, state, { random, does }) {
   return {
     jobs: () => jobs(catalog, state),
     wage: (id) => wageOf(catalog, find(id)),
-    wages: () => Math.round(state.staff.reduce((sum, h) => sum + (h.worked ? wageOf(catalog, h) : 0), 0) * Math.max(1, state.clock / SHIFT)),
+    // Half of it for a day off, however long the day is.
+    wages: () => Math.round(crew(state).reduce((sum, h) => sum + (h.worked ? wageOf(catalog, h) : 0), 0) * Math.max(1, state.clock / SHIFT)
+      + state.resting.reduce((sum, h) => sum + (h.worked || state.closed ? 0 : wageOf(catalog, h) * HALF), 0)),
     step(dt) {
-      for (const h of state.staff) step(h, dt);
+      for (const h of [...state.staff]) step(h, dt);
     },
     // Everybody puts down what they are doing.
     stop() {
-      for (const h of state.staff) Object.assign(h, { path: [], task: null, tray: [], idle: 0 });
+      for (const h of state.staff) Object.assign(h, { path: [], task: null, tray: [], idle: 0, away: h.away === 'home' ? 'home' : null });
     },
     newDay() {
-      for (const h of state.staff) Object.assign(h, { worked: false, idle: 0 });
+      for (const h of crew(state)) Object.assign(h, { worked: false, idle: 0 });
     },
     carries: (id) => carries(find(id)),
     // Which tables a server looks after, none for all of them.
@@ -710,5 +787,7 @@ export function createStaff(catalog, state, { random, does }) {
     hire,
     train,
     setJob,
+    setShift,
+    arrive,
   };
 }

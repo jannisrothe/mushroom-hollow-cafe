@@ -6,7 +6,7 @@ import { TILE } from './plan.js';
 import { createWardrobe } from './looks.js';
 import { dressHelper, pieceDirs } from './pictures.js';
 import { late } from './reputation.js';
-import { MAKERS, hasPlace, tablesOf, workers } from './staff.js';
+import { MAKERS, absent, hasPlace, tablesOf, workers } from './staff.js';
 
 const WALL = 150;
 const LEFT = -84;
@@ -18,6 +18,8 @@ const TALL = 2900;
 const LEAST = 0.13;
 // How far a station trembles while it is in use.
 const SHAKE = { coffee_machine: 1, tea_station: 0.5, bread_counter: 0, oven: 0 };
+// Decor on a table where somebody eats.
+const SMALLER = 0.8;
 const WOOD = { dark: '#4a2916', mid: '#7a4526', light: '#b06c3a' };
 
 const bottomOf = (catalog, piece) => {
@@ -62,7 +64,7 @@ export function drawOrder(catalog, state) {
     const nth = state.ready.slice(0, i).filter((x) => x.at === r.at).length;
     add(isHatch(r.at) ? (byId.get(r.at).y + 1) * CELL - 0.3 : bottomOf(catalog, byId.get(r.at)) + 0.2, 'ready', { ...r, nth });
   }
-  for (const h of state.staff) add(feet(h), 'helper', h);
+  for (const h of state.staff) if (!absent(h)) add(feet(h), 'helper', h);
   if (state.courier) add(feet(state.courier), 'courier', state.courier);
   add(feet(state.pip), 'pip', state.pip);
   return list.sort((a, b) => a.y - b.y);
@@ -83,6 +85,8 @@ export function createView(canvas, catalog, sprites, art) {
   // The empty rooms, painted in parts when they come into view, so a big building needs no huge picture.
   let backdrop = null;
   let boxes = [];
+  // What stands on which table to eat, from the last picture drawn.
+  let laid = new Map();
 
   // ---------- pictures ----------
   function picture(piece) {
@@ -116,9 +120,24 @@ export function createView(canvas, catalog, sprites, art) {
     if (layer === 'furniture') bottom -= 2;
     if (layer === 'top') {
       const table = state.placed.find((p) => p.id === piece.on);
+      if (table && laid.has(table.id)) return aside(state, table, laid.get(table.id), { w, h });
       bottom -= table ? sprites.pieces[table.item].lift + 4 : 0;
     }
     return { x: middle - w / 2, y: bottom - h, w, h };
+  }
+
+  // Once there is something to eat, what decorates a table moves to where it is freest and takes less room.
+  function aside(state, table, settings, { w, h }) {
+    const box = area(catalog, table);
+    const { lift, top } = sprites.pieces[table.item];
+    const back = top ?? picture(table).h;
+    const foot = (box.y + box.d) * CELL - 2;
+    const [left, right] = [box.x * CELL + 7, (box.x + box.w) * CELL - 7];
+    const spots = settings.map((s) => settingSpot(state, s));
+    const free = ([x, y]) => Math.min(...spots.map((s) => Math.hypot(s.x - x, s.y - y)));
+    const [middle, far] = [foot - (lift + back) / 2, foot - back + 7];
+    const [x, y] = [[(left + right) / 2, middle], [(left + right) / 2, far], [right, far], [left, far]].reduce((a, b) => (free(b) > free(a) + 1 ? b : a));
+    return { x: x - (w * SMALLER) / 2, y: y - h * SMALLER, w: w * SMALLER, h: h * SMALLER };
   }
 
   function personBox(state, g) {
@@ -134,12 +153,13 @@ export function createView(canvas, catalog, sprites, art) {
     }
     if (g.dir === 1 || g.dir === 3) flips.set(g.id ?? 0, g.dir === 1);
     // At work the hedgehog faces the station and uses both paws.
-    if (g.job) dressHelper(catalog, art, g.id);
+    if (g.job) dressHelper(catalog, art, g.id, state.uniform);
     if (g.job && g.dir && working(g)) {
       const walk = art[`staff_walk_${g.dir === 1 ? 3 : g.dir}`];
       const image = art[`${g.id}_work_${g.dir === 1 ? 3 : g.dir}`];
-      const h = (height.stand * image.height) / walk.height;
-      const w = (image.width / 4 / image.height) * h;
+      const plain = image.height / (1 + image.headroom);
+      const h = (height.stand * plain) / walk.height;
+      const w = (image.width / 4 / plain) * h;
       return { image, x: (g.x + 0.5) * CELL - w / 2, y: feet(g) - h, w, h, flip: g.dir === 1, frames: 4 };
     }
     const image = g.who ? wardrobe.picture(g, 'walk') : art[`${g.job ? g.id : g.crates ? 'courier' : 'pip'}_walk_${g.dir === 1 ? 3 : g.dir}`];
@@ -153,13 +173,16 @@ export function createView(canvas, catalog, sprites, art) {
     const box = area(catalog, t);
     const near = s ? seatArea(catalog, s, seat) : box;
     const clamp = (v, low, high) => Math.max(low, Math.min(high, v));
-    const x = clamp((near.x + near.w / 2) * CELL, box.x * CELL + 14, (box.x + box.w) * CELL - 14);
+    // Several around a small table: smaller plates further apart, so that everybody's can be seen.
+    const eating = Math.max(box.w, box.d) === 2 ? laid.get(table)?.length ?? 0 : 0;
+    const edge = eating > 1 ? 7 : 14;
+    const x = clamp((near.x + near.w / 2) * CELL, box.x * CELL + edge, (box.x + box.w) * CELL - edge);
     const { h } = picture(t);
     const { lift, top } = sprites.pieces[t.item];
     const up = dishHeight({ lift, back: top ?? h }, (near.y + near.d / 2 - box.y) / box.d);
     // From the side, things stand one behind the other, otherwise next to each other.
     const side = near.x + near.w <= box.x || near.x >= box.x + box.w;
-    return { x, y: (box.y + box.d) * CELL - 2 - up, side, width: Math.max(box.w, box.d) };
+    return { x, y: (box.y + box.d) * CELL - 2 - up, side, eating };
   }
 
   // ---------- the empty room ----------
@@ -820,7 +843,9 @@ export function createView(canvas, catalog, sprites, art) {
       const jobs = [];
       const ghostId = show.ghost?.id;
       const riding = (p) => ghostId && (p.id === ghostId || p.on === ghostId);
-      for (const { kind, ref } of drawOrder(catalog, state)) {
+      const order = drawOrder(catalog, state);
+      laid = Map.groupBy(order.filter((o) => o.kind === 'setting').map((o) => o.ref), (s) => s.table);
+      for (const { kind, ref } of order) {
         if (kind === 'doorway') {
           const wide = ref.w * CELL + 44;
           const high = (wide * art.doorway.height) / art.doorway.width;
@@ -838,15 +863,13 @@ export function createView(canvas, catalog, sprites, art) {
             jobs.push([cooks, box]);
           }
         } else if (kind === 'setting') {
-          const { x, y, side, width } = settingSpot(state, ref);
+          const { x, y, side, eating } = settingSpot(state, ref);
           if (ref.coins) {
             c.drawImage(art.coin, x - 9, y - 17, 18, (18 * art.coin.height) / art.coin.width);
             c.drawImage(art.coin, x - 1, y - 13, 16, (16 * art.coin.height) / art.coin.width);
           } else {
             const all = ref.dishes ?? [ref.dish];
-            const others = state.guests.filter((g) => g.table === ref.table && g.had.length && g.state !== 'leaving').length;
-            // Three or four around a small table: smaller plates, so that everybody's can be seen.
-            const size = others > 2 && width === 2 ? 15 : all.length > 1 ? 18 : 22;
+            const size = eating > 2 ? 15 : eating > 1 || all.length > 1 ? 18 : 22;
             all.forEach((id, i) => {
               const off = i - (all.length - 1) / 2;
               dish(id, size)(x + off * (side ? 6 : size), y - size / 2 + (side ? off * 11 : 0));
