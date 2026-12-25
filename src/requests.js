@@ -12,6 +12,8 @@ const FROM = 3;
 const EARLY = 45;
 const LATE = 12;
 const DONE = 3;
+// Only somebody on a seat up to this step has something to wish for, see COMFORT.
+const POOR = 1;
 const MISSED = -1.5;
 // One in so many would like new boards or new walls.
 const RARE = 4;
@@ -48,8 +50,10 @@ function options(catalog, state, kind, pair, purse = purseOf(state)) {
 export function answers(catalog, state, g) {
   const pair = pairOf(catalog, state, g.seat);
   if (!pair) return [];
+  if (comfort(catalog, state, pair).step > POOR) return [];
   const { open, last } = state.requests;
-  return catalog.wishes.filter((kind) => kind.id !== last && !open.some((o) => o.kind === kind.id)
+  // Whoever wants a softer seat asks to move instead, see moves.js.
+  return catalog.wishes.filter((kind) => kind.where !== 'seat' && kind.id !== last && !open.some((o) => o.kind === kind.id)
     && (isCover(kind) ? (state.day + g.id) % RARE === 0 : !has(catalog, state, kind, pair)) && options(catalog, state, kind, pair).length);
 }
 
@@ -119,6 +123,13 @@ export function createRequests(catalog, state, { say, heart, joy }) {
         }
         mine.thanks = [...new Set([...mine.thanks, o.name])];
         say('request_done', { name: o.name, thing: kindOf(catalog, o).thing });
+      }
+      // The seat has become nice in some other way, so nobody is waiting for it any more.
+      for (const o of [...mine.open]) {
+        const pair = pairOf(catalog, state, o.seat);
+        if (!pair || comfort(catalog, state, pair).step <= POOR) continue;
+        drop(o);
+        say('request_fine', { name: o.name, thing: kindOf(catalog, o).thing });
       }
       if (state.closed) return;
       const grateful = mine.thanks.map(here).find((g) => g && !g.thanked);

@@ -18,7 +18,7 @@ const ASIDE = 'mushroom-hollow-aside';
 // More than anybody can pay for. It only keeps a damaged save from building for ever.
 const MOST = { rooms: 200, sites: 1000 };
 const PLACE = /^(hollow|lake|site_[1-9]\d*)$/;
-export const DEEDS = ['crates', 'soothed', 'moved', 'hired', 'trained'];
+export const DEEDS = ['crates', 'soothed', 'seated', 'moved', 'hired', 'trained'];
 
 // Guests go home when the page closes, so give back what they had ordered and take what they owed.
 function pack(catalog, state) {

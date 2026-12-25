@@ -8,6 +8,7 @@ import { available, bustle, choose, createMenu, newsOf, priceLevel, priceOf, sha
 import { findPath, nearestFree } from './path.js';
 import { CHAT, SOOTHED, goodbye, late, rate, tasted, waitOver } from './reputation.js';
 import { LINGER, createQuests, hasStar, isAway, starOf, wishOf } from './quests.js';
+import { createMoves, isAsking } from './moves.js';
 import { createRequests } from './requests.js';
 import { brought, createStaff, managed, pickUp, trays } from './staff.js';
 import { enter } from './state.js';
@@ -63,6 +64,7 @@ export function createCafe(catalog, state, { random = Math.random } = {}) {
   const feasts = createFeasts(catalog, state, random);
   const quests = createQuests(catalog, state, { say: (...a) => say(...a), arrive: (...a) => arrive(...a), offers: (id) => available(catalog, state).some((r) => r.id === id), cells: () => reach(), isFree: (x, y) => inside(catalog.room, x, y) && !filled().has(key(x, y)), random });
   const requests = createRequests(catalog, state, { say: (...a) => say(...a), heart: (g) => tell('heart', { guest: g.id }), joy: (g, points) => (g ? feel(g, points) : tell('rate', { points, change: rate(state, points) })) });
+  const moves = createMoves(catalog, state, { say: (...a) => say(...a), feel: (...a) => feel(...a), pairs: () => pairs(), free: () => free(), walk: (g, to) => route(g, to) });
   const visitors = createVisitors(catalog, state, {
     say: (...a) => say(...a), tell: (...a) => tell(...a), feel: (...a) => feel(...a), settle: (g) => settle(g), goHome: (g) => goHome(g), free: () => free(), doorway: () => doorway(),
     walk: (g, to) => route(g, to),
@@ -225,7 +227,10 @@ export function createCafe(catalog, state, { random = Math.random } = {}) {
     if (g.state === 'seated' || g.state === 'waiting') g.waited += dt;
     // At the door until somebody shows them a seat.
     if (g.door !== undefined) return;
-    if (g.state === 'arriving') g.state = 'seated';
+    if (g.state === 'arriving') {
+      g.state = 'seated';
+      moves.arrived(g);
+    }
     // Whoever has something to say stays a little for it.
     else if (g.left <= dt && hasStar(catalog, state, g) && (g.lingers = (g.lingers ?? 0) + dt) < LINGER) return;
     else if (g.state === 'enjoying' && (g.left -= dt) <= 0) {
@@ -329,6 +334,8 @@ export function createCafe(catalog, state, { random = Math.random } = {}) {
     if (served.length) return served.forEach((g) => state.pip.tray.filter((d) => d.guest === g.id).forEach((d) => serve(g, d)));
     const unusual = here.find((g) => isVisitor(catalog, g));
     if (unusual?.state === 'talking') return visitors.greet(unusual);
+    const elsewhere = here.find(isAsking);
+    if (elsewhere) return moves.grant(elsewhere);
     const asking = here.find((g) => g.state === 'seated');
     if (asking) return takeOrder(asking);
     if (state.tables[id]) return collect(id);
@@ -422,7 +429,7 @@ export function createCafe(catalog, state, { random = Math.random } = {}) {
       find, say, walk, outside: OUTSIDE, route, lookAt, standAt, unmade, batch, takeOrder, serve, collect,
       hatchFor: (table) => hatches(catalog.room)[floorOf(catalog.room, find(table) ?? { x: 0, y: 0 })].id,
       frontOf: (id) => find(id) && stationSpot(find(id)),
-      running, order, soothe, late,
+      running, order, soothe, late, reseat: moves.grant,
       canOrder: () => available(catalog, state).length > 0,
     },
   });
@@ -671,6 +678,7 @@ export function createCafe(catalog, state, { random = Math.random } = {}) {
       pipStep(dt);
       for (const g of [...state.guests]) guestStep(g, dt);
       visitors.tick(dt);
+      moves.tick(dt);
       staff.step(dt);
       stockStep(dt);
       doorStep(dt);
@@ -704,7 +712,7 @@ export function createCafe(catalog, state, { random = Math.random } = {}) {
       const need = (s) => {
         const g = state.guests.find((v) => v.seat === s.seat && !['arriving', 'leaving'].includes(v.state));
         if (g && state.pip.tray.some((d) => d.guest === g.id)) return 0;
-        if (g?.state === 'seated' || g?.state === 'talking') return 1;
+        if (['seated', 'talking', 'asking'].includes(g?.state)) return 1;
         if (state.tables[s.id]) return 2;
         return (g?.state === 'enjoying' && (!g.chatted || hasStar(catalog, state, g))) || (g?.state === 'waiting' && !g.soothed) ? 3 : 4;
       };

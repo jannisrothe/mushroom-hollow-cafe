@@ -1,6 +1,7 @@
 // Draws the café. It reads the state and never changes it.
 import { lookOf } from './covers.js';
 import { hasStar, questOf } from './quests.js';
+import { isAsking, seekOf } from './moves.js';
 import { pictureOf, requestBy } from './requests.js';
 import { CELL, area, floors, hatches, indoors, isHatch, passes, seatArea, seatPiece } from './grid.js';
 import { feastOf } from './feasts.js';
@@ -484,6 +485,11 @@ export function createView(canvas, catalog, sprites, art) {
     c.drawImage(image, x - (image.width * k) / 2, y - (image.height * k) / 2, image.width * k, image.height * k);
   };
   const dishes = (ids) => (x, y) => ids.forEach((id, i) => dish(id)(x + (i - (ids.length - 1) / 2) * 26, y));
+  // Would rather sit on another seat: an armchair, and what it should have beside it.
+  function seatWish({ picture, where }, x, y) {
+    if (where === 'seat') bubble(x, y, thing(picture), 30);
+    else bubble(x, y, (bx, by) => { thing('cushioned_chair_0')(bx - 13, by); thing(picture)(bx + 13, by); }, 56);
+  }
   function arrow(x, y, time, still) {
     const lift = still ? 0 : Math.round(Math.abs(Math.sin(time * 3)) * 8);
     // Out of view: wait at the edge and point the way.
@@ -1057,6 +1063,7 @@ export function createView(canvas, catalog, sprites, art) {
             continue;
           }
           if (g.state === 'seated') bubble(x, y, mark('#c64632'), 22, late(g));
+          if (isAsking(g)) seatWish(seekOf(catalog, g), x, y);
           if (g.state === 'waiting') bubble(x, y, dishes(g.wants), 8 + 26 * g.wants.length, late(g), served.has(g.id) ? HONEY : undefined);
           if (hasStar(catalog, state, g)) bubble(x, y, star, 28, 0, HONEY);
           else {

@@ -519,6 +519,8 @@ export function createStaff(catalog, state, { random, does }) {
       if (pantry) return { kind: 'stock', at: pantry.id, face: pantry.id, to: does.frontOf(pantry.id), time: 3 };
     }
     if (managing.guests && !state.closed) {
+      const seek = state.guests.find((g) => g.state === 'asking');
+      if (seek) return { kind: 'seat', guest: seek.id, to: does.standAt({ id: seek.table, seat: seek.seat }), face: seek.table, time: TALK };
       const sad = state.guests.filter((g) => g.state === 'waiting' && !g.soothed && does.late(g)).sort((a, b) => b.waited - a.waited)[0];
       if (sad) return { kind: 'soothe', guest: sad.id, to: does.standAt({ id: sad.table, seat: sad.seat }), face: sad.table, time: TALK };
     }
@@ -537,6 +539,7 @@ export function createStaff(catalog, state, { random, does }) {
     if (kind === 'stock') return state.placed.some((p) => p.id === at);
     if (kind === 'hire') return true;
     if (kind === 'pass') return Boolean(handIn(h));
+    if (kind === 'seat') return guest(id)?.state === 'asking';
     if (kind === 'soothe') return guest(id)?.state === 'waiting' && !guest(id).soothed;
     if (kind === 'move' || kind === 'train') return Boolean(find(who));
     if (kind === 'make') return orders.some(wanted) && state.placed.some((p) => p.id === at);
@@ -549,6 +552,7 @@ export function createStaff(catalog, state, { random, does }) {
   function finish(h, { kind, guest: id, table, at, orders, who, job }) {
     const did = (what) => { state.deeds[what] = (state.deeds[what] ?? 0) + 1; };
     if (kind === 'stock') for (const stock of does.running()) if (does.order(stock).ok) did('crates');
+    if (kind === 'seat' && does.reseat(guest(id), h)) did('seated');
     if (kind === 'soothe') {
       does.soothe(guest(id));
       did('soothed');

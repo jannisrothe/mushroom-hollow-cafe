@@ -157,6 +157,8 @@ export function whatNow(catalog, state) {
   if (unmade.length) return say('now_make', { n: unmade.length, station: catalog.item(catalog.recipe(unmade[0].recipe).station).name.toLowerCase() });
   const urgent = alerts(catalog, state).find((a) => ['gone', 'no_seat', 'menu_empty', 'no_station'].includes(a.key));
   if (urgent) return { text: urgent.text, panel: urgent.panel };
+  const seek = state.guests.find((g) => g.state === 'asking');
+  if (seek) return say('now_seat', { name: seek.name });
   const asking = state.guests.find((g) => g.state === 'seated');
   if (asking) return say('now_greet', { name: asking.name });
   const unusual = visitorHere(catalog, state);
