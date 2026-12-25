@@ -1,4 +1,5 @@
 import { noQuests } from './quests.js';
+import { noRequests } from './requests.js';
 
 // The room grows with the café.
 export function enter(catalog, state) {
@@ -25,6 +26,8 @@ export function newState(catalog) {
     day: 1,
     clock: 0,
     closed: false,
+    // Up to this day a bare seat costs nothing, see comfort.js.
+    spared: 3,
     // The door is shut, and the last guests are still here.
     closing: false,
     size: 0,
@@ -54,6 +57,8 @@ export function newState(catalog) {
     // Stories that are open and done, see quests.js, and what everybody last chatted about.
     quests: noQuests(),
     told: {},
+    // What guests would like to have in this café, see requests.js.
+    requests: noRequests(),
     // The festival that comes next, the one today, the day of the last one, and how often each went well.
     feast: { next: null, today: null, last: 0, held: {} },
     // The special guest who comes today and when, the day of the last visit, and how often each liked it.

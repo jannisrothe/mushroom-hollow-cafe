@@ -1,5 +1,6 @@
 // The running café: guests, orders, coins, stock, renown and days.
 // It never touches the screen. What happened is reported through events().
+import { comfort, visitWorth } from './comfort.js';
 import { createFeasts } from './feasts.js';
 import { area, floorOf, front, hatches, inside, isHatch, key, passes, seatPiece, seats, solid } from './grid.js';
 import { level, owning } from './layout.js';
@@ -7,6 +8,7 @@ import { available, bustle, choose, createMenu, newsOf, priceLevel, priceOf, sha
 import { findPath, nearestFree } from './path.js';
 import { CHAT, SOOTHED, goodbye, late, rate, tasted, waitOver } from './reputation.js';
 import { LINGER, createQuests, hasStar, isAway, starOf, wishOf } from './quests.js';
+import { createRequests } from './requests.js';
 import { brought, createStaff, managed, pickUp, trays } from './staff.js';
 import { enter } from './state.js';
 
@@ -38,6 +40,8 @@ const LATE = 400;
 const NIGHT = 20;
 // So long the last guests may stay. Somebody whose order nobody can make goes home then.
 const PATIENCE = 150;
+// From this step on a seat is worth talking about, see COMFORT.
+const NICE = 2;
 const OUTSIDE = [-3, 9];
 const yes = () => ({ ok: true });
 const no = (why) => ({ ok: false, why });
@@ -57,6 +61,7 @@ export function createCafe(catalog, state, { random = Math.random } = {}) {
 
   const feasts = createFeasts(catalog, state, random);
   const quests = createQuests(catalog, state, { say: (...a) => say(...a), arrive: (...a) => arrive(...a), offers: (id) => available(catalog, state).some((r) => r.id === id), cells: () => reach(), isFree: (x, y) => inside(catalog.room, x, y) && !filled().has(key(x, y)), random });
+  const requests = createRequests(catalog, state, { say: (...a) => say(...a), heart: (g) => tell('heart', { guest: g.id }), joy: (g, points) => (g ? feel(g, points) : tell('rate', { points, change: rate(state, points) })) });
   const tell = (type, extra) => happened.push({ type, ...extra });
   const say = (which, values, name) => tell('say', { key: which, values, name });
   const pick = (list) => list[Math.floor(random() * list.length)];
@@ -154,13 +159,15 @@ export function createCafe(catalog, state, { random = Math.random } = {}) {
     return true;
   }
 
+  const stepOf = (g) => comfort(catalog, state, g).step;
   function leave(g) {
     const before = level(catalog, state.renown);
-    feel(g, goodbye(catalog, g, pleasant()));
+    const step = stepOf(g);
+    feel(g, goodbye(catalog, g, visitWorth(state, step)));
     const gift = feasts.thanks(g);
     if (gift) say('special_gift', { gift: catalog.item(gift).name.toLowerCase() }, g.name);
     // Everything they had counts.
-    state.renown += Math.max(1, g.had.length) + (g.chatted ? 1 : 0) + (pleasant() >= 10 ? 1 : 0);
+    state.renown += Math.max(1, g.had.length) + (g.chatted ? 1 : 0) + (step >= NICE ? 1 : 0);
     const now = level(catalog, state.renown);
     if (now > before) {
       const isNew = (x) => x.level > before && x.level <= now;
@@ -408,18 +415,6 @@ export function createCafe(catalog, state, { random = Math.random } = {}) {
   const capacity = () => (state.upgrades.includes('cold_cellar') ? 120 : state.upgrades.includes('larger_pantry') ? 60 : 30);
   const coming = (stock) => [...state.deliveries, ...(state.courier ? [state.courier] : [])].reduce((sum, d) => sum + (d.crates[stock] ?? 0), 0) * catalog.stock[stock].size;
 
-  function pleasant() {
-    const counts = {};
-    let sum = 0;
-    for (const { item } of state.placed) {
-      const worth = catalog.item(item).pleasant ?? 0;
-      counts[item] = (counts[item] ?? 0) + 1;
-      sum += counts[item] === 1 ? worth : counts[item] === 2 ? worth / 2 : 0;
-    }
-    for (const i of catalog.items) if ((i.floor && i.floor === state.floor) || (i.wallpaper && i.wallpaper === state.wallpaper)) sum += i.pleasant;
-    return sum;
-  }
-
   // The delivery hedgehog: in at the door, crates down at the pantry, and off again.
   function courierStep(dt) {
     const { courier } = state;
@@ -562,7 +557,7 @@ export function createCafe(catalog, state, { random = Math.random } = {}) {
       if (g.state === 'leaving') continue;
       if (g.pay) (state.tables[g.table] ??= []).push({ seat: g.seat, coins: g.pay, dish: g.had.at(-1) });
       if (g.had.length) leave(g);
-      else if (late(g) > 1) feel(g, goodbye(catalog, g, pleasant()));
+      else if (late(g) > 1) feel(g, goodbye(catalog, g, visitWorth(state, stepOf(g))));
     }
     for (const table of Object.keys(state.tables)) collect(table);
     const feast = feasts.evening();
@@ -586,6 +581,7 @@ export function createCafe(catalog, state, { random = Math.random } = {}) {
     staff.newDay();
     staff.arrive();
     quests.morning();
+    requests.morning();
     state.asked = Object.fromEntries(Object.entries(state.asked).map(([id, n]) => [id, Math.floor(n / 2)]).filter(([, n]) => n));
     if (state.size) {
       state.news = pick(catalog.news.filter((n) => n.id !== state.news)).id;
@@ -600,7 +596,6 @@ export function createCafe(catalog, state, { random = Math.random } = {}) {
     seats: () => pairs().length,
     use,
     capacity,
-    pleasant,
     coming,
     unmade,
     batch,
@@ -623,6 +618,7 @@ export function createCafe(catalog, state, { random = Math.random } = {}) {
       stockStep(dt);
       doorStep(dt);
       quests.tick(dt);
+      requests.tick(dt);
       if (state.closing && !state.guests.length) tell('closed', { summary: close() });
       const { visit } = state;
       if (visit.who && state.place === 'hollow' && !state.closed && !state.closing && state.clock > visit.at) {

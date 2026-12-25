@@ -23,9 +23,9 @@ export const tasted = (state, recipe, good) => (good ? 0.8 : 0.2) + PRICE[priceL
 export const CHAT = 1.5;
 export const SOOTHED = 0.5;
 
-// What is left to say on the way out: the room, and a wait that never ended. missed: what the guest would rather have had.
-export function goodbye(catalog, g, pleasant) {
-  let joy = Math.min(1, pleasant / 20);
+// What is left to say on the way out: how nice the seat was, and a wait that never ended. missed: what the guest would rather have had.
+export function goodbye(catalog, g, comfort) {
+  let joy = comfort;
   if (PATIENCE[g.state]) joy += cost(g.state, g.waited);
   if (g.missed) joy -= g.had.some((r) => catalog.recipe(r).station === catalog.recipe(g.missed).station) ? 0.5 : 2;
   return joy;

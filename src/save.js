@@ -2,6 +2,7 @@
 import { EVENINGS } from './evenings.js';
 import { unpackFeasts } from './feasts.js';
 import { unpackQuests } from './quests.js';
+import { unpackRequests } from './requests.js';
 import { cutOff, inside, problem, solid } from './grid.js';
 import { nearestFree } from './path.js';
 import { local } from './places.js';
@@ -100,6 +101,8 @@ function unpack(all, raw, before = []) {
     // Level 7 used to start at 118. Nobody loses it.
     renown: !raw.feast && raw.renown >= 118 ? Math.max(128, raw.renown) : Math.max(0, raw.renown),
     day: count(raw.day) || 1,
+    // Older cafés get three days to make their seats nicer.
+    spared: Number.isInteger(raw.spared) ? raw.spared : Math.max(fresh.spared, count(raw.day) + 2),
     clock: Number.isFinite(raw.clock) ? Math.max(0, raw.clock) : 0,
     closed: raw.closed === true,
     closing: raw.closing === true,
@@ -133,6 +136,7 @@ function unpack(all, raw, before = []) {
     stayed: count(raw.stayed),
     ...unpackFeasts(catalog, raw, fresh),
     ...unpackQuests(catalog, raw),
+    requests: unpackRequests(catalog, raw),
     // Big trays used to come first, so whoever has them has the tray before them too.
     upgrades: [...new Set([...raw.upgrades.filter(known), ...(raw.upgrades.includes('big_trays') ? ['long_tray'] : [])])],
     owned: raw.owned.filter(known),

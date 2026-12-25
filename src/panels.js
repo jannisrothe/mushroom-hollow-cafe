@@ -7,6 +7,7 @@ import { GREEN, helperFace, pictureUrl, stockUrl } from './pictures.js';
 import { nextEvening } from './evenings.js';
 import { notebook } from './quests.js';
 import { stars } from './reputation.js';
+import { requestsOf } from './requests.js';
 import { crew, managed } from './staff.js';
 
 const $ = (s) => document.querySelector(s);
@@ -20,7 +21,7 @@ export function iconOf(item) {
   return pictureUrl({ better_grinder: 'grinder', bigger_kettle: 'kettle', larger_pantry: 'pantry_0', self_grinder: 'grinder', long_tray: 'long_tray', big_trays: 'big_trays', tiered_tray: 'tiered_tray', handcart: 'handcart', busy_cafe: 'roof', big_building: 'roof', root_room: 'root_table_0', back_kitchen: 'kitchen_wall', long_worktops: 'bread_counter_0', cold_cellar: 'pantry_0', copper_pans: 'kitchen_wall', lake_cafe: 'roof_lake', more_rooms: 'root_shelf_0', more_kitchens: 'kitchen_wall', more_cafes: 'roof_birch' }[item.id] ?? `${item.id}_0`);
 }
 
-// game: { catalog, state, cafe, layout, audio, save, changed(), decorate(id), restart(state), openUp() }
+// game: { catalog, state, cafe, layout, audio, save, changed(), decorate(id, seat), restart(state), openUp() }
 export function createPanels(game) {
   const { catalog, state, cafe, layout, audio, save } = game;
   const text = catalog.text;
@@ -258,11 +259,17 @@ export function createPanels(game) {
       ...(goal ? [button(text('notebook_go'), () => { close(); cafe.use(goal.id, goal.seat); }, 'honey')] : []));
     const over = ({ title, end, note, gift }) => el('div', { className: 'item' }, picture(pictureUrl(`${gift}_0`)),
       el('div', {}, el('h3', { textContent: `${title}: ${end}` }), el('p', { textContent: note }), el('p', { textContent: text('notebook_gift', { gift: catalog.item(gift).name.toLowerCase() }) })));
+    const wish = ({ name, line, left, picture: icon, seat, local, ideas }) => el('div', { className: 'item' }, picture(pictureUrl(icon)), el('div', {},
+      el('h3', { textContent: `${name} · ${text(left > 1 ? 'request_left' : 'request_last', { n: left })}` }), el('p', { textContent: line }),
+      el('p', { textContent: [local && seat === null && text('request_moved'), ideas.length ? text('request_ideas', { list: new Intl.ListFormat('en-GB', { type: 'disjunction' }).format(ideas.slice(0, 4).map((i) => i.name.toLowerCase())) }) : text('request_ideas_none')].filter(Boolean).join(' ') })),
+    button(text(seat === null ? 'request_open' : 'request_show'), () => { close(); game.decorate(null, seat); }, 'green'));
+    const wishes = requestsOf(catalog, state);
     open(text('notebook'), [
+      ...(wishes.length ? [head('notebook_requests'), ...wishes.map(wish)] : []),
       ...(now.length ? [head('notebook_open'), ...now.map(page)] : []),
       ...(small.length ? [head('notebook_small'), ...small.map(page)] : []),
       ...(done.length ? [head('notebook_done'), ...done.map(over)] : []),
-      ...(all.length || done.length ? [] : [el('p', { textContent: text('notebook_empty') })])]);
+      ...(all.length || done.length || wishes.length ? [] : [el('p', { textContent: text('notebook_empty') })])]);
   }
 
   // ---------- cards ----------

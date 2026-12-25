@@ -1,5 +1,7 @@
 // Draws the café. It reads the state and never changes it.
+import { COMFORT } from './comfort.js';
 import { hasStar, questOf } from './quests.js';
+import { pictureOf, requestBy } from './requests.js';
 import { CELL, area, floors, hatches, indoors, isHatch, passes, seatArea, seatPiece } from './grid.js';
 import { feastOf } from './feasts.js';
 import { TILE } from './plan.js';
@@ -20,6 +22,8 @@ const LEAST = 0.13;
 const SHAKE = { coffee_machine: 1, tea_station: 0.5, bread_counter: 0, oven: 0 };
 // Decor on a table where somebody eats.
 const SMALLER = 0.8;
+// The signs on the seats while decorating, from bare to lovely.
+const SIGNS = ['#d9cbb8', '#f1e4cb', '#ffe39a', '#ffc46b', '#ffa9a0'];
 const WOOD = { dark: '#4a2916', mid: '#7a4526', light: '#b06c3a' };
 
 const bottomOf = (catalog, piece) => {
@@ -430,6 +434,12 @@ export function createView(canvas, catalog, sprites, art) {
     const w = (image.width / image.height) * height;
     c.drawImage(image, x - w / 2, y - height / 2, w, height);
   };
+  // A small picture that fits into a bubble.
+  const thing = (name) => (x, y) => {
+    const image = art[name];
+    const k = 21 / Math.max(image.width, image.height);
+    c.drawImage(image, x - (image.width * k) / 2, y - (image.height * k) / 2, image.width * k, image.height * k);
+  };
   const dishes = (ids) => (x, y) => ids.forEach((id, i) => dish(id)(x + (i - (ids.length - 1) / 2) * 26, y));
   function arrow(x, y, time, still) {
     const lift = still ? 0 : Math.round(Math.abs(Math.sin(time * 3)) * 8);
@@ -713,6 +723,29 @@ export function createView(canvas, catalog, sprites, art) {
     else c.fillRect(box.x * CELL, box.y * CELL, box.w * CELL, box.d * CELL);
   }
 
+  // How nice a seat is. With a piece in the hand the edge says whether it gets better or worse.
+  function seatSign(state, { seat, step, change, picture: wish }, ghost) {
+    const chair = seatPiece(seat) === ghost?.id ? ghost : state.placed.find((p) => p.id === seatPiece(seat));
+    const box = seatArea(catalog, chair, seat);
+    // Never too small to read.
+    const k = Math.max(1, 0.95 / cam.scale);
+    const [x, y] = [(box.x + box.w / 2) * CELL, (box.y + box.d) * CELL - 3];
+    const word = catalog.text(`comfort_${COMFORT[step]}`);
+    c.font = `700 ${12 * k}px Sora, sans-serif`;
+    c.textAlign = 'center';
+    const [w, h] = [Math.ceil(c.measureText(word).width + 10 * k), Math.round(17 * k)];
+    c.fillStyle = change > 0 ? '#3f7a2a' : change < 0 ? '#c0392b' : WOOD.dark;
+    const edge = change ? 3 : 2;
+    c.fillRect(x - w / 2 - edge, y - h / 2 - edge, w + edge * 2, h + edge * 2);
+    c.fillStyle = SIGNS[step];
+    c.fillRect(x - w / 2, y - h / 2, w, h);
+    c.fillStyle = WOOD.dark;
+    c.fillText(word, x, y + 4 * k);
+    const g = wish && state.guests.find((o) => o.seat === seat && !['arriving', 'leaving'].includes(o.state));
+    if (wish) bubble(x, g ? topOf(state, { guest: g.id })[1] - 2 : box.y * CELL - 14, thing(wish), 28, 0, HONEY);
+    boxes.push({ kind: 'seat', ref: { seat }, box: { x: x - w / 2, y: y - h / 2, w, h } });
+  }
+
   function drawLight(state) {
     const t = state.clock;
     const noon = Math.max(0, Math.min(1, (t - 140) / 60));
@@ -787,7 +820,7 @@ export function createView(canvas, catalog, sprites, art) {
 
   return {
     cam,
-    // show: { decorating, ghost, bad, selected, target, point, near, low, dt, time, still }
+    // show: { decorating, signs, ghost, bad, selected, target, point, near, low, dt, time, still }
     draw(state, show) {
       resize();
       if (!size.w || !size.h) return;
@@ -904,6 +937,7 @@ export function createView(canvas, catalog, sprites, art) {
       const feast = feastOf(catalog, state);
       if (feast && !show.decorating) drawAir(feast.air, show.still ? 1 : show.time);
       place();
+      for (const s of show.signs ?? []) seatSign(state, s, show.ghost);
       // In the hand: over everything else and out of the evening light, so it can't get lost in a full room.
       if (show.ghost) {
         cells(show.ghost, show.bad ? 'rgb(232 70 50 / .75)' : 'rgb(132 214 84 / .75)');
@@ -934,7 +968,12 @@ export function createView(canvas, catalog, sprites, art) {
           if (g.state === 'seated') bubble(x, y, mark('#c64632'), 22, late(g));
           if (g.state === 'waiting') bubble(x, y, dishes(g.wants), 8 + 26 * g.wants.length, late(g));
           if (hasStar(catalog, state, g)) bubble(x, y, star, 28, 0, HONEY);
-          else if (g.state === 'enjoying' && !g.chatted) bubble(x, y, dots, 26);
+          else {
+            const wish = requestBy(state, g);
+            const chat = g.state === 'enjoying' && !g.chatted;
+            if (wish) bubble(x, y, (bx, by) => { thing(pictureOf(catalog, wish))(bx - (chat ? 13 : 0), by); if (chat) dots(bx + 13, by); }, chat ? 56 : 30);
+            else if (chat) bubble(x, y, dots, 26);
+          }
         }
         const pantry = show.low && state.placed.find((p) => p.item === 'pantry');
         const at = show.point && topOf(state, show.point);

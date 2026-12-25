@@ -45,7 +45,7 @@ const tabStorage = {
 };
 
 async function readData() {
-  const names = ['items', 'recipes', 'guests', 'text', 'levels', 'managing', 'evenings', 'festivals', 'looks', 'quests', 'favours', 'sprites'];
+  const names = ['items', 'recipes', 'guests', 'text', 'levels', 'managing', 'evenings', 'festivals', 'looks', 'quests', 'favours', 'wishes', 'sprites'];
   const files = await Promise.all(names.map(async (name) => {
     const response = await fetch(`data/${name}.json`);
     if (!response.ok) throw new Error(name);
@@ -189,9 +189,9 @@ function play({ sprites, ...data }, catalog, art) {
   const decorate = createDecorate({
     catalog, state, layout, view, audio, changed: store, closed: () => $('#room').focus({ preventScroll: true }),
   });
-  const openDecorate = (id) => {
+  const openDecorate = (id, seat) => {
     $('#say').hidden = true;
-    decorate.start(id);
+    decorate.start(id, seat);
   };
   const panels = createPanels({
     catalog, state, cafe, layout, audio, art, save, changed: store, decorate: openDecorate, evening: () => openEvening(), areas: (id) => openAreas(id), openUp, wear, travel: (to) => travel(to),
@@ -351,7 +351,7 @@ function play({ sprites, ...data }, catalog, art) {
   function showHand() {
     if (!mouse) return;
     let hand = null;
-    if (decorate.open) hand = decorate.show.ghost ? 'hold' : view.thingAt(...mouse, ['piece']) && 'grab';
+    if (decorate.open) hand = decorate.show.ghost ? 'hold' : view.thingAt(...mouse, ['seat']) ? 'point' : view.thingAt(...mouse, ['piece']) && 'grab';
     else if (areas.open) hand = areas.held ? 'hold' : view.thingAt(...mouse, ['helper']) || areas.onPiece(...mouse) ? 'point' : areas.over(...mouse) && 'grab';
     else if (!busy()) hand = handFor(catalog, state, view.thingAt(...mouse));
     $('#room').style.cursor = hands[hand] ?? '';
@@ -447,7 +447,6 @@ function play({ sprites, ...data }, catalog, art) {
     const managing = ['team', 'menu', 'books', 'feasts'];
     $('#manage').hidden = !state.size;
     const star = state.guests.some((g) => hasStar(catalog, state, g));
-    $('#notebook').hidden = !state.quests.open.length && !state.quests.done.length;
     $('#notebook').classList.toggle('badge', star);
     $('#notebook').dataset.badge = '★';
     $('#travel').hidden = !state.others.length;

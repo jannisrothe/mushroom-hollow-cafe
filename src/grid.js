@@ -158,7 +158,7 @@ export function seatArea(catalog, piece, seat) {
 
 // What was found out about an arrangement, for as long as nothing in it moves. Everybody asks all the time.
 const found = new WeakMap();
-function about(catalog, placed) {
+export function remembered(catalog, placed) {
   const old = found.get(placed);
   if (old?.room === catalog.room && old.was.length === placed.length && placed.every((p, i) => old.was[i][0] === p && old.was[i][1] === p.x && old.was[i][2] === p.y && old.was[i][3] === p.dir)) return old;
   const now = { room: catalog.room, was: placed.map((p) => [p, p.x, p.y, p.dir]) };
@@ -169,7 +169,7 @@ function about(catalog, placed) {
 // Every cell with furniture on it. Walls are not among them, see inside().
 // The answer is remembered, so nobody may change it.
 export function solid(catalog, placed) {
-  const known = about(catalog, placed);
+  const known = remembered(catalog, placed);
   if (known.filled) return known.filled;
   const filled = new Set();
   for (const piece of placed) if (layerOf(catalog, piece) === 'furniture') for (const [x, y] of cellsOf(area(catalog, piece))) filled.add(key(x, y));
@@ -200,7 +200,7 @@ const middleFirst = (cells) => cells.toSorted((a, b) => {
 
 // kept: { seat id: table id }, so an occupied seat stays with its guest's table.
 function look(catalog, placed, kept = {}) {
-  const known = about(catalog, placed);
+  const known = remembered(catalog, placed);
   known.seen ??= lookAgain(catalog, placed);
   const { stations, places } = known.seen;
   return { stations, pairs: places.map((options) => options.find((o) => o.table === kept[o.seat]) ?? options[0]) };

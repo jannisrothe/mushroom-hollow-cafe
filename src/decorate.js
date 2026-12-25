@@ -1,4 +1,6 @@
 // Arranging the café: pick things up, turn, store and sell them.
+import { COMFORT, comfort, seatSigns } from './comfort.js';
+import { helps, requestsOf } from './requests.js';
 import { CELL, area, seatPiece, seats, wallAt } from './grid.js';
 import { el } from './dom.js';
 import { iconOf } from './panels.js';
@@ -11,6 +13,8 @@ export function createDecorate({ catalog, state, layout, view, audio, changed, c
   const text = catalog.text;
   let open = false;
   let selected = null;
+  // The seat that was tapped. A bench has two.
+  let spot = null;
   // What is on its way to a new place. fresh: straight from the storeroom, it stays at the pointer until it is put down.
   let held = null;
 
@@ -23,13 +27,38 @@ export function createDecorate({ catalog, state, layout, view, audio, changed, c
     $('#reason').classList.toggle('bad', bad);
   }
 
+  const names = (list, type) => new Intl.ListFormat('en-GB', { type }).format(list);
+  // How nice a seat is, why, and what would make it nicer.
+  function seatWords(pair) {
+    const { step, parts } = comfort(catalog, state, pair);
+    const counts = [...new Set(parts.map((p) => catalog.item(p.item).name.toLowerCase()))].slice(0, 4);
+    const missing = step < COMFORT.length - 1 ? helps(catalog, state, pair).slice(0, 2).map((k) => k.thing) : [];
+    const wish = requestsOf(catalog, state).find((o) => o.seat === pair.seat);
+    return [wish && `${wish.name}: ${wish.line}`, text('comfort_seat', { step: text(`comfort_${COMFORT[step]}`) }), counts.length && text('comfort_counts', { list: names(counts, 'conjunction') }), missing.length && text('comfort_helps', { list: names(missing, 'disjunction') })].filter(Boolean).join(' ');
+  }
+
+  // The signs on the seats. Worked out again only when something is different.
+  let signs = [];
+  let seen = null;
+  function seatsNow() {
+    const now = held && [held.piece.x, held.piece.y, held.piece.dir, held.piece.on, held.piece.id, held.piece.item, Boolean(held.why)].join();
+    const n = state.placed.length;
+    if (seen?.placed === state.placed && seen.n === n && seen.now === now && seen.floor === state.floor && seen.wallpaper === state.wallpaper) return signs;
+    seen = { placed: state.placed, n, now, floor: state.floor, wallpaper: state.wallpaper };
+    const wishes = requestsOf(catalog, state);
+    signs = seatSigns(catalog, state, held?.piece, Boolean(held?.why)).map((s) => ({ ...s, picture: wishes.find((o) => o.seat === s.seat)?.picture }));
+    return signs;
+  }
+
   // What is worth knowing about the selected thing.
   function describe() {
     if (held?.fresh) return held.why ? say(text(held.why), true) : say(text('put_down', { name: catalog.item(held.piece.item).name }));
     const piece = find(selected);
     if (!piece) return say(text('decorate_help'));
     const item = catalog.item(piece.item);
-    if (!item.seat || seats(catalog, state.placed).some((s) => seatPiece(s.seat) === piece.id)) return say(item.name);
+    if (!item.seat) return say(item.name);
+    const here = seats(catalog, state.placed).filter((s) => seatPiece(s.seat) === piece.id);
+    if (here.length) return say(`${item.name}. ${seatWords(here.find((s) => s.seat === spot) ?? here[0])}`);
     const turned = item.turns && [0, 1, 2, 3].some((dir) => seats(catalog, state.placed.map((p) => (p === piece ? { ...p, dir } : p))).some((s) => seatPiece(s.seat) === piece.id));
     return say(text(turned ? 'faces_away' : 'not_seat'));
   }
@@ -171,11 +200,14 @@ export function createDecorate({ catalog, state, layout, view, audio, changed, c
     get show() {
       const piece = held?.fresh ? held.piece : find(selected);
       const box = piece && area(catalog, piece);
-      return { selected, target: box ? [box.x + box.w / 2, box.y + box.d / 2] : null, ghost: held?.piece ?? null, bad: Boolean(held?.why) };
+      return { selected, target: box ? [box.x + box.w / 2, box.y + box.d / 2] : null, ghost: held?.piece ?? null, bad: Boolean(held?.why), signs: open ? seatsNow() : [] };
     },
-    start(id = null) {
+    // id: something from the storeroom to put down. seat: one to look at.
+    start(id = null, seat = null) {
       open = true;
-      selected = held = at = null;
+      seen = held = at = null;
+      spot = seat;
+      selected = seat && seatPiece(seat);
       view.cam.free = false;
       layout.begin();
       $('#decor').hidden = false;
@@ -195,7 +227,8 @@ export function createDecorate({ catalog, state, layout, view, audio, changed, c
         putDown();
         return;
       }
-      selected = view.thingAt(x, y, ['piece'])?.ref.id ?? null;
+      spot = view.thingAt(x, y, ['seat'])?.ref.seat ?? null;
+      selected = spot === null ? view.thingAt(x, y, ['piece'])?.ref.id ?? null : seatPiece(spot);
       describe();
       refresh();
     },
