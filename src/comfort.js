@@ -1,4 +1,5 @@
 // How nice every seat is, from its chair and table to what stands and hangs around it.
+import { keyAt, lookOf, worthOf } from './covers.js';
 import { area, remembered, seatArea, seatPiece, seats, zoneOf } from './grid.js';
 
 export const COMFORT = ['bare', 'plain', 'nice', 'cosy', 'lovely'];
@@ -35,18 +36,27 @@ export function around(catalog, state, { seat, table }) {
   return known.around.get(id);
 }
 
-// { score, step, parts }. parts: what counts, the best of it first. The second of the same thing counts half, the third nothing.
+// What a thing counts as, and how much there can be of each. So a good seat needs a bit of everything.
+const GROUPS = { seat: 3, table: 3, plants: 5, light: 5, decor: 8, floor: 3, wall: 3 };
+export const groupOf = (item) => (item.seat ? 'seat' : item.table ? 'table' : item.floor ? 'floor' : item.wallpaper ? 'wall' : item.light ? 'light' : item.group === 'plants' ? 'plants' : 'decor');
+
+// { score, step, groups }. groups: { id, points, most }. The second of the same thing counts half, the third nothing.
 export function comfort(catalog, state, pair) {
   const counts = {};
-  const parts = [];
-  const add = (item) => {
+  const sums = {};
+  const add = (group, worth) => { sums[group] = (sums[group] ?? 0) + worth; };
+  for (const p of around(catalog, state, pair)) {
+    const item = catalog.item(p.item);
     counts[item.id] = (counts[item.id] ?? 0) + 1;
-    if (item.pleasant && counts[item.id] < 3) parts.push({ item: item.id, worth: item.pleasant / counts[item.id] });
-  };
-  for (const p of around(catalog, state, pair)) add(catalog.item(p.item));
-  for (const i of catalog.covers) if ((i.floor ?? i.wallpaper) === (i.floor ? state.floor : state.wallpaper)) add(i);
-  const score = parts.reduce((sum, p) => sum + p.worth, 0);
-  return { score, step: FROM.filter((n) => score >= n).length, parts: parts.sort((a, b) => b.worth - a.worth) };
+    if (item.pleasant && counts[item.id] < 3) add(groupOf(item), item.pleasant / counts[item.id]);
+  }
+  // Of the room the seat is in.
+  const { floor, wallpaper } = lookOf(catalog, state, keyAt(catalog, find(state, seatPiece(pair.seat))));
+  add('floor', worthOf(catalog, 'floor', floor));
+  add('wall', worthOf(catalog, 'wallpaper', wallpaper));
+  const groups = Object.entries(GROUPS).map(([id, most]) => ({ id, points: Math.min(most, sums[id] ?? 0), most }));
+  const score = groups.reduce((sum, g) => sum + g.points, 0);
+  return { score, step: FROM.filter((n) => score >= n).length, groups };
 }
 
 // Every seat with its step, as it would be with the piece in the hand put down where it is.
@@ -70,7 +80,7 @@ export const visitWorth = (state, step) => (step || state.day > state.spared ? W
 export function has(catalog, state, { where, items }, pair) {
   const good = (p) => items.includes(catalog.item(p.item));
   if (where === 'cafe') return state.placed.some(good);
-  if (where === 'floor' || where === 'wallpaper') return state[where] !== catalog.start[where];
+  if (where === 'floor' || where === 'wallpaper') return worthOf(catalog, where, lookOf(catalog, state, keyAt(catalog, find(state, seatPiece(pair.seat))))[where]) > 0;
   if (where === 'seat') return good(find(state, seatPiece(pair.seat)));
   if (where === 'top') return good(find(state, pair.table));
   return around(catalog, state, pair).some((p) => good(p) && (where !== 'table' || p.on === pair.table));

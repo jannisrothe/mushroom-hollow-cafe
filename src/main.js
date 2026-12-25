@@ -499,6 +499,7 @@ function play({ sprites, ...data }, catalog, art) {
   // Stands still with the café, so nobody walks on the spot.
   let moving = 0;
   let saveIn = 30;
+  let framed = null;
   function frame(time) {
     const dt = Math.min((time - last) / 1000, 0.1);
     // The café itself.
@@ -535,7 +536,11 @@ function play({ sprites, ...data }, catalog, art) {
       $('#board').hidden = $('#trips').hidden = talking || arranging;
       $('#stock').disabled = arranging;
       $('#ui > header').hidden = arranging && innerHeight < 460;
-      Object.assign(view.cam, { fit: arranging, inset: arranging ? $(decorate.open ? '#decor' : areas.open ? '#area' : '#seat').offsetHeight + 30 : 74 });
+      // Measured once for every tool. The room must not jump whenever a panel has more to say.
+      const panel = arranging && (decorate.open ? '#decor' : areas.open ? '#area' : '#seat');
+      const frameOf = `${panel} ${innerWidth} ${innerHeight}`;
+      if (frameOf !== framed) Object.assign(view.cam, { fit: arranging, inset: panel ? $(panel).offsetHeight + 30 : 74 });
+      framed = frameOf;
       if (!evening.open) audio.setPaused(panels.open);
     }
     bench.draw(dt);

@@ -27,14 +27,27 @@ export function createDecorate({ catalog, state, layout, view, audio, changed, c
     $('#reason').classList.toggle('bad', bad);
   }
 
-  const names = (list, type) => new Intl.ListFormat('en-GB', { type }).format(list);
+  const names = (list) => new Intl.ListFormat('en-GB', { type: 'disjunction' }).format(list);
   // How nice a seat is, why, and what would make it nicer.
-  function seatWords(pair) {
-    const { step, parts } = comfort(catalog, state, pair);
-    const counts = [...new Set(parts.map((p) => catalog.item(p.item).name.toLowerCase()))].slice(0, 4);
+  // On a card of its own, so that nothing below it changes its size.
+  function card(pair) {
+    const { step, groups } = comfort(catalog, state, pair);
     const missing = step < COMFORT.length - 1 ? helps(catalog, state, pair).slice(0, 2).map((k) => k.thing) : [];
     const wish = requestsOf(catalog, state).find((o) => o.seat === pair.seat);
-    return [wish && `${wish.name}: ${wish.line}`, text('comfort_seat', { step: text(`comfort_${COMFORT[step]}`) }), counts.length && text('comfort_counts', { list: names(counts, 'conjunction') }), missing.length && text('comfort_helps', { list: names(missing, 'disjunction') })].filter(Boolean).join(' ');
+    const piece = find(seatPiece(pair.seat));
+    $('#about').replaceChildren(
+      el('h3', { textContent: catalog.item(piece.item).name }),
+      el('p', { className: 'rating', ariaLabel: text('comfort_stars', { n: step + 1, step: text(`comfort_${COMFORT[step]}`) }) }, el('span', { className: 'full', textContent: '★'.repeat(step + 1) }), el('span', { textContent: '★'.repeat(COMFORT.length - 1 - step) }), ` ${text(`comfort_${COMFORT[step]}`)}`),
+      el('ul', {}, ...groups.map(({ id, points, most }) => {
+        const bar = el('i');
+        bar.style.setProperty('--full', points / most);
+        return el('li', { title: text('comfort_points', { name: text(`comfort_group_${id}`), n: points, most }) }, text(`comfort_group_${id}`), bar);
+      })),
+      ...(missing.length ? [el('p', { textContent: text('comfort_helps', { list: names(missing) }) })] : []),
+      ...(wish ? [el('p', { textContent: `${wish.name}: ${wish.line}` })] : []),
+    );
+    // On the side where the seat is not.
+    $('#about').classList.toggle('right', view.toScreen((piece.x + 1) * CELL) < innerWidth / 2);
   }
 
   // The signs on the seats. Worked out again only when something is different.
@@ -52,13 +65,19 @@ export function createDecorate({ catalog, state, layout, view, audio, changed, c
 
   // What is worth knowing about the selected thing.
   function describe() {
+    $('#about').hidden = true;
     if (held?.fresh) return held.why ? say(text(held.why), true) : say(text('put_down', { name: catalog.item(held.piece.item).name }));
     const piece = find(selected);
     if (!piece) return say(text('decorate_help'));
     const item = catalog.item(piece.item);
     if (!item.seat) return say(item.name);
     const here = seats(catalog, state.placed).filter((s) => seatPiece(s.seat) === piece.id);
-    if (here.length) return say(`${item.name}. ${seatWords(here.find((s) => s.seat === spot) ?? here[0])}`);
+    if (here.length) {
+      card(here.find((s) => s.seat === spot) ?? here[0]);
+      // Not while something is on its way.
+      $('#about').hidden = Boolean(held);
+      return say(item.name);
+    }
     const turned = item.turns && [0, 1, 2, 3].some((dir) => seats(catalog, state.placed.map((p) => (p === piece ? { ...p, dir } : p))).some((s) => seatPiece(s.seat) === piece.id));
     return say(text(turned ? 'faces_away' : 'not_seat'));
   }
@@ -165,7 +184,7 @@ export function createDecorate({ catalog, state, layout, view, audio, changed, c
       open = false;
       selected = held = null;
       layout.finish();
-      $('#decor').hidden = true;
+      $('#decor').hidden = $('#about').hidden = true;
       view.cam.free = false;
       changed();
       closed();

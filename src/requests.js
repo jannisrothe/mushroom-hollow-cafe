@@ -1,5 +1,6 @@
 // What guests would like to have in the café. The words and the kinds are in data/wishes.json.
-import { NEAR, has } from './comfort.js';
+import { NEAR, comfort, groupOf, has } from './comfort.js';
+import { keyAt, lookOf } from './covers.js';
 import { area, seatPiece, seats, zoneOf } from './grid.js';
 import { lacks, level } from './layout.js';
 import { hasStar } from './quests.js';
@@ -22,7 +23,8 @@ const kindOf = (catalog, o) => catalog.wishes.find((k) => k.id === o.kind);
 const isCover = (kind) => ['floor', 'wallpaper'].includes(kind.where);
 const pairs = (catalog, state) => seats(catalog, state.placed);
 const pairOf = (catalog, state, seat) => pairs(catalog, state).find((p) => p.seat === seat);
-const count = (catalog, state, kind) => (isCover(kind) ? state[kind.where] : state.placed.filter((p) => kind.items.includes(catalog.item(p.item))).length);
+// room: whose floor or wall it is about.
+const count = (catalog, state, kind, room = 'main') => (isCover(kind) ? lookOf(catalog, state, room)[kind.where] : state.placed.filter((p) => kind.items.includes(catalog.item(p.item))).length);
 
 const purseOf = (state) => state.coins + (state.last?.earned ?? 0);
 // What there is of a kind for this seat: in the storeroom, or in the shop and not too dear.
@@ -30,13 +32,15 @@ function options(catalog, state, kind, pair, purse = purseOf(state)) {
   const now = level(catalog, state.renown);
   const chair = pair && state.placed.find((p) => p.id === seatPiece(pair.seat));
   const zone = chair && zoneOf(catalog.room, chair);
+  const room = chair ? keyAt(catalog, chair) : 'main';
+  if (kind.where === 'wallpaper' && room === 'terrace') return [];
   const stands = ({ layer, outdoor }) => {
     if (!chair || kind.where === 'cafe') return !outdoor || Boolean(catalog.room.wall);
     if (outdoor) return zone.kind === 'terrace';
     // Things hang on the back wall of a room, and a terrace has none.
     return layer !== 'wall' || (zone.kind !== 'terrace' && area(catalog, chair).y - zone.y < NEAR);
   };
-  return kind.items.filter((i) => stands(i) && (isCover(kind) ? (i.floor ?? i.wallpaper) !== state[kind.where] : true)
+  return kind.items.filter((i) => stands(i) && (isCover(kind) ? (i.floor ?? i.wallpaper) !== count(catalog, state, kind, room) : true)
     && (state.storeroom[i.id] || state.owned.includes(i.id) || (i.price && i.level <= now && i.price <= purse && !lacks(catalog, state, i))));
 }
 
@@ -49,12 +53,16 @@ export function answers(catalog, state, g) {
     && (isCover(kind) ? (state.day + g.id) % RARE === 0 : !has(catalog, state, kind, pair)) && options(catalog, state, kind, pair).length);
 }
 
-// The kinds that would make a seat nicer and are not there yet.
-export const helps = (catalog, state, pair) => catalog.wishes.filter((kind) => !isCover(kind) && kind.where !== 'cafe' && !has(catalog, state, kind, pair) && options(catalog, state, kind, pair, Infinity).length);
+// The kinds that would make a seat nicer and are not there yet. What there is least of comes first.
+export function helps(catalog, state, pair) {
+  const { groups } = comfort(catalog, state, pair);
+  const full = (kind) => groups.map((g) => (g.id === groupOf(kind.items[0]) ? g.points / g.most : 0)).reduce((a, b) => a + b);
+  return catalog.wishes.filter((kind) => kind.where !== 'cafe' && !has(catalog, state, kind, pair) && options(catalog, state, kind, pair, Infinity).length).sort((a, b) => full(a) - full(b));
+}
 
 function fulfilled(catalog, state, o) {
   const kind = kindOf(catalog, o);
-  const now = count(catalog, state, kind);
+  const now = count(catalog, state, kind, o.room);
   if (isCover(kind)) return now !== o.was;
   const pair = pairOf(catalog, state, o.seat);
   if (pair || kind.where === 'cafe') return has(catalog, state, kind, pair);
@@ -90,7 +98,8 @@ export function createRequests(catalog, state, { say, heart, joy }) {
     const kind = kinds[n % kinds.length];
     const line = n % kind.lines.length;
     Object.assign(mine, { asked: state.day, last: kind.id });
-    mine.open.push({ kind: kind.id, name: g.name, seat: g.seat, left: DAYS, line, was: count(catalog, state, kind) });
+    const room = isCover(kind) ? { room: keyAt(catalog, state.placed.find((p) => p.id === seatPiece(g.seat))) } : {};
+    mine.open.push({ kind: kind.id, name: g.name, seat: g.seat, left: DAYS, line, was: count(catalog, state, kind, room.room), ...room });
     say('request', { line: kind.lines[line] }, g.name);
   }
 
@@ -142,7 +151,7 @@ export function unpackRequests(catalog, raw) {
     && (isCover(known(o)) ? typeof o.was === 'string' : Number.isInteger(o.was));
   return {
     open: list(open).filter(sound).filter((o, i, all) => all.findIndex((x) => x.kind === o.kind || x.name === o.name) === i).slice(0, MOST)
-      .map(({ kind, name, seat, left, line, was }) => ({ kind, name, seat, left, line, was })),
+      .map(({ kind, name, seat, left, line, was, room }) => ({ kind, name, seat, left, line, was, ...(typeof room === 'string' && isCover(known({ kind })) ? { room } : {}) })),
     thanks: [...new Set(list(thanks).filter((name) => typeof name === 'string' && catalog.named(name)))],
     asked: Number.isInteger(asked) ? asked : null,
     last: catalog.wishes.some((k) => k.id === last) ? last : null,

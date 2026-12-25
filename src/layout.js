@@ -1,4 +1,5 @@
 // Buying things and arranging them. Every action answers { ok } and, if not, why.
+import { paint } from './covers.js';
 import { STEPS, area, cutOff, floors, front, hatches, inside, key, passes, problem, seatPiece, seats, solid, wallRows, within, zoneOf } from './grid.js';
 import { findPath, nearestFree } from './path.js';
 import { TILE, free, sound, usual } from './plan.js';
@@ -6,7 +7,7 @@ import { GREEN } from './pictures.js';
 import { crew, jobs } from './staff.js';
 import { enter } from './state.js';
 
-const KEPT = ['coins', 'placed', 'storeroom', 'upgrades', 'recipes', 'stock', 'owned', 'outfit', 'uniform', 'floor', 'wallpaper', 'tables', 'today', 'did', 'deliveries'];
+const KEPT = ['coins', 'placed', 'storeroom', 'upgrades', 'recipes', 'stock', 'owned', 'outfit', 'uniform', 'floor', 'wallpaper', 'covers', 'tables', 'today', 'did', 'deliveries'];
 // How much of a new ingredient comes with the recipe that needs it.
 const SUPPLY = 8;
 const yes = (extra) => ({ ok: true, ...extra });
@@ -64,11 +65,8 @@ export function createLayout(catalog, state) {
   };
 
 
-  function wear(id) {
-    const { floor, wallpaper } = catalog.item(id);
-    if (floor) state.floor = state.floor === floor ? catalog.start.floor : floor;
-    if (wallpaper) state.wallpaper = state.wallpaper === wallpaper ? catalog.start.wallpaper : wallpaper;
-  }
+  // where: a room, see covers.js.
+  const wear = (id, where = 'main') => paint(catalog, state, catalog.item(id), where);
 
   // Takes a piece off the floor, with whatever stands on it.
   function lift(id) {
@@ -286,7 +284,7 @@ export function createLayout(catalog, state) {
     begin() {
       past = [];
     },
-    // at: where on the plan, for a room or a kitchen.
+    // at: where on the plan, for a room or a kitchen. For a floor or wallpaper, the room it goes to first.
     buy(id, at = null) {
       const why = refused(id);
       if (why) return no(why);
@@ -294,7 +292,7 @@ export function createLayout(catalog, state) {
       const price = costOf(state, item);
       const { plan } = catalog.room;
       const spot = at ?? (['rooms', 'kitchens'].includes(item.again) ? usual(item.again, plan) : null);
-      if (at && !free(plan).some((s) => s.join() === at.join())) return no('no_way_there');
+      if (at && item.again && !free(plan).some((s) => s.join() === at.join())) return no('no_way_there');
       const was = new Set(cutOff(catalog, state.placed));
       remember();
       state.coins -= price;
@@ -312,7 +310,7 @@ export function createLayout(catalog, state) {
         state.outfit = id;
       } else if (item.floor || item.wallpaper) {
         state.owned.push(id);
-        wear(id);
+        wear(id, at ?? 'main');
       } else if (item.again) {
         state[item.again]++;
         if (spot) {

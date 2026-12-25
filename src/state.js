@@ -78,6 +78,8 @@ export function newState(catalog) {
     owned: [],
     floor: start.floor,
     wallpaper: start.wallpaper,
+    // Floors and walls of all the other rooms, where somebody has chosen them. See covers.js.
+    covers: {},
     nextId: start.placed.length + 1,
     pip: { x, y, dir: 0, path: [], tray: [] },
     guests: [],

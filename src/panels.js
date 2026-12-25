@@ -1,4 +1,5 @@
 // The pop-ups: shop, pantry, settings, and the cards for levels and closing time.
+import { surfaces } from './covers.js';
 import { el } from './dom.js';
 import { costOf, lacks, level, mostOf, owned } from './layout.js';
 import { askedFor, createManage, nameOf } from './manage.js';
@@ -68,11 +69,13 @@ export function createPanels(game) {
     const now = level(catalog, state.renown);
     const locked = item.level > now;
     const mine = owned(state, item);
-    const worn = state.floor === item.floor || state.wallpaper === item.wallpaper;
+    // With more than one room, somebody has to say where.
+    const rooms = (item.floor || item.wallpaper) && surfaces(catalog).length > 1;
     const need = lacks(catalog, state, item);
     let side;
     if (!locked && need) side = el('strong', { className: 'needs', textContent: text('needs', { name: catalog.item(need).name.toLowerCase() }) });
     else if (locked) side = el('strong', { textContent: text('level', { n: item.level }) });
+    else if (mine && rooms) side = button(text('cover_choose'), () => { audio.play('tap'); plan.cover(item); });
     else if (mine && (item.floor || item.wallpaper)) {
       const on = (item.floor && state.floor === item.floor) || (item.wallpaper && state.wallpaper === item.wallpaper);
       side = button(text(on ? 'change_back' : 'use_it'), () => {
@@ -86,9 +89,10 @@ export function createPanels(game) {
       const price = costOf(state, item);
       side = button(`${price}`, () => {
         // Rooms and kitchens go where Pip wants them.
-        const choose = ['rooms', 'kitchens'].includes(item.again);
+        const choose = ['rooms', 'kitchens'].includes(item.again) || rooms;
         const { ok, why } = choose ? { ok: !layout.refused(item.id), why: layout.refused(item.id) } : layout.buy(item.id);
         if (!ok) return redraw(() => shop({ error: text(why, { n: price - state.coins }) }), `[data-id=${item.id}]`);
+        if (rooms) return plan.cover(item);
         if (choose) return plan.build(item);
         audio.play('end');
         if (item.outfit) game.wear();

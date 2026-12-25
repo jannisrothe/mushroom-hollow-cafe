@@ -1,5 +1,5 @@
 // Draws the café. It reads the state and never changes it.
-import { COMFORT } from './comfort.js';
+import { lookOf } from './covers.js';
 import { hasStar, questOf } from './quests.js';
 import { pictureOf, requestBy } from './requests.js';
 import { CELL, area, floors, hatches, indoors, isHatch, passes, seatArea, seatPiece } from './grid.js';
@@ -226,16 +226,17 @@ export function createView(canvas, catalog, sprites, art) {
     const { water } = room.look;
     if (water) cover(art.floor_pale_oak, WORLD.left, door.y * CELL + 8, -WORLD.left, door.d * CELL - 16);
     else b.drawImage(art.stones, -82, (door.y + door.d / 2) * CELL - 24, 72, 48);
-    if (room.kitchen) kitchenFloor(b, w, cover, wood);
-    cover(art[`floor_${state.floor}`], 0, 0, w, d);
-    cover(art[`wall_${state.wallpaper}`], 0, -WALL, w, WALL);
+    if (room.kitchen) kitchenFloor(state, b, w, cover, wood);
+    const { floorIn, wallIn } = coats(state, b, cover);
+    floorIn('main', 0, 0, w, d);
+    wallIn('main', 0, -WALL, w, WALL);
     b.fillStyle = 'rgb(60 30 14 / .18)';
     b.fillRect(0, 0, w, 6);
     b.fillRect(0, 0, 4, d);
     if (room.kitchen) {
       wood(-12, -WALL - 6, w + 24, 10);
       for (const o of room.kitchen.doors) {
-        cover(art.floor_clay_tiles, o.x * CELL, -WALL - 6, o.w * CELL, WALL + 6);
+        floorIn('back', o.x * CELL, -WALL - 6, o.w * CELL, WALL + 6);
         b.fillStyle = 'rgb(30 16 8 / .3)';
         b.fillRect(o.x * CELL, -WALL + 4, o.w * CELL, WALL - 4);
       }
@@ -255,15 +256,39 @@ export function createView(canvas, catalog, sprites, art) {
     return page;
   }
 
+  // What paints the floor and the wall of a room, see covers.js.
+  function coats(state, b, cover) {
+    const look = (key) => lookOf(catalog, state, key);
+    return {
+      floorIn(key, x, y, wide, high) {
+        const { floor } = look(key);
+        if (floor !== 'paving') cover(art[`floor_${floor}`], x, y, wide, high);
+        else if (room.look.water) cover(art.floor_pale_oak, x, y, wide, high);
+        else cover(art.paving, x, y, wide, high, 1);
+      },
+      wallIn(key, x, y, wide, high) {
+        const { wallpaper } = look(key);
+        const earth = art[room.look.earth];
+        if (wallpaper === 'roots') cover(earth, x, y, wide, high, room.look.water ? 2 : high / earth.height);
+        else if (wallpaper !== 'kitchen_wall') cover(art[`wall_${wallpaper}`], x, y, wide, high);
+        else {
+          const pans = art.kitchen_wall;
+          const each = (pans.width / pans.height) * WALL;
+          for (let at = 0; at < wide; at += each) {
+            const part = Math.min(1, (wide - at) / each);
+            b.drawImage(pans, 0, 0, pans.width * part, pans.height, x + at, y + high - WALL, each * part, WALL);
+          }
+        }
+      },
+    };
+  }
+
   // Behind the back wall: tiles, pans, and low walls on both sides.
-  function kitchenFloor(b, w, cover, wood) {
+  function kitchenFloor(state, b, w, cover, wood) {
+    const { floorIn, wallIn } = coats(state, b, cover);
     const from = room.kitchen.top * CELL;
-    cover(art.floor_clay_tiles, 0, from, w, -from);
-    const tiles = art.kitchen_wall;
-    for (let x = 0, wide = (tiles.width / tiles.height) * WALL; x < w; x += wide) {
-      const part = Math.min(1, (w - x) / wide);
-      b.drawImage(tiles, 0, 0, tiles.width * part, tiles.height, x, from - WALL, wide * part, WALL);
-    }
+    floorIn('back', 0, from, w, -from);
+    wallIn('back', 0, from - WALL, w, WALL);
     b.fillStyle = 'rgb(60 30 14 / .18)';
     b.fillRect(0, from, w, 6);
     wood(-12, from - WALL, 12, WALL - from);
@@ -272,23 +297,13 @@ export function createView(canvas, catalog, sprites, art) {
 
   // Every further room and kitchen: first all floors and back walls, then what stands between them.
   function tiles(state, b, cover, wood) {
-    const all = [...room.lowers.map((t) => ({ ...t, side: false })), ...room.sides.map((t) => ({ ...t, side: true }))];
+    const { floorIn, wallIn } = coats(state, b, cover);
+    const all = [...room.lowers.map((t, i) => ({ ...t, side: false, key: `room_${i}` })), ...room.sides.map((t, i) => ({ ...t, side: true, key: `side_${i}` }))];
     const taken = new Set(['0,0', '1,0', ...all.map((t) => `${t.c},${t.r}`)]);
-    for (const { x, top, y, end, w, r, side, floor } of all) {
+    for (const { x, top, y, end, w, r, side, key } of all) {
       const [left, from, to, wide, deep] = [x, top, y, w, end - y].map((n) => n * CELL);
-      if (side) {
-        const pans = art.kitchen_wall;
-        const each = (pans.width / pans.height) * WALL;
-        for (let at = 0; at < wide; at += each) {
-          const part = Math.min(1, (wide - at) / each);
-          b.drawImage(pans, 0, 0, pans.width * part, pans.height, left + at, to - WALL, each * part, WALL);
-        }
-      } else if (r > 0) {
-        // Among the roots.
-        const earth = art[room.look.earth];
-        cover(earth, left, from, wide, to - from, room.look.water ? 2 : (to - from) / earth.height);
-      } else cover(art[`wall_${state.wallpaper}`], left, from, wide, to - from);
-      cover(side ? art.floor_clay_tiles : art[`floor_${floor}`], left, to, wide, deep);
+      wallIn(key, left, from, wide, to - from);
+      floorIn(key, left, to, wide, deep);
       b.fillStyle = side || r < 1 ? 'rgb(60 30 14 / .18)' : 'rgb(30 16 8 / .28)';
       b.fillRect(left, to, wide, 6);
       b.fillRect(left, to, 4, deep);
@@ -302,19 +317,19 @@ export function createView(canvas, catalog, sprites, art) {
       wood(left - 12, from, right - left + 24, 12);
       if (!taken.has(`${col},${r + 1}`)) wood(left - 12, bottom, right - left + 24, 12);
     }
-    for (const l of room.links) (l.dir === 'down' ? stairs : opening)(b, cover, wood, l);
+    for (const l of room.links) (l.dir === 'down' ? stairs(b, wood, l) : opening(b, floorIn, wood, l));
   }
 
   // A doorway in the wall between two tiles.
-  function opening(b, cover, wood, { x, y, d, kitchen, to }) {
+  function opening(b, floorIn, wood, { x, y, d, kitchen, to }) {
     const [left, from, until] = [x * CELL, y * CELL, (y + d) * CELL];
-    const lower = room.lowers.find((l) => l.c === to[0] && l.r === to[1]);
-    cover(kitchen === null && lower ? art[`floor_${lower.floor}`] : art.floor_clay_tiles, left, from, CELL, until - from);
+    const lower = room.lowers.findIndex((l) => l.c === to[0] && l.r === to[1]);
+    floorIn(kitchen !== null ? `side_${kitchen}` : lower < 0 ? 'terrace' : `room_${lower}`, left, from, CELL, until - from);
     for (const at of [from - 8, until]) wood(left - 3, at - 26, CELL + 6, 34);
   }
 
   // Stairs down through the earth. Further down there is less light.
-  function stairs(b, cover, wood, l) {
+  function stairs(b, wood, l) {
     const [x, from, wide, high] = [l.x * CELL, l.y * CELL, l.w * CELL, (l.d * CELL) / 9];
     for (let i = 0; i < 9; i++) {
       const dark = 1 - i * 0.045;
@@ -333,9 +348,9 @@ export function createView(canvas, catalog, sprites, art) {
     const { wall } = room;
     const right = (room.wall.x + TILE.w) * CELL;
     const { water } = room.look;
-    if (water) cover(art.floor_pale_oak, w + CELL, 0, right - w - CELL, d);
-    else cover(art.paving, w + CELL, 0, right - w - CELL, d, 1);
-    cover(art[`floor_${state.floor}`], w, wall.y * CELL, CELL, wall.d * CELL);
+    const { floorIn } = coats(state, b, cover);
+    floorIn('terrace', w + CELL, 0, right - w - CELL, d);
+    floorIn('main', w, wall.y * CELL, CELL, wall.d * CELL);
     const hedge = art.hedge;
     const [hw, hh] = [(hedge.width / hedge.height) * 52, 52];
     b.save();
@@ -759,23 +774,22 @@ export function createView(canvas, catalog, sprites, art) {
   function seatSign(state, { seat, step, change, picture: wish }, ghost) {
     const chair = seatPiece(seat) === ghost?.id ? ghost : state.placed.find((p) => p.id === seatPiece(seat));
     const box = seatArea(catalog, chair, seat);
-    // Never too small to read.
-    const k = Math.max(1, 0.95 / cam.scale);
-    const [x, y] = [(box.x + box.w / 2) * CELL, (box.y + box.d) * CELL - 3];
-    const word = catalog.text(`comfort_${COMFORT[step]}`);
-    c.font = `700 ${12 * k}px Sora, sans-serif`;
-    c.textAlign = 'center';
-    const [w, h] = [Math.ceil(c.measureText(word).width + 10 * k), Math.round(17 * k)];
-    c.fillStyle = change > 0 ? '#3f7a2a' : change < 0 ? '#c0392b' : WOOD.dark;
-    const edge = change ? 3 : 2;
-    c.fillRect(x - w / 2 - edge, y - h / 2 - edge, w + edge * 2, h + edge * 2);
-    c.fillStyle = SIGNS[step];
-    c.fillRect(x - w / 2, y - h / 2, w, h);
+    // Never too small to read, and never wider than the seat.
+    const r = Math.min(CELL - 3, 10 * Math.max(1, 0.95 / cam.scale));
+    const [x, y] = [(box.x + box.w / 2) * CELL, (box.y + box.d) * CELL - 5];
+    for (const [colour, wide] of [[change > 0 ? '#3f7a2a' : change < 0 ? '#c0392b' : WOOD.dark, r + (change ? 4 : 2)], [SIGNS[step], r]]) {
+      c.fillStyle = colour;
+      c.beginPath();
+      c.arc(x, y, wide, 0, 7);
+      c.fill();
+    }
     c.fillStyle = WOOD.dark;
-    c.fillText(word, x, y + 4 * k);
+    c.font = `800 ${r * 1.3}px Sora, sans-serif`;
+    c.textAlign = 'center';
+    c.fillText(step + 1, x, y + r * 0.47);
     const g = wish && state.guests.find((o) => o.seat === seat && !['arriving', 'leaving'].includes(o.state));
     if (wish) bubble(x, g ? topOf(state, { guest: g.id })[1] - 2 : box.y * CELL - 14, thing(wish), 28, 0, HONEY);
-    boxes.push({ kind: 'seat', ref: { seat }, box: { x: x - w / 2, y: y - h / 2, w, h } });
+    boxes.push({ kind: 'seat', ref: { seat }, box: { x: x - r, y: y - r, w: r * 2, h: r * 2 } });
   }
 
   // A seat somebody unusual could have.
@@ -885,7 +899,7 @@ export function createView(canvas, catalog, sprites, art) {
       limits();
       // From far away half the detail is enough.
       const k = cam.scale * size.dpr > 1 ? 2 : 1;
-      const look = `${state.floor} ${state.wallpaper} ${k}`;
+      const look = `${state.floor} ${state.wallpaper} ${JSON.stringify(state.covers)} ${k}`;
       if (backdrop?.look !== look || backdrop.room !== room) backdrop = { look, room, pages: new Map() };
       c.imageSmoothingEnabled = false;
       place();
@@ -1103,6 +1117,8 @@ export function createView(canvas, catalog, sprites, art) {
       limits();
       [cam.x, cam.y] = [x - size.w / cam.scale / 2, y - size.h / cam.scale / 2];
     },
+    // Where on the screen something in the room is, from the left.
+    toScreen: (x) => (x - cam.x) * cam.scale,
     middle: () => [(cam.x + size.w / cam.scale / 2) / CELL, (cam.y + (size.h - cam.inset) / cam.scale / 2) / CELL],
   };
 }

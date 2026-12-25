@@ -7,7 +7,7 @@ import { solid } from './grid.js';
 import { managed } from './staff.js';
 import { newState } from './state.js';
 
-export const LOCAL = ['place', 'rooms', 'kitchens', 'spots', 'day', 'spared', 'requests', 'clock', 'closed', 'closing', 'staff', 'resting', 'ready', 'mood', 'news', 'asked', 'last', 'stock', 'used', 'deeds', 'deliveries', 'courier', 'managing', 'placed', 'floor', 'wallpaper', 'pip', 'guests', 'tables', 'today'];
+export const LOCAL = ['place', 'rooms', 'kitchens', 'spots', 'day', 'spared', 'requests', 'clock', 'closed', 'closing', 'staff', 'resting', 'ready', 'mood', 'news', 'asked', 'last', 'stock', 'used', 'deeds', 'deliveries', 'courier', 'managing', 'placed', 'floor', 'wallpaper', 'covers', 'pip', 'guests', 'tables', 'today'];
 export const local = (from) => Object.fromEntries(LOCAL.map((k) => [k, from[k]]));
 // Stars two cafés need for the last card of the story.
 const BEST = 85;

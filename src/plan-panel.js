@@ -2,6 +2,7 @@
 import { el } from './dom.js';
 import { costOf } from './layout.js';
 import { pictureUrl } from './pictures.js';
+import { lookOf, surfaces } from './covers.js';
 import { free, loose } from './plan.js';
 
 // game: as in panels.js, with open(), close(), button() and built(item) of the panels.
@@ -28,15 +29,20 @@ export function createPlan({ catalog, state, layout, audio, changed, open, close
     }
     return grid;
   }
+  // What the floor or the wall of a room looks like.
+  const pictureOf = (key, kind = 'floor') => {
+    const name = lookOf(catalog, state, key)[kind];
+    return name === 'roots' ? catalog.room.look.earth : ['paving', 'kitchen_wall'].includes(name) ? name : `${kind === 'floor' ? 'floor' : 'wall'}_${name}`;
+  };
   const house = () => [
-    { spot: [0, 0], label: text('plan_main'), picture: `floor_${state.floor}` },
-    { spot: [1, 0], label: text('plan_terrace'), picture: 'paving' },
-    ...(catalog.room.kitchen ? [{ spot: [0, -1], label: text('plan_back'), picture: 'floor_clay_tiles' }] : []),
+    { key: 'main', spot: [0, 0], label: text('plan_main'), picture: pictureOf('main') },
+    ...(catalog.room.wall ? [{ key: 'terrace', spot: [1, 0], label: text('plan_terrace'), picture: pictureOf('terrace') }] : []),
+    ...(catalog.room.kitchen ? [{ key: 'back', spot: [0, -1], label: text('plan_back'), picture: pictureOf('back') }] : []),
   ];
   // What can be moved: the rooms count on from the main one, and so do the kitchens.
   const tiles = (plan) => ['rooms', 'kitchens'].flatMap((kind) => plan[kind].map((spot, i) => ({
-    kind, i, spot, label: text(kind === 'rooms' ? 'plan_room' : 'plan_kitchen', { n: i + 2 }),
-    picture: kind === 'rooms' ? `floor_${catalog.room.lowers[i].floor}` : 'floor_clay_tiles',
+    kind, i, spot, key: `${kind === 'rooms' ? 'room' : 'side'}_${i}`, label: text(kind === 'rooms' ? 'plan_room' : 'plan_kitchen', { n: i + 2 }),
+    picture: pictureOf(`${kind === 'rooms' ? 'room' : 'side'}_${i}`),
   })));
   const plus = (spot, n, act) => ({ spot, label: '+', name: text('plan_spot', { n }), className: 'spot', act });
 
@@ -102,5 +108,34 @@ export function createPlan({ catalog, state, layout, audio, changed, open, close
       el('div', { className: 'row' }, ...(state.closed ? [keep] : []), button(text('cancel'), back)),
     ]);
   }
-  return { build, arrange };
+
+  // Which rooms should have this floor or wallpaper? The first tap buys it, every other one is free.
+  function cover(item, error = null) {
+    const kind = item.floor ? 'floor' : 'wallpaper';
+    const mine = state.owned.includes(item.id);
+    const all = surfaces(catalog).filter((s) => item.floor || s.wall).map((s) => s.key);
+    const on = (key) => lookOf(catalog, state, key)[kind] === item[kind];
+    const tap = (key, act) => {
+      const { ok = true, why } = act() ?? {};
+      if (!ok) return cover(item, text(why, { n: item.price - state.coins }));
+      audio.play(mine ? 'tap' : 'end');
+      changed();
+      cover(item);
+      document.querySelector(`.plan [data-spot="${key}"]`)?.focus({ preventScroll: true });
+      return undefined;
+    };
+    const everywhere = button(text('cover_all'), () => tap(null, () => { for (const key of all) if (!on(key)) layout.wear(item.id, key); }), 'green');
+    everywhere.disabled = all.every(on);
+    show(item.name, [
+      el('p', { textContent: text(mine ? 'cover_help' : 'cover_buy', { price: item.price }) }),
+      map([...house(), ...tiles(catalog.room.plan)].map(({ key, spot, label }) => ({
+        spot, label, picture: key === 'terrace' && kind === 'wallpaper' ? pictureOf(key) : pictureOf(key, kind),
+        ...(all.includes(key) ? { pressed: on(key), act: () => tap(spot, () => (mine ? layout.wear(item.id, key) : layout.buy(item.id, key))) } : {}),
+      }))),
+      ...(error ? [el('p', { className: 'error', role: 'alert', textContent: error })] : []),
+      el('div', { className: 'row' }, ...(mine ? [everywhere] : []), button(text('done'), back)),
+    ]);
+    return undefined;
+  }
+  return { build, arrange, cover };
 }

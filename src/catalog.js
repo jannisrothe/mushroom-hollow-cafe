@@ -79,7 +79,7 @@ export function createCatalog({ items, recipes, guests, text, levels, managing, 
     return seen.get(key);
   }
   // What guests may wish for, each with the things that will do. Seats and tables have to be nicer than the plain ones.
-  const wanted = wishes.map((kind) => ({ ...kind, items: items.filter((i) => (kind.ids ? kind.ids.includes(i.id) : kind.like ? i.pleasant && Object.entries(kind.like).every(([k, v]) => i[k] === v) : i[kind.where])) }));
+  const wanted = wishes.map((kind) => ({ ...kind, items: items.filter((i) => (kind.ids ? kind.ids.includes(i.id) : kind.like ? i.pleasant >= (kind.least ?? 0) && Object.entries(kind.like).every(([k, v]) => i[k] === v) : i[kind.where])) }));
   return {
     items,
     wishes: wanted,

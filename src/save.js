@@ -10,6 +10,7 @@ import { MAKERS, crew, jobs, restaff, toTeam } from './staff.js';
 import { owning } from './layout.js';
 import { GREEN } from './pictures.js';
 import { newState } from './state.js';
+import { unpackCovers } from './covers.js';
 import { unpackVisitors } from './visitors.js';
 
 const KEY = 'mushroom-hollow';
@@ -150,6 +151,7 @@ function unpack(all, raw, before = []) {
       typeof raw.managing?.[k] === 'boolean' && (k !== 'train' || 'hire' in raw.managing) ? raw.managing[k] : on])),
     floor: look('floor'),
     wallpaper: look('wallpaper'),
+    covers: unpackCovers(catalog, raw),
     storeroom: main?.storeroom ?? Object.fromEntries(Object.entries(raw.storeroom).filter(([id, n]) => known(id)?.layer && !known(id).hatch && count(n))),
     placed: [],
   };
