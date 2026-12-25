@@ -96,12 +96,6 @@ export function createManage({ catalog, state, cafe, audio, changed, art, open, 
     box.dataset.id = `shift-${h.id}`;
     return el('label', { className: 'shift' }, box, text(h.off ? (away ? 'shift_off' : 'shift_leaving') : away ? 'shift_back' : 'shift_on'));
   }
-  // Who comes in tomorrow, all at a glance.
-  const tomorrow = () => el('fieldset', { className: 'duties' }, el('legend', { textContent: text('shift_title') }), el('p', { textContent: text('shift_help') }), ...crew(state).map((h) => {
-    const box = el('input', { type: 'checkbox', checked: !h.off, onchange: () => act(() => cafe.team.setShift(h.id, box.checked), `[data-id=tomorrow-${h.id}]`) });
-    box.dataset.id = `tomorrow-${h.id}`;
-    return el('label', {}, box, `${catalog.helper(h.id).name} · ${jobName(h.job)}`);
-  }));
 
   // One row of buttons to choose from. list: [what, its name, how many]
   function pick(what, all, list) {
@@ -119,7 +113,9 @@ export function createManage({ catalog, state, cafe, audio, changed, art, open, 
   }
   // The rows to choose from, and everybody chosen under the name of their job.
   function chosen(card) {
-    const all = crew(state).map((h) => ({ h, room: roomOf(catalog, state, h) }));
+    // By name, so that nobody moves when they get a day off.
+    const name = (h) => catalog.helper(h.id).name;
+    const all = crew(state).sort((a, b) => name(a).localeCompare(name(b))).map((h) => ({ h, room: roomOf(catalog, state, h) }));
     const rooms = surfaces(catalog).map(({ key }) => [key, roomName(catalog, key), all.filter((a) => a.room === key).length]).filter(([, , n]) => n);
     if (!rooms.some(([key]) => key === only.room)) only.room = 'all';
     const here = all.filter((a) => only.room === 'all' || a.room === only.room).map((a) => a.h);
@@ -148,7 +144,7 @@ export function createManage({ catalog, state, cafe, audio, changed, art, open, 
       hire.dataset.id = `hire-${job}`;
       return el('div', { className: 'item helper' }, face(id), el('div', {}, el('h3', { textContent: `${who.name} · ${jobName(job)}` }), el('p', { textContent: `${who.text} ${text(`role_${job}`)} ${text('wage', { n: wageOf(catalog, { skill: 1, job }) })}` })), hire);
     });
-    return [el('p', { textContent: text(crew(state).length ? 'team_help' : 'team_empty') }), ...(state.closed && crew(state).length ? [tomorrow()] : []), ...mine,
+    return [el('p', { textContent: text(crew(state).length ? 'team_help' : 'team_empty') }), ...mine,
       el('h3', { textContent: text('hire_title') }), ...roles];
   }
 
