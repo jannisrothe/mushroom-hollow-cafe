@@ -1,4 +1,5 @@
 // The Manage panel: team, menu and books.
+import { roomName, surfaces } from './covers.js';
 import { el } from './dom.js';
 import { EVENINGS, endingOf, hearts, past } from './evenings.js';
 import { feastOf, feastsOpen, resting } from './feasts.js';
@@ -6,10 +7,11 @@ import { level } from './layout.js';
 import { newsOf, priceLevel, priceOf } from './menu.js';
 import { helperFace, pictureUrl } from './pictures.js';
 import { stars } from './reputation.js';
-import { TRAINING, crew, hasArea, hasPlace, perks, postsOf, tablesOf, wageOf } from './staff.js';
+import { TRAINING, crew, hasArea, hasPlace, perks, postsOf, roomOf, tablesOf, wageOf } from './staff.js';
 
 const MENU_LEVEL = 6;
 const PRICES = ['low', 'fair', 'high'];
+const JOBS = ['kitchen', 'drinks', 'serve', 'manage'];
 
 // The lake café, with a capital at the start of a line.
 export const nameOf = (catalog, { place }) => catalog.place(place).name.replace(/^./, (a) => a.toUpperCase());
@@ -25,6 +27,8 @@ export const askedFor = (catalog, state) => {
 export function createManage({ catalog, state, cafe, audio, changed, art, open, close, areas, redraw, button }) {
   const { text } = catalog;
   let tab = 'team';
+  // Whose cards show: those who wait in one room, and those with one job.
+  const only = { room: 'all', job: 'all' };
 
   const act = (action, focus) => {
     const result = action() ?? { ok: true };
@@ -99,8 +103,34 @@ export function createManage({ catalog, state, cafe, audio, changed, art, open, 
     return el('label', {}, box, `${catalog.helper(h.id).name} · ${jobName(h.job)}`);
   }));
 
+  // One row of buttons to choose from. list: [what, its name, how many]
+  function pick(what, all, list) {
+    if (list.length < 2) return [];
+    return [el('div', { className: 'tabs', role: 'group', ariaLabel: text(`team_by_${what}`) }, ...[['all', text(`team_all_${what}`), all], ...list].map(([value, name, n]) => {
+      const b = button(`${name} · ${n}`, () => {
+        audio.play('tap');
+        only[what] = value;
+        redraw(() => show('team'), `[data-id=only-${what}-${value}]`);
+      });
+      b.dataset.id = `only-${what}-${value}`;
+      b.ariaPressed = String(value === only[what]);
+      return b;
+    }))];
+  }
+  // The rows to choose from, and everybody chosen under the name of their job.
+  function chosen(card) {
+    const all = crew(state).map((h) => ({ h, room: roomOf(catalog, state, h) }));
+    const rooms = surfaces(catalog).map(({ key }) => [key, roomName(catalog, key), all.filter((a) => a.room === key).length]).filter(([, , n]) => n);
+    if (!rooms.some(([key]) => key === only.room)) only.room = 'all';
+    const here = all.filter((a) => only.room === 'all' || a.room === only.room).map((a) => a.h);
+    const teams = JOBS.map((job) => [job, text(`team_${job}`), here.filter((h) => h.job === job).length]).filter(([, , n]) => n);
+    if (!teams.some(([job]) => job === only.job)) only.job = 'all';
+    return [...pick('room', all.length, rooms), ...pick('job', here.length, teams),
+      ...teams.filter(([job]) => only.job === 'all' || job === only.job).flatMap(([job, name]) => [el('h3', { textContent: name }), ...here.filter((h) => h.job === job).map(card)])];
+  }
+
   function team() {
-    const mine = crew(state).map((h) => {
+    const mine = chosen((h) => {
       const who = catalog.helper(h.id);
       const cost = TRAINING[h.skill - 1];
       const train = button(cost ? text('train', { n: cost }) : text('trained'), () => act(() => short(cost, cafe.team.train(h.id)), `[data-id=${TRAINING[h.skill] ? 'train' : 'job'}-${h.id}]`), cost && state.coins >= cost ? 'green' : '');

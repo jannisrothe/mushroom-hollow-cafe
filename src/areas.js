@@ -170,7 +170,7 @@ export function createAreas({ catalog, state, cafe, view, audio, changed, closed
       const alone = uncovered(catalog, state).length;
       const first = who ?? (alone ? null : lost?.id ?? (empty && state.staff.find((h) => h.job === catalog.item(empty).team)?.id)) ?? team()[0]?.id;
       if (!first) return;
-      mode = 'tables';
+      if (id === null) mode = 'tables';
       $('#area').hidden = false;
       choose(first);
       if (mode !== 'rest') $('#room').focus({ preventScroll: true });

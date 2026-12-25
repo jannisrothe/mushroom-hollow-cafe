@@ -38,6 +38,9 @@ export const dishHeight = ({ lift, back }, deep) => Math.min(back - 14, lift - 3
 export const working = (h) => h.task?.kind === 'make' && !h.moving;
 const feet = (person) => (person.y + 0.5) * CELL + 8;
 
+// The guests Pip has something for on the tray.
+export const carriedFor = (state) => new Set(state.pip.tray.map((d) => d.guest));
+
 // Everything in the room from back to front.
 export function drawOrder(catalog, state) {
   const list = [];
@@ -510,6 +513,18 @@ export function createView(canvas, catalog, sprites, art) {
     c.fill();
   };
 
+  // Light behind a guest whose order is on Pip's tray.
+  function glow(state, g) {
+    const box = personBox(state, g);
+    const [x, y] = [box.x + box.w / 2, box.y + box.h / 2];
+    const r = box.h * 0.85;
+    const light = c.createRadialGradient(x, y, r * 0.3, x, y, r);
+    light.addColorStop(0, 'rgb(255 226 120 / .95)');
+    light.addColorStop(1, 'rgb(255 214 90 / 0)');
+    c.fillStyle = light;
+    c.fillRect(x - r, y - r, r * 2, r * 2);
+  }
+
   function drawPerson(state, g, time) {
     const box = personBox(state, g);
     const moving = g.who ? g.path.length > 0 : g.moving;
@@ -938,6 +953,7 @@ export function createView(canvas, catalog, sprites, art) {
 
       boxes = [];
       const heads = [];
+      const served = show.decorating || show.areas ? new Set() : carriedFor(state);
       const signs = [];
       const jobs = [];
       const ghostId = show.ghost?.id;
@@ -991,6 +1007,7 @@ export function createView(canvas, catalog, sprites, art) {
           // Easy to hit with a finger too.
           if (!show.decorating) boxes.push({ kind: 'dish', ref, box: { x: x - 11, y: y - 16, w: 22, h: 32 } });
         } else {
+          if (kind === 'guest' && served.has(ref.id)) glow(state, ref);
           const box = drawPerson(state, ref, show.time);
           if (kind === 'helper') signs.push([ref, box]);
           if (kind === 'helper' && hasPlace(ref)) boxes.push({ kind, ref, box });
@@ -1033,12 +1050,14 @@ export function createView(canvas, catalog, sprites, art) {
         for (const [g, box] of heads) {
           // Hats stay in sight.
           const [x, y] = [box.x + box.w / 2, box.y - 2 - (box.image.headroom ? box.h * 0.1 : 0)];
+          // Above the bubble, unless Moss points at them already.
+          if (served.has(g.id) && show.point?.guest !== g.id) arrow(x, y - 32, show.time, show.still);
           if (isVisitor(catalog, g)) {
             unusualSign(g, x, y);
             continue;
           }
           if (g.state === 'seated') bubble(x, y, mark('#c64632'), 22, late(g));
-          if (g.state === 'waiting') bubble(x, y, dishes(g.wants), 8 + 26 * g.wants.length, late(g));
+          if (g.state === 'waiting') bubble(x, y, dishes(g.wants), 8 + 26 * g.wants.length, late(g), served.has(g.id) ? HONEY : undefined);
           if (hasStar(catalog, state, g)) bubble(x, y, star, 28, 0, HONEY);
           else {
             const wish = requestBy(state, g);
@@ -1088,8 +1107,8 @@ export function createView(canvas, catalog, sprites, art) {
       const [x, y] = toWorld(clientX, clientY);
       return [Math.max(room.left, Math.min(room.w - 1, Math.floor(x / CELL))), Math.max(room.top, Math.min(room.d - 1, Math.floor(y / CELL)))];
     },
-    // The topmost guest or piece under the pointer.
-    thingAt(clientX, clientY, kinds = ['piece', 'guest', 'helper', 'dish', 'find'], fits = () => true) {
+    // The topmost guest or piece under the pointer. Helpers only when asked for.
+    thingAt(clientX, clientY, kinds = ['piece', 'guest', 'dish', 'find'], fits = () => true) {
       const [x, y] = toWorld(clientX, clientY);
       const over = boxes.filter(({ kind, ref, box }) => kinds.includes(kind) && fits(ref) && x >= box.x - 2 && x <= box.x + box.w + 2 && y >= box.y - (kind === 'guest' ? 34 : 2) && y <= box.y + box.h + 2);
       // A server often stands right by a guest. The guest matters more.

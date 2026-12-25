@@ -1,5 +1,6 @@
 // The helpers: what they do next, and hiring, training and paying them. Rules only.
-import { STEPS, area, floorOf, hatches, indoors, inside, isHatch, key, kitchenAt, seats, solid, way } from './grid.js';
+import { keyAt } from './covers.js';
+import { STEPS, area, floorOf, hatches, indoors, inside, isHatch, key, kitchenAt, seats, solid, way, zoneOf } from './grid.js';
 import { nearestFree } from './path.js';
 import { late } from './reputation.js';
 
@@ -121,6 +122,15 @@ function home(catalog, state, h) {
   const [floors, each] = [room.lowers.length + 1, Math.floor(free / (room.lowers.length + 1))];
   const { x, y } = room.lowers[(free % floors) - 1] ?? { x: 0, y: 0 };
   return nearestFree(room, filled, [x + indoors(room) - 2 - Math.floor(each / 5) * 2, y + 4 + (each % 5) * 2]);
+}
+
+// The room somebody waits in with nothing to do, by its key in covers.js. On a day off: where they will wait again.
+export function roomOf(catalog, state, h) {
+  const there = state.staff.includes(h) ? state : { ...state, staff: [...state.staff, h] };
+  const [x, y] = home(catalog, there, h) ?? [h.x, h.y];
+  const { kind, floor } = zoneOf(catalog.room, { x, y });
+  // On the stairs or in a doorway counts as the room it leads to.
+  return kind !== 'gap' ? keyAt(catalog, { x, y }) : floor ? `room_${floor - 1}` : 'main';
 }
 
 // Servers without a place of their own: the first by the hatch or a station, each of the others where the tables are

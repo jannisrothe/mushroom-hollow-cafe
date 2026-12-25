@@ -4,6 +4,11 @@ import { floors, zoneOf } from './grid.js';
 export const keyOf = ({ kind, nth }) => (nth === undefined ? kind : `${kind}_${nth}`);
 export const surfaces = (catalog) => floors(catalog.room).map((zone) => ({ key: keyOf(zone), wall: zone.kind !== 'terrace' }));
 export const keyAt = (catalog, at) => keyOf(zoneOf(catalog.room, at));
+// What a room is called: they count on from the main one, and so do the kitchens.
+export function roomName(catalog, key) {
+  const [kind, nth] = key.split('_');
+  return catalog.text(`plan_${kind === 'side' ? 'kitchen' : kind}`, { n: Number(nth) + 2 });
+}
 
 // How it was built, before anybody chose something else.
 function built(catalog, state, key) {

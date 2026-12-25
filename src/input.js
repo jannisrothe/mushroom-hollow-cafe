@@ -1,15 +1,24 @@
 // Turns pointer and keyboard events into taps, drags and held keys.
 const SLOP = 7;
+// A finger that rests this long means the same as a right-click.
+const HOLD = 500;
 const DIRECTIONS = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0], KeyW: [0, -1], KeyS: [0, 1], KeyA: [-1, 0], KeyD: [1, 0] };
 
-export function bindInput(canvas, { tap, dragStart, drag, drop, key, free, hover }) {
+export function bindInput(canvas, { tap, menu, dragStart, drag, drop, key, free, hover }) {
   const held = new Set();
   let down = null;
+  let resting = null;
+  // menu says whether there was something to open. Otherwise the tap or drag goes on.
+  const ask = (x, y) => {
+    if (menu(x, y)) down = null;
+  };
   canvas.addEventListener('pointerdown', (e) => {
     if (down || e.button > 0) return;
     canvas.focus({ preventScroll: true });
     canvas.setPointerCapture(e.pointerId);
     down = { id: e.pointerId, x: e.clientX, y: e.clientY, lastX: e.clientX, lastY: e.clientY, moved: false };
+    clearTimeout(resting);
+    if (e.pointerType === 'touch') resting = setTimeout(() => down && !down.moved && ask(down.x, down.y), HOLD);
   });
   canvas.addEventListener('pointermove', (e) => {
     // Only a mouse can be over something without touching it.
@@ -26,6 +35,7 @@ export function bindInput(canvas, { tap, dragStart, drag, drop, key, free, hover
   });
   const end = (e, cancelled) => {
     if (e.pointerId !== down?.id) return;
+    clearTimeout(resting);
     const { moved } = down;
     down = null;
     if (moved) drop(e.clientX, e.clientY, cancelled);
@@ -34,6 +44,11 @@ export function bindInput(canvas, { tap, dragStart, drag, drop, key, free, hover
   canvas.addEventListener('pointerup', (e) => end(e, false));
   canvas.addEventListener('pointercancel', (e) => end(e, true));
 
+  canvas.addEventListener('contextmenu', (e) => {
+    e.preventDefault();
+    // Some phones send this for a long touch too, which is counted above.
+    if (e.pointerType !== 'touch') ask(e.clientX, e.clientY);
+  });
   canvas.addEventListener('pointerleave', () => hover(null));
 
   addEventListener('keydown', (e) => {

@@ -330,10 +330,6 @@ function play({ sprites, ...data }, catalog, art) {
   function useThing(found) {
     if (!found) return false;
     const { kind, ref } = found;
-    if (kind === 'helper') {
-      openAreas(ref.id);
-      return true;
-    }
     if (kind === 'find') {
       cafe.use(ref.id);
       return true;
@@ -375,8 +371,8 @@ function play({ sprites, ...data }, catalog, art) {
     if (decorate.open) hand = decorate.show.ghost ? 'hold' : view.thingAt(...mouse, ['seat']) ? 'point' : view.thingAt(...mouse, ['piece']) && 'grab';
     else if (areas.open) hand = areas.held ? 'hold' : view.thingAt(...mouse, ['helper']) || areas.onPiece(...mouse) ? 'point' : areas.over(...mouse) && 'grab';
     else if (seating.open) hand = view.thingAt(...mouse, ['seat']) && 'point';
-    else if (!busy()) hand = handFor(catalog, state, view.thingAt(...mouse));
-    $('#room').style.cursor = hands[hand] ?? '';
+    else if (!busy()) hand = handFor(catalog, state, view.thingAt(...mouse)) ?? (view.thingAt(...mouse, ['helper']) && 'menu');
+    $('#room').style.cursor = hand === 'menu' ? 'context-menu' : hands[hand] ?? '';
   }
   const input = bindInput($('#room'), {
     free: () => !busy(),
@@ -397,6 +393,14 @@ function play({ sprites, ...data }, catalog, art) {
       const cell = view.toCell(x, y);
       cafe.walkTo(cell);
       view.ring(cell);
+    },
+    // A right-click on a helper: their tables or stations. The left one never means them, they walk through everything.
+    menu(x, y) {
+      const helper = !busy() && (!tool() || areas.open) && view.thingAt(x, y, ['helper'])?.ref;
+      if (!helper) return false;
+      audio.play('tap');
+      openAreas(helper.id);
+      return true;
     },
     dragStart: (x, y) => tool()?.dragStart(x, y),
     drag(x, y, dx, dy) {
