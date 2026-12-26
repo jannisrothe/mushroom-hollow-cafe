@@ -10,6 +10,7 @@ import { createWardrobe } from './looks.js';
 import { dressHelper, pieceDirs } from './pictures.js';
 import { late } from './reputation.js';
 import { borrowed, calling, isVisitor } from './visitors.js';
+import { buffet, fairOf } from './fair.js';
 import { MAKERS, absent, hasPlace, tablesOf, workers } from './staff.js';
 
 const WALL = 150;
@@ -71,6 +72,8 @@ export function drawOrder(catalog, state) {
     if (['waiting', 'enjoying'].includes(g.state) && dishes.length) onTable(g.table, { seat: g.seat, dishes, coins: 0 });
   }
   for (const [id, left] of Object.entries(state.tables)) for (const t of left) onTable(Number(id), t);
+  const fair = fairOf(state);
+  if (fair) for (const p of buffet(catalog, state)) add(bottomOf(catalog, p) + 0.35, 'laid', { piece: p, dishes: fair.plates.filter((x) => x.table === p.id && x.state === 'there').map((x) => x.recipe) });
   for (const [i, r] of state.ready.entries()) {
     const nth = state.ready.slice(0, i).filter((x) => x.at === r.at).length;
     add(isHatch(r.at) ? (byId.get(r.at).y + 1) * CELL - 0.3 : bottomOf(catalog, byId.get(r.at)) + 0.2, 'ready', { ...r, nth });
@@ -200,6 +203,22 @@ export function createView(canvas, catalog, sprites, art) {
     // From the side, things stand one behind the other, otherwise next to each other.
     const side = near.x + near.w <= box.x || near.x >= box.x + box.w;
     return { x, y: (box.y + box.d) * CELL - 2 - up, side, eating };
+  }
+
+  // The buffet: two rows of plates, the same ones next to each other.
+  function drawLaid(state, { piece, dishes }) {
+    const box = area(catalog, piece);
+    const wide = (box.w * 3) / 2;
+    const { h } = picture(piece);
+    const { lift, top } = sprites.pieces[piece.item];
+    dishes.toSorted().slice(0, wide * 2).forEach((id, i, all) => {
+      const back = i < all.length - wide || (all.length <= wide && i % 2 === 0);
+      const nth = all.length <= wide ? i : back ? i : i - Math.max(0, all.length - wide);
+      const row = all.length <= wide ? all.length : back ? all.length - wide : wide;
+      const x = (box.x + box.w / 2) * CELL + (nth - (row - 1) / 2) * ((box.w * CELL - 8) / wide);
+      const up = dishHeight({ lift, back: top ?? h }, back ? 0.35 : 0.8);
+      dish(id, 18)(x, (box.y + box.d) * CELL - 11 - up);
+    });
   }
 
   // ---------- the empty room ----------
@@ -1000,7 +1019,8 @@ export function createView(canvas, catalog, sprites, art) {
               dish(id, size)(x + off * (side ? 6 : size), y - size / 2 + (side ? off * 11 : 0));
             });
           }
-        } else if (kind === 'ready') {
+        } else if (kind === 'laid') drawLaid(state, ref);
+        else if (kind === 'ready') {
           const out = isHatch(ref.at);
           const box = pieceBox(state, out ? hatches(room).find((o) => o.id === ref.at) : state.placed.find((p) => p.id === ref.at));
           const row = out ? 4 : 3;
@@ -1043,7 +1063,11 @@ export function createView(canvas, catalog, sprites, art) {
         c.roundRect(box.x - 7, box.y - 7, box.w + 14, box.h + 14, 10);
         c.stroke();
       }
-      if (show.areas) {
+      if (show.picked) {
+        for (const p of show.picked) bubble(...topOf(state, { piece: p }), tick, 26);
+        const aim = show.aim && topOf(state, { piece: show.aim });
+        if (aim) arrow(aim[0], aim[1] - (show.picked.includes(show.aim) ? 34 : 0), show.time, true);
+      } else if (show.areas) {
         for (const table of show.areas.alone) bubble(...topOf(state, { piece: table }), mark('#c64632'), 22);
         const me = signs.find(([h]) => h.id === show.areas.id);
         for (const p of show.areas.own) bubble(...topOf(state, { piece: p }), tick, 26);
@@ -1075,6 +1099,12 @@ export function createView(canvas, catalog, sprites, art) {
             if (wish) bubble(x, y, (bx, by) => { thing(pictureOf(catalog, wish))(bx - (chat ? 13 : 0), by); if (chat) dots(bx + 13, by); }, chat ? 56 : 30);
             else if (chat) bubble(x, y, dots, 26);
           }
+        }
+        // Where to put down what is on Pip's tray.
+        const mine = state.pip.tray.length ? fairOf(state)?.plates.filter((p) => served.has(p.id)).map((p) => p.table) ?? [] : [];
+        for (const id of new Set(mine)) {
+          const over = topOf(state, { piece: id });
+          if (over) arrow(...over, show.time, show.still);
         }
         const pantry = show.low && state.placed.find((p) => p.item === 'pantry');
         const at = show.point && topOf(state, show.point);

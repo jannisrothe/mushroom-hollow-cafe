@@ -47,5 +47,509 @@
    ["That's it. I'll wrap it in my scarf, then it's still warm when I get there.", { "ask": [["Tell {b} to get well soon.", "I'll say it's an order. {b} likes orders. Then there's something to grumble at."], ["And you?", "Me? I had a sip. For testing. I'm much better."]] }, "This is from {b}'s jar by the bed. \"For the café,\" it says on it. In a very shaky hand."],
    ["It smells of being up and about. That's just the thing.", { "ask": [["Bring the cup back whenever you like.", "I'll bring it back with {b} behind it."], ["Walk carefully.", "I'll go the long way, round the stones. Nothing spills on the long way."]] }, "And this is for you. Don't argue, I haven't got the voice for it."]
   ]
- }
+ },
+ "errands": [
+  {
+   "title": "A surprise for {b}",
+   "steps": [
+    {
+     "who": "a",
+     "note": "{a} is planning something, and can't keep still about it.",
+     "knew": "{a} wants to surprise {b}, but doesn't know what {b} likes best.",
+     "talks": [
+      [
+       "Shh. Come closer. No, not that close, it looks suspicious.",
+       "It's about {b}. It'll be a year on Friday since we first sat at the same table. By accident! There was only the one chair.",
+       {
+        "ask": [
+         ["That calls for a party.", "A small one. {b} doesn't like a fuss. {b} likes exactly half a fuss."],
+         ["Does {b} know?", "{b} knows everything. But I don't think {b} has looked at the calendar."]
+        ]
+       },
+       "I want it to be the right thing, and I can't ask, because then it's gone. {c} would know. They grew up on the same lane.",
+       {"ask": [["I'll ask {c}.", "But quietly! You've got one of those faces that people tell things to."], ["Why not ask {c} yourself?", "I'd giggle. I'm giggling now."]]}
+      ],
+      [
+       "Can you keep something to yourself until the day after tomorrow?",
+       "{b} carried my shopping home every week, all winter. I never said a proper thank you. I said \"cheers\". Once.",
+       {
+        "ask": [["\"Cheers\" is something.", "It isn't enough for eleven bags of potatoes."], ["What have you got in mind?", "That's just it. I've got ribbon. I've got no idea what to tie it round."]]
+       },
+       "Would you find out from {c} what {b} likes? Those two talk over the fence. For hours.",
+       {"ask": [["Leave it to me.", "You're a good sort. I'll bring the ribbon."], ["And if {c} tells?", "Then {b} will have to act surprised. {b} isn't bad at that."]]}
+      ]
+     ],
+     "kind": "talk"
+    },
+    {
+     "who": "c",
+     "note": "Ask {c} what {b} likes best.",
+     "knew": "{c} says there's one thing that {b} can't say no to: {dish}.",
+     "talks": [
+      [
+       "{b}? What does {b} like? Is this a quiz?",
+       {"ask": [["It's a secret.", "Oh, a good one or a bad one? Don't say. Your ears went up. It's a good one."], ["I'm only asking.", "Nobody's ever only asking. Go on, I won't tell."]]},
+       "When we were small, {b} fell into the stream, and somebody's aunt came running with something from her kitchen. {b} has talked about it ever since.",
+       "You make it here. This one: {dish}. Don't say that it was me. Say that it was the stream."
+      ],
+      [
+       "Easy. That's the easiest question I've had all week.",
+       {"ask": [["Then tell me.", "Wait. I want to enjoy it. People never ask me things that I know."], ["What was the hardest?", "\"Are you busy?\""]]},
+       "{b} walks past your window every day, slows down, sniffs, and says \"not today\". I've seen it from behind the hedge.",
+       "It's always the same smell. This is what it is: {dish}. If you ask me, it's about time that it was today."
+      ]
+     ],
+     "kind": "talk"
+    },
+    {"kind": "wait", "days": 1, "note": "{a} is tying ribbons. Give it a day."},
+    {
+     "who": "a",
+     "dish": true,
+     "note": "{a} is coming to fetch the surprise: {dish}.",
+     "talks": [
+      [
+       "Is that it? That's what it was all along? I'd never have guessed. I'd have got a hat.",
+       "(A ribbon goes round it. And another one. It now is mostly ribbon.)",
+       {
+        "ask": [
+         ["You'll have to be quick with it.", "I'll run. No. I'll walk fast and smile. Running looks like bad news."],
+         ["It was {c} who knew.", "Then there'll be a piece for {c} as well. And one for you. It's going to be a very small surprise by then."]
+        ]
+       },
+       "I peeped in at the window on the way here. {b} has put out two cups. {b} knew! Of course {b} knew.",
+       "Here, that's for you. For keeping quiet, and for not laughing at the ribbon."
+      ],
+      [
+       "Oh, that's perfect. That's so perfect that I'm cross I didn't think of it.",
+       {
+        "ask": [["What will you say to {b}?", "I've written it down. It says \"thank you\". Then I crossed out \"cheers\"."], ["Don't eat it on the way.", "I won't. I had breakfast twice, to be safe."]]
+       },
+       "I'll put it by the door, and knock, and hide behind the barrel. And then I'll come out from behind the barrel, because I want to see it.",
+       "Take this. I'd saved it up for a present. And then all it needed was somebody to ask."
+      ]
+     ],
+     "kind": "carry"
+    }
+   ]
+  },
+  {
+   "title": "{a}, {b} and the last word",
+   "steps": [
+    {
+     "who": "a",
+     "note": "{a} keeps looking at an empty chair. Ask what's the matter.",
+     "knew": "{a} and {b} have fallen out, and both of them think that it's the other one's turn to say something.",
+     "talks": [
+      [
+       "{b} always sits there. But not when I'm here. Not since the thing with the ladder.",
+       {
+        "ask": [
+         ["What happened with the ladder?", "I lent it to {b}. Then I needed it. Then I said that I needed it. It was the way I said it."],
+         ["Shall I move the chair?", "No! Leave it. It's got to be there, in case."]
+        ]
+       },
+       "I went up on a barrel instead. And I fell off. And {b} saw it, and didn't laugh. That was the worst part.",
+       {"ask": [["That sounds like worry to me.", "Does it? I thought it was manners."], ["Have you said sorry?", "I said \"fine\". It's got the same number of ... no. It hasn't."]]},
+       "Perhaps you could see how {b} is? You don't need to say who's asking. {b} will know."
+      ],
+      [
+       "Three days, I haven't talked to {b}. That's a record. The old one was an hour and a half.",
+       {
+        "ask": [
+         ["What was it about?", "Whether you say \"scone\" or \"scone\". You can't even write it down, that's how silly it is."],
+         ["Do you miss it?", "I saw a cloud today that looked just like a trout. I turned round to say so. There was nobody there."]
+        ]
+       },
+       "It's {b}'s turn. I had the last word. It's a horrible thing to have, a last word. There's nothing you can do with it.",
+       {
+        "ask": [
+         ["Give it away, then.", "How do you ... oh. You ask a question. Then it isn't the last one any more."],
+         ["I could talk to {b}.", "Would you? Just drop my name. Drop it from a small height."]
+        ]
+       }
+      ]
+     ],
+     "kind": "talk"
+    },
+    {
+     "who": "b",
+     "note": "See how {b} is.",
+     "knew": "{b} isn't cross at all, only embarrassed, and will be here tomorrow.",
+     "talks": [
+      [
+       "Did {a} send you? No. Don't tell me. Did {a} look well?",
+       {
+        "ask": [["A bit lonely.", "Oh. That's not what I ... I wanted {a} to be a bit sorry. Not lonely. That's far too much."], ["Ask {a} yourself.", "You're as bad as my mother. She was right as well."]]
+       },
+       "I've practised it, you know. In the mirror. I get as far as the name.",
+       {
+        "ask": [
+         ["The name's a good start.", "It is, isn't it? It's a nice name. I'd forgotten."],
+         ["Practise on me.", "\"{a}, I was an idiot.\" ... That was quite easy. You do look very understanding, though."]
+        ]
+       },
+       "Tomorrow. Tell {a} that I might be here tomorrow. Say it as if it was about the weather."
+      ],
+      [
+       "I know why you've come. It's written all over your apron. No, that's jam.",
+       {
+        "ask": [
+         ["{a} saw a cloud.", "Like a trout? I saw it too! I nearly shouted across the whole meadow."],
+         ["It's quiet without the two of you.", "It's quiet at home, too. I've started to answer the kettle."]
+        ]
+       },
+       "I'm not cross. I was, for about as long as it takes to walk home. Since then I've just not known how to stop.",
+       {"ask": [["You just come in and sit down.", "As simple as that? In the same chair?"], ["Somebody has to go first.", "Then let's both go first. At the same time. Tomorrow."]]}
+      ]
+     ],
+     "kind": "talk"
+    },
+    {"kind": "wait", "days": 1, "note": "One of them has to come through the door first. Give it a day."},
+    {
+     "who": "a",
+     "note": "{a} has something to tell you about {b}.",
+     "talks": [
+      [
+       "It's done! We both started at the same moment. Then we both said \"no, you\". That took a while as well.",
+       {
+        "ask": [["And who was right?", "We've agreed that it was the ladder's fault. It can't answer back."], ["Are you all right now?", "We're better than all right. We're bickering. About the bill."]]
+       },
+       "I never knew that you could be so glad to be told you're wrong. {b} told me twice, to be on the safe side.",
+       "This is from the two of us. We couldn't agree on what to get you, so it's a bit of both."
+      ],
+      [
+       "Guess who knocked last night, with a bag of buns, and wouldn't say what they're called?",
+       {
+        "ask": [
+         ["I think I know.", "We ate them without calling them anything. It was very peaceful."],
+         ["Did you have the last word?", "Nobody did. We fell asleep in the middle of a sentence. It's still going, for all I know."]
+        ]
+       },
+       "You didn't take sides. I noticed that. {b} noticed it too, and we're both a tiny bit offended.",
+       "Here. From both of us. That's a nice thing to be able to say again."
+      ]
+     ],
+     "kind": "talk"
+    }
+   ]
+  },
+  {
+   "title": "The {thing} without a name",
+   "steps": [
+    {
+     "kind": "find",
+     "note": "Something is lying on the floor that nobody has asked for.",
+     "knew": "{thing_a}, quite old, with no name on it.",
+     "talks": [["({thing_a}. It's old, and somebody has looked after it very well.)", "(There's no name on it. Only a tiny heart, scratched in with a pin.)"]]
+    },
+    {
+     "who": "a",
+     "note": "{a} knows who loses what around here. Show {a} the {thing}.",
+     "knew": "{a} remembers that heart. It was on everything that {b} had as a child.",
+     "talks": [
+      [
+       "Let me see. Not mine. Mine's got a dent in it, where I bit it.",
+       {"ask": [["You bit it?", "I was four. Or it was a bad winter. I forget."], ["Look at the heart.", "Hold on. I know that heart."]]},
+       "{b} used to put that on everything. Shoes. Spoons. The cat. Everybody told {b} to stop it, and one day {b} did.",
+       {
+        "ask": [["That's rather sad.", "I thought so too. I never said it, though. You don't, do you? And then it's thirty years ago."], ["So it belongs to {b}?", "It must do. Unless the cat's been in."]]
+       }
+      ],
+      [
+       "Hm. Turn it over. Hold it to the light. Now give it here. Now give it back. No, it isn't mine.",
+       {"ask": [["You looked very closely.", "I wanted it to be. It's a nice one."], ["Do you know the mark?", "That little heart? Yes. Now that you say it, yes I do."]]},
+       "We had desks next to each other, {b} and I. There was one of those on the lid. The teacher was furious. I thought that it was the best thing in the whole room.",
+       {"ask": [["Did you ever tell {b}?", "No! I was seven. I threw a pine cone. It meant the same thing."], ["I'll ask {b}.", "Do. And if there's a pine cone mentioned, I'm not here."]]}
+      ]
+     ],
+     "kind": "talk"
+    },
+    {
+     "who": "b",
+     "note": "Take the {thing} to {b}.",
+     "talks": [
+      [
+       "Where did you get that?",
+       "(It is held very carefully, with both paws, for quite a while.)",
+       {
+        "ask": [
+         ["It was on the floor here.", "Then it was in my coat. In the lining. All these years, I've been carrying it about and looking for it."],
+         ["Is it your heart?", "It was. I used to give everything one. So that things would know they belonged somewhere."]
+        ]
+       },
+       "I stopped because somebody said that it was silly. I can't even remember who. Isn't that daft? I remember the heart, and not the somebody.",
+       {"ask": [["{a} never thought it was silly.", "{a} said that? {a} threw a pine cone at me once. I've still got it."], ["You could start again.", "At my age? ... Have you got a pin?"]]},
+       "Take this. And have a look at your counter some time. Down at the corner, on the left. I may have been silly again."
+      ],
+      [
+       "Oh! Oh, there you are. No, not you. Well, you too.",
+       {
+        "ask": [
+         ["You've missed it.", "I'd stopped missing it. That's worse. Now I've got to do all of it at once."],
+         ["What's its story?", "My gran gave it to me on the first day of school. \"So you've got something from home in your pocket.\""]
+        ]
+       },
+       "I put the heart on myself. So that it'd have something from me, too.",
+       {"ask": [["It's still very clear.", "It is, isn't it? I pressed hard. I was a very serious child."], ["{a} knew it at once.", "{a} did? After all this time? I'd better bake something."]]},
+       "This is for you. It'll go in your pocket, if you like. Something from here."
+      ]
+     ],
+     "kind": "talk"
+    }
+   ]
+  },
+  {
+   "title": "{a} learns to cook",
+   "steps": [
+    {
+     "who": "a",
+     "note": "{a} has a burnt sleeve and a question.",
+     "knew": "{a} is trying to make this at home, and it keeps going wrong: {dish}.",
+     "talks": [
+      [
+       "I'll be honest with you. I've been trying to copy you. At home. This: {dish}.",
+       {"ask": [["How did it go?", "It's still there. I can't get it out of the pan."], ["I'm flattered.", "Don't be, yet. You haven't seen it. {b} thought that it was a hat."]]},
+       "I did everything that you do. I even hummed.",
+       {
+        "ask": [
+         ["What did you hum?", "The one that goes up at the end. ... Is it the wrong tune? It's the wrong tune, isn't it?"],
+         ["How long did you leave it?", "Until it was done. And then a bit longer, to be polite."]
+        ]
+       },
+       "I'll have one more try tonight. Then I'll come back and taste yours, straight afterwards. So that I can hear the difference. Taste it. You know what I mean."
+      ],
+      [
+       "You see this sleeve? It used to have an end.",
+       {"ask": [["What happened?", "I was cooking. I turned round to look proud. That was the moment."], ["Are you all right?", "I am. The curtains aren't."]]},
+       "I want to make something for {b}. {b} always cooks. I always eat. I'd like it to be the other way round, just for once. It has to be this: {dish}.",
+       {"ask": [["Start with something easier.", "I did. Toast. We don't talk about the toast."], ["The secret is patience.", "I bought everything on the list. That wasn't on it."]]},
+       "I'll practise tonight. When I come back, can I have yours, to see how it's meant to be?"
+      ]
+     ],
+     "kind": "talk"
+    },
+    {"kind": "wait", "days": 1, "note": "There's smoke over {a}'s chimney. Give it a day."},
+    {
+     "who": "a",
+     "dish": true,
+     "note": "{a} is coming back to taste how it should be: {dish}.",
+     "talks": [
+      [
+       "(It is tasted. Then something in a napkin is tasted. Then this again.)",
+       "Yours is better. But they're related! You can tell. Mine's the cousin who fell off the cart.",
+       {"ask": [["May I try yours?", "You ... yes. Go on. ... You swallowed it! {b} didn't get that far."], ["What's different?", "Yours tastes as if nobody had been frightened."]]},
+       "{b} had two helpings last night. With a very straight face. And then {b} washed up, and I heard laughing in the kitchen. The nice sort.",
+       "Here. For the lesson. I'll pay for the curtains myself."
+      ],
+      [
+       "Right. Quiet, please. I'm tasting.",
+       "(A long silence. An eyebrow goes up.)",
+       "Salt. It's salt! I've been putting the salt in at the end, on top, like snow. It has to go in at the start, when nobody's looking.",
+       {
+        "ask": [
+         ["You've got it.", "I've got it. I'm a cook. Hold my coat. It's only got the one sleeve."],
+         ["Everybody has to find that out.", "You too? You burnt things? Oh, that's the best thing I've heard all week."]
+        ]
+       },
+       "{b} is coming at seven. I've laid the table since noon. I've even hidden the toast.",
+       "That's for you. If you see smoke tonight, don't worry. That's only me, being proud again."
+      ]
+     ],
+     "kind": "carry"
+    }
+   ]
+  },
+  {
+   "title": "The bet",
+   "steps": [
+    {
+     "who": "a",
+     "note": "{a} and {b} have made a bet, and it's about your café.",
+     "knew": "{a} bets that the best place in the whole café is by the door. {b} says it's anywhere but there.",
+     "talks": [
+      [
+       "You'll have to settle something. {b} and I have a bet on. There's a whole walnut in it.",
+       {"ask": [["A whole walnut!", "I know. We were both a bit carried away."], ["What's the bet?", "Which is the best place in here. I say: by the door."]]},
+       "By the door you see everybody first. You get the news while it's still warm. And if there's a draught, you know that you're alive.",
+       {"ask": [["That's a good point.", "Tell {b}! Tell {b} that you said \"that's a good point\"!"], ["And {b} says?", "{b} says something about soup getting cold. {b} has no feeling for drama."]]},
+       "Go and hear what {b} says. But then ask {c}. {c} never takes sides. {c} once took a whole day to choose between two pears."
+      ],
+      [
+       "I need somebody neutral. You're neutral, aren't you? You've got a neutral apron.",
+       {
+        "ask": [["What's it about?", "The best place in your café. {b} and I haven't talked about anything else since Monday."], ["I'm on the café's side.", "That's allowed. It hasn't bet anything."]]
+       },
+       "I say that it's next to the door. You can come in, sit down, and you've already arrived. No walking about with your tail in people's faces.",
+       {"ask": [["I'll ask {b} as well.", "Do. And have a good laugh, for me."], ["What does the winner get?", "The loser has to say \"you were right\". Out loud. In front of people."]]},
+       "And afterwards let {c} decide. {c} has sat on every chair in this forest. For no reason. Just to have done it."
+      ]
+     ],
+     "kind": "talk"
+    },
+    {
+     "who": "b",
+     "note": "Hear what {b} says about the bet.",
+     "knew": "{b} doesn't care which chair it is, as long as it's next to somebody.",
+     "talks": [
+      [
+       "The door! {a} would sit in the letterbox, if there was room.",
+       {
+        "ask": [
+         ["So where is it best?", "Hm. Now that you ask me like that ... wait. I've got to say something clever, or I'll lose my half of the walnut."],
+         ["{a} says you get the news first.", "And the wind. And everybody's wet umbrella."]
+        ]
+       },
+       "All right, listen. I always say \"anywhere but the door\". But if {a} sits by the door, then I sit by the door too. I just complain.",
+       {"ask": [["Then it's about who's next to you.", "Don't tell {a}. I'd never hear the end of it."], ["That's not an answer.", "It is. It's just not the one I bet on."]]},
+       "Go on, ask {c}. But don't tell {c} what I said. I want to win honestly, or not at all. Preferably win."
+      ],
+      [
+       "Has {a} been telling you about the draught? {a} is in love with that draught.",
+       {
+        "ask": [
+         ["It sounded convincing.", "{a} always does. That's how we ended up with a boat."],
+         ["You've got a better place?", "I've got every other place. That's the good thing about my side of the bet."]
+        ]
+       },
+       "Do you know which was my favourite? The day when it was full, and the two of us had to share one stool. Half each. We both had one foot on the floor.",
+       {
+        "ask": [["That's a very small place.", "It was the best soup that I've ever had. It was mostly on my knee."], ["Does {a} remember that?", "{a} says that it was by the door. It wasn't. ... Was it?"]]
+       }
+      ]
+     ],
+     "kind": "talk"
+    },
+    {
+     "who": "c",
+     "note": "{c} has to decide about the bet.",
+     "talks": [
+      [
+       "I've been expecting you. I've tried them all again, to be fair to everybody.",
+       {"ask": [["And which one is it?", "Don't rush me. You wouldn't rush a pear."], ["All of them?", "The one by the pantry twice. It was still warm."]]},
+       "By the door it's exciting, and in the corner it's cosy, and in the middle everybody says \"excuse me\". But I noticed something. Wherever I sat, I was looking at the same thing. I was looking at you, bringing somebody a cup.",
+       {"ask": [["That's very kind.", "It isn't kind. It's a finding."], ["So who has won?", "Nobody. They'll have to split the walnut, and they'll have to say \"you were right\" to you."]]},
+       "They gave me this for judging. It's too much for one afternoon of sitting. Half of it's yours."
+      ],
+      [
+       "The bet. Yes. I've made notes. I've made a drawing. It got out of hand.",
+       {
+        "ask": [
+         ["Show me.", "That's the door. That's the draught, I've done it in blue. And that's {a}, waving."],
+         ["Just the result, please.", "People always want just the result. The result's the shortest part."]
+        ]
+       },
+       "Here it is. The best place in the café is the one that somebody's just got up from, and they say \"sit down, I've kept it warm for you\". It happened to me on Tuesday. I haven't got over it.",
+       {
+        "ask": [
+         ["Then both of them lose.", "Or they both win. I've written \"both\". It'll annoy them for the same amount of time."],
+         ["Who was it?", "{b}. And then {a} moved up. So they knew it all along, those two."]
+        ]
+       },
+       "This is yours. They've both paid me, separately, so that I'd decide for them. I took it. I've got principles, but I've also got a leaking roof."
+      ]
+     ],
+     "kind": "talk"
+    }
+   ]
+  },
+  {
+   "title": "Somebody to water it",
+   "steps": [
+    {
+     "who": "a",
+     "note": "{a} has brought a flowerpot and is talking to it.",
+     "knew": "{a} is going away for a night and needs somebody to look after a very sensitive plant.",
+     "talks": [
+      [
+       "Say hello. This is Gerald. He's a fern. No, not that Fern. Lower case.",
+       {"ask": [["Hello, Gerald.", "He liked that. You see that leaf? That's him liking it."], ["Is he all right?", "He's homesick. We're four doors away from home."]]},
+       "I've got to go to my sister's. One night. She's got a cat, and Gerald can't be doing with cats.",
+       {
+        "ask": [["He could stay here.", "With all the steam? He'd go curly. No, he needs a quiet windowsill."], ["It's only one night.", "That's what I told him. He didn't say a word all the way here."]]
+       },
+       "{b} has a windowsill. A lovely one. But I've never asked {b} for anything, and it's a lot to start with. Would you?"
+      ],
+      [
+       "Don't laugh. It's a turnip. I know that it's a turnip. But it's got a flower on it now, and I can't eat it any more.",
+       {"ask": [["I'm not laughing.", "Your nose was. That's all right. Mine did too, on the first day."], ["Has it got a name?", "Certainly not. ... Duchess."]]},
+       "I'm away tomorrow. She wants a spoonful of water in the evening, and somebody to tell her how the day was.",
+       {"ask": [["What do you tell her?", "The truth. She'd notice."], ["Who could do that?", "Somebody patient. {b}, I'd thought. {b} listens as if there was plenty of time."]]},
+       "But if I ask, then {b} will know that I talk to a turnip. If you ask, it's just business."
+      ]
+     ],
+     "kind": "talk"
+    },
+    {
+     "who": "b",
+     "note": "Ask {b} about the windowsill.",
+     "knew": "{b} said yes, before you'd even finished asking.",
+     "talks": [
+      [
+       "A plant? For one night? Yes.",
+       {
+        "ask": [
+         ["I haven't told you the rest.", "There's more? Is there a list? I love it when there's a list."],
+         ["That was quick.", "I've had an empty windowsill since spring. You get tired of dusting it."]
+        ]
+       },
+       "What do they like? Morning sun? Being read to? I've only got a book about drains, but I could do the voices.",
+       {"ask": [["I'm sure that's fine.", "I'll leave out the chapter with the flood."], ["Just a bit of water.", "A bit. How much is a bit? I'll measure it. I'll measure it twice."]]},
+       "Tell {a} that it's no trouble. No, tell {a} that it's a pleasure. No, say \"no trouble\". Otherwise it sounds as if I'd been waiting for it."
+      ],
+      [
+       "Me? {a} thought of me?",
+       {
+        "ask": [["You were the first name.", "The first! Not even \"or somebody\"? Just my name, straight out?"], ["You listen well.", "Do I? Nobody's ever said that. Then again, I'd have heard it."]]
+       },
+       "I'll clear the sill. I'll take the jug away. The jug can look at the wall for once.",
+       {
+        "ask": [
+         ["It likes to be told about the day.", "Then I'd better have a good one. I'll go home by the long way, so there's something to tell."],
+         ["You can call if there's a problem.", "I'll call if there isn't one, too. People never do that."]
+        ]
+       }
+      ]
+     ],
+     "kind": "talk"
+    },
+    {"kind": "wait", "days": 1, "note": "The windowsill is taken tonight. Give it a day."},
+    {
+     "who": "a",
+     "note": "{a} is back, and has something to tell you.",
+     "talks": [
+      [
+       "I came back early. I stood outside {b}'s window. {b} was reading aloud. About drains. With voices.",
+       {
+        "ask": [
+         ["And the plant?", "Two new leaves! In one night! At my place he's never managed more than a sulk."],
+         ["Did you knock?", "Not until the end of the chapter. I wanted to know what happened to the pipe."]
+        ]
+       },
+       "I asked {b} whether it had been a lot of trouble. {b} said \"no trouble\" and went bright red.",
+       "So now he's got two homes. Mondays to Thursdays with me. It was {b}'s idea. Or his.",
+       "Here, for you. My sister sent it. I told her that I've got a friend with a windowsill now. Two friends. You too."
+      ],
+      [
+       "You'll never believe it. {b} has made her a little scarf.",
+       {
+        "ask": [
+         ["For the ... plant?", "For the plant. Red. It really suits her. I'm jealous, I've only got the brown one."],
+         ["So it all went well?", "I got a report. In writing. \"20:15, leaf moved. 20:20, I said good night. 20:21, leaf moved.\""]
+        ]
+       },
+       "I've had my supper alone since autumn, more or less. With a turnip. Last night the three of us had it together. {b} set a place for her.",
+       {
+        "ask": [
+         ["That's lovely.", "It is. It's a bit mad as well. But if three of you are doing it, then it's a custom."],
+         ["Will you do it again?", "Thursday. {b} is bringing a beetroot. We're not saying anything yet. We'll see if they get on."]
+        ]
+       },
+       "This is for you. For doing the asking. It's the hardest part, and you do it as if it was nothing."
+      ]
+     ],
+     "kind": "talk"
+    }
+   ]
+  }
+ ]
 }

@@ -21,6 +21,8 @@ import { dressPip, loadPictures, pictureNames, stockUrl, visitorPictures } from 
 import { stars } from './reputation.js';
 import { createPlaces } from './places.js';
 import { createSave } from './save.js';
+import { fairOf } from './fair.js';
+import { createLaying } from './laying.js';
 import { createSeating } from './seating.js';
 import { calling, visitorHere } from './visitors.js';
 import { managed } from './staff.js';
@@ -174,7 +176,7 @@ function play({ sprites, ...data }, catalog, art) {
       $('#say').hidden = true;
       seating.start(event);
     }
-    if (event.type === 'open') panels.pantry();
+    if (event.type === 'open') panels[event.panel]();
     if (event.type === 'coins') {
       if (!event.by) audio.play('ingredient', 1.2);
       view.pop(state, { piece: event.table }, `+${event.coins}`);
@@ -204,7 +206,7 @@ function play({ sprites, ...data }, catalog, art) {
     decorate.start(id, seat);
   };
   const panels = createPanels({
-    catalog, state, cafe, layout, audio, art, save, changed: store, decorate: openDecorate, evening: () => openEvening(), areas: (id) => openAreas(id), openUp, wear, travel: (to) => travel(to),
+    catalog, state, cafe, layout, audio, art, save, changed: store, decorate: openDecorate, evening: () => openEvening(), areas: (id) => openAreas(id), lay: () => { $('#say').hidden = true; laying.start(); }, openUp, wear, travel: (to) => travel(to),
     pipIn: (id) => dressPip(catalog, plain, id).pip_walk_0,
     keepSound() {
       try {
@@ -231,8 +233,9 @@ function play({ sprites, ...data }, catalog, art) {
     areas.start(id);
   };
   const seating = createSeating({ catalog, cafe, view, audio, changed: store, closed: () => $('#room').focus({ preventScroll: true }), decorate: () => openDecorate() });
+  const laying = createLaying({ catalog, state, view, audio, changed: store, closed: () => { $('#room').focus({ preventScroll: true }); panels.fair(); } });
   // What takes the taps and keys while the café stands still.
-  const tool = () => [decorate, areas, seating].find((t) => t.open) ?? null;
+  const tool = () => [decorate, areas, seating, laying].find((t) => t.open) ?? null;
   const evening = createEveningScreen({
     catalog, state, art, audio, changed: store,
     left(piece) {
@@ -256,6 +259,7 @@ function play({ sprites, ...data }, catalog, art) {
     if (panel === 'close') closeUp();
     if (panel === 'open') openUp();
     if (panel === 'visitor') goToVisitor();
+    if (panel === 'fair') panels.fair();
   };
   // Over to whoever is unusual, unless they would rather be left alone.
   function goToVisitor() {
@@ -278,8 +282,10 @@ function play({ sprites, ...data }, catalog, art) {
     panels.later('closing', summary);
     store();
   }
+  // In the morning, and once more for the guests of the fair.
   function openUp() {
-    cafe.open();
+    if (fairOf(state)?.phase === 'prepare') cafe.fair.open();
+    else cafe.open();
     audio.play('arrive');
     store();
   }
@@ -307,7 +313,7 @@ function play({ sprites, ...data }, catalog, art) {
   $('#manage').onclick = () => panels.manage();
   $('#decorate').onclick = () => act('decorate');
   $('#stock').onclick = () => act('pantry');
-  $('#close-up').onclick = () => (state.closed ? openUp() : closeUp());
+  $('#close-up').onclick = () => (state.closed || fairOf(state)?.phase === 'prepare' ? openUp() : closeUp());
   $('#travel').onclick = setOff;
   $('#save').onclick = () => panels.saving();
   $('#settings').onclick = () => panels.settings();
@@ -370,6 +376,7 @@ function play({ sprites, ...data }, catalog, art) {
     let hand = null;
     if (decorate.open) hand = decorate.show.ghost ? 'hold' : view.thingAt(...mouse, ['seat']) ? 'point' : view.thingAt(...mouse, ['piece']) && 'grab';
     else if (areas.open) hand = areas.held ? 'hold' : view.thingAt(...mouse, ['helper']) || areas.onPiece(...mouse) ? 'point' : areas.over(...mouse) && 'grab';
+    else if (laying.open) hand = laying.onPiece(...mouse) && 'point';
     else if (seating.open) hand = view.thingAt(...mouse, ['seat']) && 'point';
     else if (!busy()) hand = handFor(catalog, state, view.thingAt(...mouse)) ?? (view.thingAt(...mouse, ['helper']) && 'menu');
     $('#room').style.cursor = hand === 'menu' ? 'context-menu' : hands[hand] ?? '';
@@ -448,7 +455,9 @@ function play({ sprites, ...data }, catalog, art) {
     const main = new Set(['acorns', 'leaves', 'bread', 'flour']);
     const rare = [...used].filter((id) => !main.has(id) && state.stock[id] <= LOW).sort((a, b) => state.stock[a] - state.stock[b]).slice(0, 2);
     const stocks = Object.keys(catalog.stock).filter((id) => used.has(id) && (main.has(id) || rare.includes(id)));
-    const key = JSON.stringify([state.coins, Math.round(state.mood), state.renown, state.stock, stocks, cafe.light(), state.closed, state.closing, state.day, state.feast.today, state.today.served, state.fresh, state.size, state.place, state.others.length, state.quests.open.length, state.quests.done.length, state.guests.some((g) => hasStar(catalog, state, g))]);
+    const fair = fairOf(state);
+    const early = fair?.phase === 'prepare';
+    const key = JSON.stringify([early && Math.ceil(fair.left), fair?.come, state.coins, Math.round(state.mood), state.renown, state.stock, stocks, cafe.light(), state.closed, state.closing, state.day, state.feast.today, state.today.served, state.fresh, state.size, state.place, state.others.length, state.quests.open.length, state.quests.done.length, state.guests.some((g) => hasStar(catalog, state, g))]);
     if (key === bar) return;
     bar = key;
     $('#coins').textContent = state.coins;
@@ -458,9 +467,9 @@ function play({ sprites, ...data }, catalog, art) {
     $('#stars').setAttribute('aria-label', text('reputation_of', { n: stars(state.mood) }));
     $('#stock').replaceChildren(...stocks.map((id) => el('span', { className: state.stock[id] <= LOW ? 'short' : '' }, el('img', { src: stockUrl(id), alt: catalog.stock[id].name }), String(state.stock[id]))));
     const feast = feastOf(catalog, state);
-    $('#day').textContent = feast ? text('feast_count', { name: feast.name, n: state.today.served, goal: feast.goal }) : `${text('day', { n: state.day })} · ${text(state.closed ? 'closed_time' : state.closing ? 'closing_time' : cafe.light() === 'evening' ? 'evening_time' : cafe.light())}`;
-    $('#close-up').hidden = cafe.light() !== 'evening' && !state.closing;
-    $('#close-up').textContent = text(state.closed ? 'next_day' : state.closing ? 'send_home' : 'close_up');
+    $('#day').textContent = early ? text('fair_until', { time: `${Math.floor(Math.ceil(fair.left) / 60)}:${String(Math.ceil(fair.left) % 60).padStart(2, '0')}` }) : fair ? text('fair_count', { n: fair.come, of: fair.guests }) : feast ? text('feast_count', { name: feast.name, n: state.today.served, goal: feast.goal }) : `${text('day', { n: state.day })} · ${text(state.closed ? 'closed_time' : state.closing ? 'closing_time' : cafe.light() === 'evening' ? 'evening_time' : cafe.light())}`;
+    $('#close-up').hidden = fair ? !early && !state.closing : cafe.light() !== 'evening' && !state.closing;
+    $('#close-up').textContent = text(early ? 'fair_start' : state.closed ? 'next_day' : state.closing ? 'send_home' : 'close_up');
     const managing = ['team', 'menu', 'books', 'feasts'];
     $('#manage').hidden = !state.size;
     const star = state.guests.some((g) => hasStar(catalog, state, g));
@@ -541,7 +550,7 @@ function play({ sprites, ...data }, catalog, art) {
       $('#stock').disabled = arranging;
       $('#ui > header').hidden = arranging && innerHeight < 460;
       // Measured once for every tool. The room must not jump whenever a panel has more to say.
-      const panel = arranging && (decorate.open ? '#decor' : areas.open ? '#area' : '#seat');
+      const panel = arranging && (decorate.open ? '#decor' : areas.open ? '#area' : laying.open ? '#laying' : '#seat');
       const frameOf = `${panel} ${innerWidth} ${innerHeight}`;
       if (frameOf !== framed) Object.assign(view.cam, { fit: arranging, inset: panel ? $(panel).offsetHeight + 30 : 74 });
       framed = frameOf;
@@ -551,7 +560,7 @@ function play({ sprites, ...data }, catalog, art) {
     if (evening.open) evening.draw(dt, still.matches);
     else view.draw(state, {
       dt, time: moving, still: still.matches, decorating: decorate.open, ...tool()?.show,
-      point: talking || areas.open || seating.open ? null : guide.point, low: guide.low, near: busy() ? null : near,
+      point: talking || areas.open || seating.open || laying.open ? null : guide.point, low: guide.low, near: busy() ? null : near,
     });
     requestAnimationFrame(frame);
   }

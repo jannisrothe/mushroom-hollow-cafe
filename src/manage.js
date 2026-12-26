@@ -2,6 +2,7 @@
 import { roomName, surfaces } from './covers.js';
 import { el } from './dom.js';
 import { EVENINGS, endingOf, hearts, past } from './evenings.js';
+import { fairOf } from './fair.js';
 import { feastOf, feastsOpen, resting } from './feasts.js';
 import { level } from './layout.js';
 import { newsOf, priceLevel, priceOf } from './menu.js';
@@ -24,7 +25,7 @@ export const askedFor = (catalog, state) => {
 };
 
 // open, redraw and button come from panels.js.
-export function createManage({ catalog, state, cafe, audio, changed, art, open, close, areas, redraw, button, supply }) {
+export function createManage({ catalog, state, cafe, audio, changed, art, open, close, areas, redraw, button, supply, fair }) {
   const { text } = catalog;
   let tab = 'team';
   // Whose cards show: those who wait in one room, and those with one job.
@@ -172,8 +173,8 @@ export function createManage({ catalog, state, cafe, audio, changed, art, open, 
       const n = hearts(state, who);
       const next = needed[done];
       const facts = [text(next === undefined ? 'hearts_now' : n >= next ? 'hearts_ready' : 'hearts_next', { n, name, next }), text('loves', { dish: catalog.recipe(favourite).name.toLowerCase() })];
-      if (done) facts.push(text('evenings_had', { n: done }));
-      if (done === EVENINGS) facts.push(`${endingOf(evenings.at(-1), leans).title}.`);
+      if (done) facts.push(text(done > EVENINGS ? 'evenings_more' : 'evenings_had', { n: done }));
+      if (done >= EVENINGS) facts.push(`${endingOf(evenings.at(-1), leans).title}.`);
       return el('div', { className: 'item' }, el('img', { src: pictureUrl(`${who}_sit_0`), alt: '' }), el('div', {}, el('h3', { textContent: name }), el('p', { textContent: facts.join(' ') })));
     });
     return rows.length && state.size > 1 ? [el('h3', { textContent: text('regulars') }), el('p', { textContent: text('hearts_help') }), ...rows] : [];
@@ -203,7 +204,8 @@ export function createManage({ catalog, state, cafe, audio, changed, art, open, 
     const { next, today, held } = state.feast;
     const name = (id) => catalog.festivals.find((f) => f.id === id).name;
     const wait = resting(state);
-    const now = today ? text('feasts_today', { name: name(today), n: state.today.served, goal: feastOf(catalog, state).goal })
+    const buffet = fairOf(state);
+    const now = buffet ? text('fair_today', { name: name(today), n: buffet.guests }) : today ? text('feasts_today', { name: name(today), n: state.today.served, goal: feastOf(catalog, state).goal })
       : next ? text('feasts_next', { name: name(next) }) : wait ? text(wait > 1 ? 'feasts_wait' : 'feasts_wait_one', { n: wait }) : null;
     return [el('p', { textContent: text('feasts_help') }), ...(now ? [el('p', { className: 'party', textContent: now })] : []), ...catalog.festivals.map((f) => {
       const planned = next === f.id;
@@ -211,9 +213,10 @@ export function createManage({ catalog, state, cafe, audio, changed, art, open, 
       host.disabled = Boolean(now) && !planned;
       host.dataset.id = `feast-${f.id}`;
       const list = new Intl.ListFormat('en-GB').format(f.likes.map((s) => text(`likes_${s}`)));
+      const lay = f.buffet && (planned || buffet) ? [button(text(buffet ? 'fair_buffet' : 'fair_title'), fair, 'honey')] : [];
       const times = held[f.id];
       return el('div', { className: 'item' }, el('img', { src: pictureUrl(`${f.prize}_0`), alt: '' }), el('div', {}, el('h3', { textContent: f.name }), el('p', { textContent: f.about }),
-        el('p', { textContent: [text('feasts_likes', { list, goal: f.goal, reward: f.reward }), times ? text(times > 1 ? 'feasts_held' : 'feasts_held_one', { n: times }) : text('feasts_prize', { prize: catalog.item(f.prize).name.toLowerCase() }), ...(state.placed.some((p) => f.likes.includes(catalog.station(p.item))) ? [] : [text('feasts_missing')])].join(' ') })), host);
+        el('p', { textContent: [f.buffet ? text('fair_card') : text('feasts_likes', { list, goal: f.goal, reward: f.reward }), times ? text(times > 1 ? 'feasts_held' : 'feasts_held_one', { n: times }) : text('feasts_prize', { prize: catalog.item(f.prize).name.toLowerCase() }), ...(state.placed.some((p) => f.likes.includes(catalog.station(p.item))) ? [] : [text('feasts_missing')])].join(' ') }), ...lay), host);
     })];
   }
 

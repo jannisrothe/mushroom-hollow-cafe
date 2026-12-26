@@ -12,7 +12,8 @@ export const feastsOpen = (state) => state.size >= SIZE && state.place === 'holl
 // Days until the next festival can be planned.
 export const resting = (state) => (state.feast.last ? Math.max(0, state.feast.last + REST - state.day) : 0);
 
-export function createFeasts(catalog, state, random) {
+// fair: the buffet, see fair.js.
+export function createFeasts(catalog, state, random, fair) {
   const find = (id) => catalog.festivals.find((f) => f.id === id);
   return {
     // It takes place the next time the door opens in the morning.
@@ -38,6 +39,11 @@ export function createFeasts(catalog, state, random) {
       if (state.place !== 'hollow') return;
       Object.assign(state.feast, { today: state.feast.next, next: null });
       if (state.feast.today) state.feast.last = state.day;
+      // Only invited guests on that day.
+      if (feastOf(catalog, state)?.buffet) {
+        fair.begin();
+        return;
+      }
       const { visit } = state;
       const due = visit.last + VISITS[0] + Math.floor(random() * (VISITS[1] - VISITS[0] + 1));
       if (!feastsOpen(state) || visit.who || (!state.feast.today && state.day < due)) return;
@@ -53,8 +59,10 @@ export function createFeasts(catalog, state, random) {
       const feast = feastOf(catalog, state);
       state.feast.today = null;
       if (!feast) return null;
-      const { id, goal, reward, prize } = feast;
-      const done = state.today.served >= goal;
+      const { id, goal, prize } = feast;
+      const buffet = fair.end();
+      const done = buffet ? buffet.n > 0 : state.today.served >= goal;
+      const reward = buffet ? buffet.reward : feast.reward;
       const first = done && !state.feast.held[id];
       if (done) {
         state.coins += reward;
@@ -63,7 +71,7 @@ export function createFeasts(catalog, state, random) {
         state.mood = Math.min(100, state.mood + 4);
       }
       if (first) state.storeroom[prize] = (state.storeroom[prize] ?? 0) + 1;
-      return { id, done, reward: done ? reward : 0, prize: first ? prize : null };
+      return { id, done, reward: done ? reward : 0, prize: first ? prize : null, ...(buffet ? { stars: buffet.stars } : {}) };
     },
     // A special guest has gone home. Returns what they leave behind the first time they liked it.
     thanks({ who, joy }) {

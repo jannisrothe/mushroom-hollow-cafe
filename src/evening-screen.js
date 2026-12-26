@@ -161,7 +161,7 @@ export function createEveningScreen({ catalog, state, art, audio, changed, left 
       cup = null;
       hearts.length = 0;
       $('#evening-leave').hidden = false;
-      $('#evening-title').textContent = text('evening_of', { n: guest.n, all: EVENINGS, title: guest.title });
+      $('#evening-title').textContent = guest.n > EVENINGS ? guest.title : text('evening_of', { n: guest.n, all: EVENINGS, title: guest.title });
       audio.setEvening(true);
       draw(0, true);
       dialog.showModal();

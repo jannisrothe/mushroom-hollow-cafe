@@ -1,5 +1,5 @@
 // Keeps the café in the browser. A save that can't be read is put aside, never thrown away.
-import { EVENINGS } from './evenings.js';
+import { packFair, unpackFair } from './fair.js';
 import { unpackFeasts } from './feasts.js';
 import { unpackQuests } from './quests.js';
 import { unpackRequests } from './requests.js';
@@ -34,6 +34,11 @@ function tidy(catalog, all, saved) {
     all.coins += coins;
     saved.today.earned += coins;
   };
+  if (saved.place === 'hollow') {
+    packFair(catalog, all.fair, saved.guests, saved.stock);
+    // Whoever has to come once more needs an open door.
+    if (all.fair.run) saved.closing = all.fair.run.come >= all.fair.run.guests;
+  }
   for (const g of saved.guests) {
     for (const r of g.wants) for (const s of catalog.recipe(r).uses) saved.stock[s]++;
     pay(g.pay);
@@ -137,10 +142,11 @@ function unpack(all, raw, before = []) {
     evenings: Object.fromEntries(catalog.evenings.stories.filter(({ who }) => count(raw.evenings?.[who]?.done)).map(({ who, evenings }) => {
       const { done, leans } = raw.evenings[who];
       const ends = Object.keys(evenings.at(-1).endings);
-      return [who, { done: Math.min(done, EVENINGS), leans: Array.isArray(leans) ? leans.filter((l) => ends.includes(l)) : [] }];
+      return [who, { done, leans: Array.isArray(leans) ? leans.filter((l) => ends.includes(l)) : [] }];
     })),
     stayed: count(raw.stayed),
     ...unpackFeasts(catalog, raw, fresh),
+    fair: unpackFair(catalog, raw, catalog.festivals.some((f) => f.buffet && f.id === raw.feast?.today)),
     ...unpackQuests(catalog, raw),
     requests: unpackRequests(catalog, raw),
     visitors: unpackVisitors(catalog, raw),

@@ -1,5 +1,6 @@
 // Stories over several days: who is needed next, what lies around and how each one ends. The words are in data/quests.json.
 import { learn, level } from './layout.js';
+import { available } from './menu.js';
 import { createBeats } from './talk.js';
 
 const MOST = 2;
@@ -17,11 +18,14 @@ export const LINGER = 60;
 // A friend comes in right behind.
 const BEHIND = 1.5;
 
-export const noQuests = () => ({ days: 0, last: null, favoured: null, open: [], done: [] });
+export const noQuests = () => ({ days: 0, last: null, favoured: null, errands: 0, ran: null, open: [], done: [] });
 
 // Everybody with a name of their own who comes at this level.
 const crowd = (catalog, level) => catalog.guests.filter((g) => !g.special && g.level <= level).flatMap((g) => [g.name, ...(g.others ?? [])]);
 const KINDS = ['lost', 'note', 'ill'];
+const filler = (values) => function fill(x) {
+  return typeof x === 'string' ? x.replace(/\{(\w+)\}/g, (_, k) => values[k]) : Array.isArray(x) ? x.map(fill) : x.ask ? { ask: fill(x.ask) } : x;
+};
 // A small favour is put together from its number: who, what and which words. The same number is always the same favour.
 function favour(catalog, { n, level: at, dish }) {
   const kind = KINDS[n % 3 === 2 && !dish ? 0 : n % 3];
@@ -32,13 +36,40 @@ function favour(catalog, { n, level: at, dish }) {
   const thing = words.things?.[n % words.things.length];
   const of = (list) => list[Math.floor(n / 3) % list.length];
   const values = { a, b, thing: thing?.name, thing_a: thing?.one, dish: dish && catalog.recipe(dish).name.toLowerCase() };
-  const fill = (x) => (typeof x === 'string' ? x.replace(/\{(\w+)\}/g, (_, k) => values[k]) : Array.isArray(x) ? x.map(fill) : x.ask ? { ask: fill(x.ask) } : x);
+  const fill = filler(values);
   const first = kind === 'lost' ? { kind: 'find', thing: thing.id, note: fill(words.find), talk: fill(words.found), knew: fill(words.knew) }
     : { kind: 'talk', note: fill(words.ask), people: { [a]: fill(of(words.asks)) }, knew: fill(words.knew) };
   const last = { kind: 'carry', note: fill(words.give), people: { [kind === 'note' ? b : a]: fill(of(words.talks)) }, ...(kind === 'ill' ? { dish } : {}) };
   return { id: 'favour', kind, title: fill(words.title), steps: [first, last] };
 }
-export const questOf = (catalog, o) => (o.id === 'favour' ? favour(catalog, o) : catalog.quest(o.id));
+// So many errands in a row differ only in who it is about.
+const TRIES = 40;
+// Something longer for when no story is left: over several days like a story, but put together like a favour.
+function errand(catalog, { n, level: at, dish }) {
+  const { errands, lost } = catalog.favours;
+  const turn = Math.floor(n / TRIES);
+  const { title, steps } = errands[turn % errands.length];
+  const names = crowd(catalog, at).filter((name) => catalog.guest(catalog.named(name)).others);
+  const [a, b, c] = [37, 53, 71].reduce((some, by, i) => {
+    const left = names.filter((x) => !some.includes(x));
+    return [...some, left[(n * by + turn * 7 * (i + 1) + 5) % left.length]];
+  }, []);
+  const thing = lost.things[turn % lost.things.length];
+  const people = { a, b, c };
+  const fill = filler({ ...people, thing: thing.name, thing_a: thing.one, dish: dish && catalog.recipe(dish).name.toLowerCase() });
+  return { id: 'errand', kind: 'errand', title: fill(title), steps: steps.map(({ kind, who, note, knew, talks, days, dish: wanted }) => {
+    const talk = talks && fill(talks[Math.floor(turn / errands.length) % talks.length]);
+    return { kind, note: fill(note), ...(knew ? { knew: fill(knew) } : {}), ...(days ? { days } : {}), ...(wanted ? { dish } : {}), ...(who ? { people: { [people[who]]: talk } } : talk ? { thing: thing.id, talk } : {}) };
+  }) };
+}
+const MADE = { favour, errand };
+const made = new WeakMap();
+// Remembered for as long as nothing about it changes, because it is asked for all the time.
+export function questOf(catalog, o) {
+  if (!MADE[o.id]) return catalog.quest(o.id);
+  if (made.get(o)?.dish !== o.dish) made.set(o, { dish: o.dish, quest: MADE[o.id](catalog, o) });
+  return made.get(o).quest;
+}
 const stepOf = (catalog, o) => questOf(catalog, o).steps[o.step];
 export const endOf = (quest, leans) => Object.keys(quest.endings).find((id) => quest.endings[id].when.includes(leans.join(' ')));
 // Whom a quest needs now, with what they have to say.
@@ -73,7 +104,8 @@ export function notebook(catalog, state) {
   return {
     open: state.quests.open.map((o) => {
       const { title, steps } = questOf(catalog, o);
-      return { id: o.id, small: o.id === 'favour', title, knew: steps.slice(0, o.step).flatMap((s) => s.knew ?? []), note: steps[o.step].note, goal: there(o) };
+      const { dish } = steps[o.step];
+      return { id: o.id, small: o.id === 'favour', title, knew: steps.slice(0, o.step).flatMap((s) => s.knew ?? []), note: steps[o.step].note, dish: dish && !available(catalog, state, true).some((r) => r.id === dish) ? catalog.recipe(dish).name.toLowerCase() : null, goal: there(o) };
     }),
     done: state.quests.done.map(({ id, end }) => {
       const { title, endings } = catalog.quest(id);
@@ -89,6 +121,10 @@ export function createQuests(catalog, state, { say, arrive, offers, cells, isFre
   let behind = [];
   const here = (name) => state.guests.some((g) => g.name === name);
   const { quests } = catalog;
+  // On the menu, even if something for it has run out.
+  const lasting = (dish) => available(catalog, state, true).some((r) => r.id === dish);
+  // An errand is always about something to eat.
+  const suits = (id, dish) => id !== 'errand' || Boolean(catalog.recipe(dish).food);
 
   function proceed(o) {
     o.step++;
@@ -102,32 +138,59 @@ export function createQuests(catalog, state, { say, arrive, offers, cells, isFre
   function begin() {
     const mine = state.quests;
     const early = state.day < 2 && !state.size && !mine.days;
-    if (early || mine.open.filter((o) => o.id !== 'favour').length >= MOST || (state.steps < STEPS && !state.notesOff) || (mine.last !== null && mine.days - mine.last < EVERY)) return;
+    if (early || mine.open.filter((o) => !MADE[o.id]).length >= MOST || (state.steps < STEPS && !state.notesOff) || (mine.last !== null && mine.days - mine.last < EVERY)) return;
     const now = level(catalog, state.renown);
     const next = quests.find((q) => q.level <= now && ![...mine.open, ...mine.done].some((o) => o.id === q.id) && q.steps.every((s) => !s.dish || offers(s.dish)));
-    if (!next) return;
+    if (!next) {
+      run();
+      return;
+    }
     mine.last = mine.days;
     mine.open.push({ id: next.id, step: 0, leans: [], until: 0 });
     say(next.steps[0].kind === 'find' ? 'quest_find' : 'quest_new');
+  }
+
+  // The first of these numbers for which nobody is needed elsewhere.
+  function pick(id, from, tries) {
+    const { open } = state.quests;
+    const dishes = state.recipes.filter((r) => offers(r) && suits(id, r));
+    const taken = open.flatMap((o) => questOf(catalog, o).steps.flatMap((s) => Object.keys(s.people ?? {})));
+    for (let n = from; n < from + tries; n++) {
+      const o = { id, step: 0, leans: [], until: 0, n, level: level(catalog, state.renown), dish: (id === 'errand' || n % 3 === 2) && dishes.length ? dishes[n % dishes.length] : null };
+      const { steps } = questOf(catalog, o);
+      if (!steps.flatMap((s) => Object.keys(s.people ?? {})).some((name) => taken.includes(name) || isAway(catalog, state, name))) return o;
+    }
+    return null;
+  }
+
+  // No story is left for now, so somebody needs a hand with something longer.
+  function run() {
+    const mine = state.quests;
+    if (!mine.done.length || mine.days - (mine.ran ?? -EVERY) < EVERY || mine.open.some((o) => o.id === 'errand') || !state.recipes.some((r) => offers(r) && suits('errand', r))) return;
+    const o = pick('errand', mine.errands * TRIES, TRIES);
+    if (!o) return;
+    mine.errands++;
+    mine.ran = mine.days;
+    mine.open.push(o);
+    say(stepOf(catalog, o).kind === 'find' ? 'quest_find' : 'quest_new');
   }
 
   // One a day at most, and not before the first story is over.
   function ask() {
     const mine = state.quests;
     if (!mine.done.length || mine.favoured === mine.days || mine.open.some((o) => o.id === 'favour')) return;
-    const now = level(catalog, state.renown);
-    const dishes = state.recipes.filter(offers);
-    const taken = mine.open.flatMap((o) => questOf(catalog, o).steps.flatMap((s) => Object.keys(s.people ?? {})));
-    for (let n = mine.days * 7; n < mine.days * 7 + 40; n++) {
-      const o = { id: 'favour', step: 0, leans: [], until: 0, n, level: now, dish: n % 3 === 2 && dishes.length ? dishes[n % dishes.length] : null };
-      const { steps } = favour(catalog, o);
-      const names = [...steps.flatMap((s) => Object.keys(s.people ?? {}))];
-      if (names.some((name) => taken.includes(name) || isAway(catalog, state, name))) continue;
-      mine.favoured = mine.days;
-      mine.open.push(o);
-      if (steps[0].kind === 'find') say('quest_find');
-      return;
-    }
+    const o = pick('favour', mine.days * 7, 40);
+    if (!o) return;
+    mine.favoured = mine.days;
+    mine.open.push(o);
+    if (stepOf(catalog, o).kind === 'find') say('quest_find');
+  }
+
+  // A dish that is not made here any more would never be brought. Then they would like another one.
+  function rethink(o) {
+    if (!o.dish || lasting(o.dish)) return;
+    const other = state.recipes.filter((r) => lasting(r) && suits(o.id, r));
+    if (other.length) o.dish = other[o.n % other.length];
   }
 
   function lay(o) {
@@ -158,6 +221,7 @@ export function createQuests(catalog, state, { say, arrive, offers, cells, isFre
       if (state.clock > 15) begin();
       if (state.clock > FAVOUR) ask();
       for (const o of state.quests.open) {
+        rethink(o);
         if (stepOf(catalog, o).kind === 'find') lay(o);
         for (const name of Object.keys(peopleOf(catalog, o))) {
           if (here(name)) {
@@ -220,7 +284,7 @@ export function createQuests(catalog, state, { say, arrive, offers, cells, isFre
         thing: step.thing ?? null,
         // Returns what came of it: { gift } at an end, { favour, name } for a small favour, null when it goes on.
         finish() {
-          if (o.id === 'favour' && o.step === 1) {
+          if (MADE[o.id] && o.step === questOf(catalog, o).steps.length - 1) {
             state.quests.open = state.quests.open.filter((x) => x !== o);
             return { favour: questOf(catalog, o).kind, guest: g };
           }
@@ -248,8 +312,9 @@ export function unpackQuests(catalog, raw) {
   const list = (v) => (Array.isArray(v) ? v : []);
   const known = (o) => catalog.quests.find((q) => q.id === o?.id);
   const once = (o, i, all) => all.findIndex((x) => x?.id === o.id) === i;
-  const { days, last, favoured, open, done } = raw.quests ?? {};
-  const small = (o) => o?.id === 'favour' && [o.n, o.level].every((v) => Number.isInteger(v) && v >= 0) && o.level > 0 && [0, 1].includes(o.step) && (o.dish === null || catalog.recipes.some((r) => r.id === o.dish));
+  const { days, last, favoured, errands, ran, open, done } = raw.quests ?? {};
+  const small = (id) => list(open).filter((o) => o?.id === id && [o.n, o.level].every((v) => Number.isInteger(v) && v >= 0) && o.level > 0 && (id === 'errand' ? catalog.recipes : [...catalog.recipes, { id: null }]).some((r) => r.id === o.dish) && Number.isInteger(o.step) && o.step >= 0 && o.step < questOf(catalog, o).steps.length)
+    .slice(0, 1).map(({ step, until, n, level: at, dish }) => ({ id, step, leans: [], until: count(until), n, level: at, dish }));
   const ended = list(done).filter((d) => known(d) && Object.hasOwn(known(d).endings, d.end)).filter(once)
     .map((d) => ({ id: d.id, end: d.end, day: count(d.day), ...(d.told === true ? { told: true } : {}) }));
   // The answers so far have to be the ones that were asked for. If not, the story starts again.
@@ -260,9 +325,11 @@ export function unpackQuests(catalog, raw) {
       days: count(days),
       last: Number.isInteger(last) && last >= 0 ? last : null,
       favoured: Number.isInteger(favoured) && favoured >= 0 ? favoured : null,
+      errands: count(errands),
+      ran: Number.isInteger(ran) && ran >= 0 ? ran : null,
       open: [...list(open).filter((o) => known(o) && known(o).steps[o.step] && !ended.some((d) => d.id === o.id)).filter(once).slice(0, MOST)
         .map((o) => (fits(o) ? { id: o.id, step: o.step, leans: [...o.leans], until: count(o.until) } : { id: o.id, step: 0, leans: [], until: 0 })),
-      ...list(open).filter(small).slice(0, 1).map(({ step, n, level: at, dish }) => ({ id: 'favour', step, leans: [], until: 0, n, level: at, dish }))],
+      ...small('favour'), ...small('errand')],
       done: ended,
     },
     told: Object.fromEntries(Object.entries(raw.told ?? {}).filter(([name, id]) => catalog.named(name) && catalog.chats({ who: catalog.named(name), name, id: 0 }).some((c) => c.id === id))),

@@ -3,6 +3,7 @@ import { surfaces } from './covers.js';
 import { el } from './dom.js';
 import { costOf, lacks, level, mostOf, owned } from './layout.js';
 import { askedFor, createManage, nameOf } from './manage.js';
+import { createFairPanel } from './fair-panel.js';
 import { createPlan } from './plan-panel.js';
 import { GREEN, helperFace, pictureUrl, stockUrl } from './pictures.js';
 import { nextEvening } from './evenings.js';
@@ -207,7 +208,8 @@ export function createPanels(game) {
   }
 
   const plan = createPlan({ ...game, open, close, button, built, back: () => shop() });
-  const manage = createManage({ ...game, open, close, redraw, button, supply: (leave) => plan.supply(leave) });
+  const fair = createFairPanel({ ...game, open, close, redraw, button, pantry: () => pantry() });
+  const manage = createManage({ ...game, open, close, redraw, button, fair, supply: (leave) => plan.supply(leave) });
 
   // ---------- settings ----------
   function settings({ sure = false } = {}) {
@@ -259,8 +261,8 @@ export function createPanels(game) {
     const { open: all, done } = notebook(catalog, state);
     const [now, small] = [all.filter((o) => !o.small), all.filter((o) => o.small)];
     const head = (key) => el('h3', { className: 'part', textContent: text(key) });
-    const page = ({ title, knew, note, goal }) => el('div', { className: 'story' }, el('h3', { textContent: title }),
-      ...knew.map((line) => el('p', { textContent: line })), el('p', { className: 'next', textContent: note }),
+    const page = ({ title, knew, note, dish, goal }) => el('div', { className: 'story' }, el('h3', { textContent: title }),
+      ...knew.map((line) => el('p', { textContent: line })), el('p', { className: 'next', textContent: dish ? `${note} ${text('notebook_dish', { dish })}` : note }),
       ...(goal ? [button(text('notebook_go'), () => { close(); cafe.use(goal.id, goal.seat); }, 'honey')] : []));
     const over = ({ title, end, note, gift }) => el('div', { className: 'item' }, picture(pictureUrl(`${gift}_0`)),
       el('div', {}, el('h3', { textContent: `${title}: ${end}` }), el('p', { textContent: note }), el('p', { textContent: text('notebook_gift', { gift: catalog.item(gift).name.toLowerCase() }) })));
@@ -299,10 +301,11 @@ export function createPanels(game) {
     const facts = [['served', summary.served], ['earned', summary.earned], ['spent', summary.spent], ...(crew(state).length ? [['wages', summary.wages]] : []), ['reputation', `${stars(state.mood)} / 5`]].flatMap(([key, n]) => [el('span', { textContent: text(key) }), el('b', { textContent: n })]);
     audio.play('end', 0.9);
     const { feast } = summary;
+    const marks = feast?.stars ? [el('div', { className: 'facts' }, ...Object.entries(feast.stars).flatMap(([key, won]) => [el('span', { textContent: text(`fair_${key}${won ? '' : '_not'}`) }), el('b', { textContent: won ? '★' : '☆', ariaLabel: text(won ? 'fair_star' : 'fair_no_star') })]))] : [];
     const party = feast && el('p', { className: 'party', textContent: text(feast.prize ? 'feast_done_prize' : feast.done ? 'feast_done' : 'feast_quiet', { name: catalog.festivals.find((f) => f.id === feast.id).name, n: feast.reward, prize: feast.prize && catalog.item(feast.prize).name.toLowerCase() }) });
     const guest = nextEvening(catalog, state);
     const file = button(text('file_make'), () => { game.makeFile(); file.textContent = text('file_made'); });
-    open(text('day_done', { n: summary.day }), [...(party ? [party] : []), el('p', { textContent: guest ? text('stays_card', guest) : text('closing_text') }), el('div', { className: 'facts' }, ...facts), el('div', { className: 'stack' },
+    open(text('day_done', { n: summary.day }), [...(party ? [party] : []), ...marks, el('p', { textContent: guest ? text('stays_card', guest) : text('closing_text') }), el('div', { className: 'facts' }, ...facts), el('div', { className: 'stack' },
       ...(guest ? [button(text('sit_with', guest), () => { close(); game.evening(); }, 'honey')] : []),
       button(text('shop'), () => { close(); shop(); }),
       button(text('decorate'), () => { close(); game.decorate(); }, 'green'),
@@ -351,6 +354,7 @@ export function createPanels(game) {
     leaving,
     cafes,
     pantry,
+    fair,
     wardrobe,
     manage,
     notebook: notes,

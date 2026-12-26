@@ -1,3 +1,4 @@
+import { newFair } from './fair.js';
 import { noQuests } from './quests.js';
 import { noRequests } from './requests.js';
 import { noVisitors } from './visitors.js';
@@ -66,6 +67,8 @@ export function newState(catalog) {
     requests: noRequests(),
     // The festival that comes next, the one today, the day of the last one, and how often each went well.
     feast: { next: null, today: null, last: 0, held: {} },
+    // The buffet of the Harvest Fair, see fair.js.
+    fair: newFair(),
     // The special guest who comes today and when, the day of the last visit, and how often each liked it.
     visit: { who: null, at: 0, last: 0, met: {} },
     // Whoever unusual comes next, and how it went with the others, see visitors.js.

@@ -6,6 +6,7 @@ import { available, onMenu } from './menu.js';
 import { hasStar } from './quests.js';
 import { late } from './reputation.js';
 import { calling, isVisitor, visitorHere } from './visitors.js';
+import { fairOf, planned, plates } from './fair.js';
 import { brought, crew, full, hasArea, jobs, madeBy, managed, postsOf, tablesOf, uncovered, unstaffed } from './staff.js';
 
 export const LOW = 5;
@@ -74,10 +75,13 @@ export function step(catalog, state) {
   return show({ button: 'decorate' });
 }
 
+// So few plates left on the buffet are worth a word.
+const LOW_BUFFET = 5;
+
 const stationPanel = (catalog, state, station) => (owning(catalog, state, station) ? 'decorate' : 'shop');
 
-// Orders that are not made yet.
-const undone = (catalog, state) => state.guests.filter((g) => g.state === 'waiting').flatMap((g) => g.wants.map((recipe) => ({ guest: g.id, recipe })))
+// Orders that are not made yet. all: with the places on the buffet.
+const undone = (catalog, state, all = false) => [...state.guests, ...(all ? fairOf(state)?.plates ?? [] : [])].filter((g) => g.state === 'waiting').flatMap((g) => g.wants.map((recipe) => ({ guest: g.id, recipe })))
   .filter((o) => ![...state.pip.tray, ...state.ready, ...state.staff.flatMap((h) => h.tray)].some((d) => d.guest === o.guest && d.recipe === o.recipe));
 
 export function alerts(catalog, state) {
@@ -134,15 +138,21 @@ export function alerts(catalog, state) {
     if (bored) add('bored', 'team', { name: catalog.helper(bored.id).name });
   }
   // The door always keeps its place: on a small screen this is the only button for it.
-  const door = state.closed || state.closing || state.clock >= 320;
+  const fair = fairOf(state);
+  const door = state.closed || state.closing || (fair ? fair.phase === 'prepare' : state.clock >= 320);
   const guest = nextEvening(catalog, state);
   if (door) list.splice(guest ? 1 : 2);
   if (guest) add('stays', 'evening', guest);
-  if (state.closed && state.feast.next && state.place === 'hollow') add('closed_feast', 'open', { name: catalog.festivals.find((f) => f.id === state.feast.next).name });
+  const laid = fair ? Object.values(plates(fair)).reduce((sum, n) => sum + n, 0) : 0;
+  // With guests still to come or to eat, and not much left.
+  if (fair && fair.phase === 'open' && laid <= LOW_BUFFET) list.unshift({ key: 'fair_low', text: catalog.text('fair_low', { n: laid }), panel: 'fair' });
+  if (state.closed && state.feast.next && state.place === 'hollow' && catalog.festivals.find((f) => f.id === state.feast.next).buffet && !planned(state)) list.unshift({ key: 'fair_unset', text: catalog.text('fair_unset'), panel: 'fair' });
+  if (fair?.phase === 'prepare') add('fair_ready', 'open', { n: laid, of: planned(state) });
+  else if (state.closed && state.feast.next && state.place === 'hollow') add('closed_feast', 'open', { name: catalog.festivals.find((f) => f.id === state.feast.next).name });
   else if (state.closed) add('closed', 'open');
   else if (state.closing) add('closing', 'close');
   else if (door) add('evening', 'close');
-  return list.slice(0, 3);
+  return door && list.length > 3 ? [...list.slice(0, 2), list.at(-1)] : list.slice(0, 3);
 }
 
 export function whatNow(catalog, state) {
@@ -151,9 +161,10 @@ export function whatNow(catalog, state) {
   const waiting = state.guests.filter((g) => g.state === 'waiting');
   const drink = waiting.find(carried);
   if (drink) return say('now_serve', { name: drink.name });
+  if (fairOf(state)?.plates.some((p) => state.pip.tray.some((d) => d.guest === p.id))) return say('now_buffet');
   const left = state.ready.find((r) => !brought(catalog, state, r));
   if (left) return isHatch(left.at) ? say('now_hatch') : say('now_ready', { station: catalog.item(catalog.station(state.placed.find((p) => p.id === left.at).item)).name.toLowerCase() });
-  const unmade = undone(catalog, state).filter((o) => !madeBy(catalog, state, catalog.recipe(o.recipe).station));
+  const unmade = undone(catalog, state, true).filter((o) => !madeBy(catalog, state, catalog.recipe(o.recipe).station));
   if (unmade.length) return say('now_make', { n: unmade.length, station: catalog.item(catalog.recipe(unmade[0].recipe).station).name.toLowerCase() });
   const urgent = alerts(catalog, state).find((a) => ['gone', 'no_seat', 'menu_empty', 'no_station'].includes(a.key));
   if (urgent) return { text: urgent.text, panel: urgent.panel };

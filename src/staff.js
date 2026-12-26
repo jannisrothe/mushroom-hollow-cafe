@@ -288,11 +288,12 @@ export function createStaff(catalog, state, { random, does }) {
   const find = (id) => crew(state).find((h) => h.id === id);
   const taken = (kind, what) => state.staff.some((h) => h.task?.kind === kind && Object.entries(what).every(([k, v]) => h.task[k] === v));
   const pace = (h) => PACE[h.skill - 1] * (h.best === h.job ? FAVOURITE : 1);
-  const guest = (id) => state.guests.find((g) => g.id === id);
+  // Also a place on the buffet that waits for its plate, see fair.js.
+  const guest = (id) => does.guest(id);
   // Two on a plain tray, one more for every better tray and every training.
   const table = (id) => state.placed.find((p) => p.id === id);
   // Once the door is shut they all help out at every table, so nobody waits for the last dishes.
-  const covers = (h, id) => Boolean(table(id)) && (state.closing || serves(state, h, id));
+  const covers = (h, id) => Boolean(table(id)) && (state.closing || does.buffet(id) || serves(state, h, id));
   // Dishes on the stations for this server's tables.
   // What another server is on the way to fetch is theirs.
   const claimed = (h, r) => state.staff.some((o) => o !== h && o.task?.dishes?.includes(r));
@@ -597,8 +598,10 @@ export function createStaff(catalog, state, { random, does }) {
     }
     if (kind === 'order') does.takeOrder(guest(id), h);
     if (kind === 'bring') {
-      for (const dish of h.tray.filter((d) => d.guest === id)) does.serve(guest(id), dish, h);
-      h.tray = h.tray.filter((d) => d.guest !== id);
+      // Everything for the buffet is put down at once.
+      const here = h.tray.filter((d) => d.guest === id || (guest(id).plate && guest(d.guest)?.plate && guest(d.guest).table === guest(id).table));
+      for (const dish of here) does.serve(guest(dish.guest), dish, h);
+      h.tray = h.tray.filter((d) => !here.includes(d));
     }
     if (kind === 'tidy') does.collect(table, h);
     // Coins on the table come along with whatever else is done there.

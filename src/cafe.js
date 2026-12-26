@@ -1,6 +1,7 @@
 // The running café: guests, orders, coins, stock, renown and days.
 // It never touches the screen. What happened is reported through events().
 import { comfort, visitWorth } from './comfort.js';
+import { beside, createFair, fairOf, isBuffet } from './fair.js';
 import { createFeasts } from './feasts.js';
 import { area, front, hatches, inside, isHatch, key, passes, seatPiece, seats, solid } from './grid.js';
 import { level, owning } from './layout.js';
@@ -62,7 +63,15 @@ export function createCafe(catalog, state, { random = Math.random } = {}) {
   let lastCall = 0;
   let nextGuest = Math.max(0, ...state.guests.map((g) => g.id)) + 1;
 
-  const feasts = createFeasts(catalog, state, random);
+  const fair = createFair(catalog, state, {
+    say: (...a) => say(...a), feel: (...a) => feel(...a), free: () => free(), settle: (g) => settle(g), goHome: (g) => goHome(g), unmade: () => unmade(),
+    walk: (g, to) => route(g, to), beside: (table, n) => beside(catalog, table, n), makers: () => state.staff.some((h) => h.job === 'kitchen'),
+    admit(seat) {
+      const { who, name } = somebody() ?? {};
+      return who ? Object.assign(comeIn(who, name, seat), { spot: seat.cell }) : null;
+    },
+  }, random);
+  const feasts = createFeasts(catalog, state, random, fair);
   const quests = createQuests(catalog, state, { say: (...a) => say(...a), arrive: (...a) => arrive(...a), offers: (id) => available(catalog, state).some((r) => r.id === id), cells: () => reach(), isFree: (x, y) => inside(catalog.room, x, y) && !filled().has(key(x, y)), random });
   const requests = createRequests(catalog, state, { say: (...a) => say(...a), heart: (g) => tell('heart', { guest: g.id }), joy: (g, points) => (g ? feel(g, points) : tell('rate', { points, change: rate(state, points) })) });
   const moves = createMoves(catalog, state, { say: (...a) => say(...a), feel: (...a) => feel(...a), pairs: () => pairs(), free: () => free(), walk: (g, to) => route(g, to) });
@@ -79,7 +88,8 @@ export function createCafe(catalog, state, { random = Math.random } = {}) {
   const filled = () => solid(catalog, state.placed);
   const find = (id) => (isHatch(id) ? hatches(catalog.room).find((o) => o.id === id) : String(id).startsWith('pass') ? passes(catalog.room).find((o) => o.id === id) : state.placed.find((p) => p.id === id));
   const guest = (id) => state.guests.find((g) => g.id === id);
-  const pairs = () => seats(catalog, state.placed, Object.fromEntries(state.guests.filter((g) => g.state !== 'leaving').map((g) => [g.seat, g.table])));
+  // Nobody sits at the buffet.
+  const pairs = () => seats(catalog, state.placed, Object.fromEntries(state.guests.filter((g) => g.state !== 'leaving').map((g) => [g.seat, g.table]))).filter((s) => !isBuffet(state, s.table));
   const tray = () => TRAY + trays(state);
   const batch = (station) => Math.max(1, ...catalog.items.filter((i) => i.for === station && state.upgrades.includes(i.id)).map((i) => i.batch));
   // Names nobody in the café has right now. Regulars have only one.
@@ -169,6 +179,14 @@ export function createCafe(catalog, state, { random = Math.random } = {}) {
     if (!special && state.guests.filter((g) => g.state !== 'leaving').length >= full()) return false;
     const spots = free();
     const seat = spots.find((s) => s.table === table) ?? pick(spots);
+    const { who, name: called } = somebody(special) ?? {};
+    if (!seat || !who) return false;
+    const g = comeIn(who, name ?? called, seat);
+    quests.came(g.name, seat.table);
+    return true;
+  }
+  // Who comes next: a kind of guest and a name nobody here has.
+  function somebody(special = null) {
     const now = level(catalog, state.renown);
     const all = special ? [catalog.guest(special)] : catalog.guests.filter((g) => !g.special && g.level <= now);
     // In a very big café every name is taken at some point. Then a cousin of Pim comes.
@@ -176,10 +194,7 @@ export function createCafe(catalog, state, { random = Math.random } = {}) {
     const known = some.length || special ? some : all.filter((g) => names(g).length > 1);
     const here = (g) => state.guests.filter((x) => x.who === g.id).length;
     const who = pick(known.filter((g) => here(g) === Math.min(...known.map(here))));
-    if (!seat || !who) return false;
-    const g = comeIn(who, name ?? (freeNames(who).length ? pick(freeNames(who)) : catalog.text('cousin', { name: pick(names(who)) })), seat);
-    quests.came(g.name, seat.table);
-    return true;
+    return who ? { who, name: freeNames(who).length ? pick(freeNames(who)) : catalog.text('cousin', { name: pick(names(who)) }) } : null;
   }
 
   const stepOf = (g) => comfort(catalog, state, g).step;
@@ -228,6 +243,10 @@ export function createCafe(catalog, state, { random = Math.random } = {}) {
     if (g.state === 'seated' || g.state === 'waiting') g.waited += dt;
     // At the door until somebody shows them a seat.
     if (g.door !== undefined) return;
+    if (g.fair && g.state !== 'leaving') {
+      fair.step(g, dt);
+      return;
+    }
     if (g.state === 'arriving') {
       g.state = 'seated';
       moves.arrived(g);
@@ -257,7 +276,10 @@ export function createCafe(catalog, state, { random = Math.random } = {}) {
   // by: the helper who does it, or nobody when it is Pip.
   function takeOrder(g, by) {
     const wish = missing(g);
-    const { recipes, missed } = wish ? { recipes: [catalog.recipe(wish)], missed: null } : choose(catalog, state, random, g.round, g.who);
+    // At the fair there is a buffet, so only something to drink.
+    const sips = g.fair && available(catalog, state).filter((r) => !r.food);
+    if (g.fair && !sips.length) return fair.eat(g);
+    const { recipes, missed } = g.fair ? { recipes: [pick(sips)], missed: null } : wish ? { recipes: [catalog.recipe(wish)], missed: null } : choose(catalog, state, random, g.round, g.who);
     const [recipe, second] = recipes;
     if (!recipe) return by ? undefined : say('no_recipe', {}, g.name);
     for (const r of recipes) for (const s of r.uses) {
@@ -295,6 +317,11 @@ export function createCafe(catalog, state, { random = Math.random } = {}) {
   }
 
   function serve(g, drink, by) {
+    if (g.plate) {
+      fair.put(g, drink);
+      state.pip.tray = state.pip.tray.filter((d) => d !== drink);
+      return;
+    }
     const good = drink.quality === 'good';
     const { recipe } = drink;
     g.wants = g.wants.filter((r) => r !== recipe);
@@ -328,7 +355,15 @@ export function createCafe(catalog, state, { random = Math.random } = {}) {
     tell('coins', { table, coins, by: by?.id });
   }
 
+  // Pip puts down whatever belongs there. With nothing in hand there is a look at what is left.
+  function atBuffet() {
+    const mine = state.pip.tray.filter((d) => fair.find(d.guest));
+    for (const d of mine) serve(fair.find(d.guest), d);
+    return mine.length ? say('fair_put', { n: mine.length }) : tell('open', { panel: 'fair' });
+  }
+
   function atTable(id, seat) {
+    if (isBuffet(state, id)) return atBuffet();
     let here = state.guests.filter((g) => g.table === id && !['arriving', 'leaving'].includes(g.state));
     if (seat && here.some((g) => g.seat === seat)) here = here.filter((g) => g.seat === seat);
     const served = here.filter((g) => state.pip.tray.some((d) => d.guest === g.id));
@@ -362,7 +397,7 @@ export function createCafe(catalog, state, { random = Math.random } = {}) {
   // Orders nobody has made or is making: { guest, recipe }.
   function unmade(station) {
     const begun = [...state.pip.tray, ...state.ready, ...(making?.orders ?? []), ...state.staff.flatMap((h) => [...h.tray, ...(h.task?.orders ?? [])])];
-    return state.guests.filter((g) => g.state === 'waiting').flatMap((g) => g.wants.map((recipe) => ({ guest: g.id, recipe })))
+    return [...state.guests.filter((g) => g.state === 'waiting'), ...fair.waiting()].flatMap((g) => g.wants.map((recipe) => ({ guest: g.id, recipe })))
       .filter((o) => (!station || catalog.recipe(o.recipe).station === station) && !begun.some((d) => d.guest === o.guest && d.recipe === o.recipe));
   }
 
@@ -411,6 +446,7 @@ export function createCafe(catalog, state, { random = Math.random } = {}) {
     const piece = find(id);
     const item = catalog.item(piece.item);
     if (item.store || item.station || item.hatch) return stationSpot(piece);
+    if (isBuffet(state, id)) return nearestFree(catalog.room, filled(), beside(catalog, piece, 0));
     const all = pairs().filter((s) => s.table === id);
     const { stand } = all.find((s) => s.seat === seat) ?? all[0] ?? {};
     // Coins may be left on a table that has lost its seats.
@@ -427,6 +463,7 @@ export function createCafe(catalog, state, { random = Math.random } = {}) {
   const staff = createStaff(catalog, state, {
     random,
     does: {
+      guest: (id) => guest(id) ?? fair.find(id), buffet: (id) => isBuffet(state, id),
       find, say, walk, outside: OUTSIDE, route, lookAt, standAt, unmade, batch, takeOrder, serve, collect,
       hatchFor: (table) => hatchFor(catalog, state, find(table) ?? { x: 0, y: 0 }).id,
       frontOf: (id) => find(id) && stationSpot(find(id)),
@@ -543,6 +580,8 @@ export function createCafe(catalog, state, { random = Math.random } = {}) {
   // The door is the manager's business where Pip is not, and here too if Pip says so.
   function doorStep(dt) {
     if (!managed(state) || !(state.elsewhere || state.managing.door)) return;
+    // The fair is over when its last guest goes.
+    if (fairOf(state) && !state.closed) return;
     if (!state.closed) {
       night = 0;
       if (state.closing) lastCall += dt;
@@ -588,7 +627,7 @@ export function createCafe(catalog, state, { random = Math.random } = {}) {
     return say('talked', { name: g.name });
   }
 
-  // For a small favour: a heart from a regular, otherwise something for the pantry or a few coins.
+  // For a small favour: a heart from a regular, otherwise something for the pantry or a few coins. More for an errand.
   function reward(favour, g) {
     const { chats, special } = catalog.guest(g.who);
     if (chats && !special) {
@@ -600,7 +639,7 @@ export function createCafe(catalog, state, { random = Math.random } = {}) {
       state.stock[what] += PRESENT;
       return say('present', { name: g.name, n: PRESENT, what: catalog.stock[what].name.toLowerCase() });
     }
-    const coins = THANKS + 4 * level(catalog, state.renown);
+    const coins = (THANKS + 4 * level(catalog, state.renown)) * (favour === 'errand' ? 3 : 1);
     state.coins += coins;
     state.today.earned += coins;
     return say('favour_coins', { name: g.name, n: coins });
@@ -667,6 +706,7 @@ export function createCafe(catalog, state, { random = Math.random } = {}) {
     menu: createMenu(state),
     feasts,
     visitors,
+    fair,
     get tray() {
       return tray();
     },
@@ -683,18 +723,22 @@ export function createCafe(catalog, state, { random = Math.random } = {}) {
       staff.step(dt);
       stockStep(dt);
       doorStep(dt);
-      quests.tick(dt);
-      requests.tick(dt);
+      fair.tick(dt);
+      // Stories and wishes wait until the day after.
+      if (!fairOf(state)) {
+        quests.tick(dt);
+        requests.tick(dt);
+      }
       if (state.closing && !state.guests.length) tell('closed', { summary: close() });
       const { visit } = state;
-      if (visit.who && state.place === 'hollow' && !state.closed && !state.closing && state.clock > visit.at) {
+      if (visit.who && !fairOf(state) && state.place === 'hollow' && !state.closed && !state.closing && state.clock > visit.at) {
         if (arrive(visit.who)) {
           say('special_here', { name: catalog.guest(visit.who).name });
           Object.assign(visit, { who: null, last: state.day });
         // Every seat is taken: another look in a moment.
         } else visit.at = state.clock + 1;
       }
-      if (!state.closed && !state.closing && (wait -= dt) <= 0) {
+      if (!state.closed && !state.closing && !fairOf(state) && (wait -= dt) <= 0) {
         wait = gap();
         arrive();
       }
@@ -727,6 +771,7 @@ export function createCafe(catalog, state, { random = Math.random } = {}) {
         if (item.station || item.store || item.wardrobe) options.push({ id: p.id, at: front(catalog, state.placed, p), busy: true });
       }
       for (const { id } of hatches(catalog.room)) options.push({ id, at: standAt({ id }), busy: true });
+      if (fairOf(state)) for (const id of state.fair.tables) if (find(id)) options.push({ id, at: standAt({ id }), busy: true });
       const unusual = visitors.atDoor();
       if (unusual) options.push({ id: 'visitor', at: [unusual.x + 2, unusual.y], busy: true });
       for (const { id, spot } of state.quests.open) if (spot) options.push({ id: `find_${id}`, at: [spot.x, spot.y], busy: true });

@@ -7,15 +7,23 @@ const FROM = 2;
 export const hearts = (state, who) => state.hearts[who] ?? 0;
 export const past = (state, who) => state.evenings[who] ?? { done: 0, leans: [] };
 
+// After the story there are talks that come round again and again.
+function eveningOf(catalog, who, done) {
+  const later = catalog.evenings.later[who];
+  return done < EVENINGS ? catalog.evenings.stories.find((s) => s.who === who).evenings[done] : later[(done - EVENINGS) % later.length];
+}
+
 // Who would like to stay tonight: { who, name, n, title }, or null. One evening a day.
 export function nextEvening(catalog, state) {
-  if (state.size < FROM || state.place !== 'hollow' || !state.closed || state.stayed === state.day) return null;
+  if (state.size < FROM || !state.closed || state.stayed === state.day) return null;
   const { stories, hearts: needed } = catalog.evenings;
-  const ready = stories.filter(({ who }) => past(state, who).done < EVENINGS && hearts(state, who) >= needed[past(state, who).done]);
-  const [first] = ready.toSorted((a, b) => past(state, a.who).done - past(state, b.who).done);
+  const least = (list) => list.toSorted((a, b) => past(state, a.who).done - past(state, b.who).done)[0];
+  // Whoever's story is over still likes to stay, every other day.
+  const first = least(stories.filter(({ who }) => past(state, who).done < EVENINGS && hearts(state, who) >= needed[past(state, who).done]))
+    ?? (state.day % 2 ? undefined : least(stories.filter(({ who }) => past(state, who).done >= EVENINGS)));
   if (!first) return null;
   const n = past(state, first.who).done + 1;
-  return { who: first.who, name: catalog.guest(first.who).name, n, title: first.evenings[n - 1].title };
+  return { who: first.who, name: catalog.guest(first.who).name, n, title: eveningOf(catalog, first.who, n - 1).title };
 }
 
 // Which of the two endings five evenings lead to. In a draw the last word counts.
@@ -29,7 +37,7 @@ export function endingOf(evening, leans) {
 // Nothing is kept until finish().
 export function createEvening(catalog, state, who) {
   const { done, leans: before } = past(state, who);
-  const evening = catalog.evenings.stories.find((s) => s.who === who).evenings[done];
+  const evening = eveningOf(catalog, who, done);
   const leans = [...before];
   const talk = createBeats(evening.steps, leans);
   let ending = null;

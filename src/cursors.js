@@ -1,4 +1,5 @@
 // The hand that shows what a click would do: a pointing hand, one ready to grab, and one that holds.
+import { isBuffet } from './fair.js';
 import { seatPiece } from './grid.js';
 
 // d outline, w paw, s shade
@@ -43,6 +44,7 @@ export function handFor(catalog, state, found) {
   if (item.station || item.store || item.wardrobe) return 'point';
   if (item.layer === 'top') return handFor(catalog, state, { kind, ref: state.placed.find((p) => p.id === ref.on) });
   if (item.table) {
+    if (isBuffet(state, ref.id)) return 'point';
     if (state.tables[ref.id]) return 'grab';
     return guests.some((g) => g.table === ref.id) ? 'point' : null;
   }

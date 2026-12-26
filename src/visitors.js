@@ -1,5 +1,6 @@
 // Eight unusual visitors who each come once, and what each of them needs. The words are in data/visitors.json.
 import { NEAR } from './comfort.js';
+import { fairOf } from './fair.js';
 import { area, seatArea, seatPiece, zoneOf } from './grid.js';
 import { level } from './layout.js';
 import { available } from './menu.js';
@@ -302,7 +303,7 @@ export function createVisitors(catalog, state, game) {
       // Whoever had to go early is still expected. Otherwise somebody new comes before somebody who was here.
       const again = mine.who && comes(catalog.visitor(mine.who)) ? catalog.visitor(mine.who) : null;
       // Nobody else who has come a long way on the same day.
-      const [first] = state.visit.who ? [] : again ? [again] : due ? catalog.visitors.filter((v) => v.level <= now && comes(v)).sort((a, b) => tries(a) - tries(b)) : [];
+      const [first] = state.visit.who || fairOf(state) ? [] : again ? [again] : due ? catalog.visitors.filter((v) => v.level <= now && comes(v)).sort((a, b) => tries(a) - tries(b)) : [];
       if (!again || first) mine.who = first?.id ?? null;
       Object.assign(mine, { on: first ? state.day : null, at: FROM[0] + ((state.day * 37) % FROM[1]) });
     },
