@@ -3,6 +3,7 @@ import { keyAt } from './covers.js';
 import { STEPS, area, floorOf, hatches, indoors, inside, isHatch, key, kitchenAt, seats, solid, way, zoneOf } from './grid.js';
 import { nearestFree } from './path.js';
 import { late } from './reputation.js';
+import { chosenFor } from './supply.js';
 
 // A day off costs this part of the wage. After it they come in one after the other, all within so many seconds.
 const HALF = 0.5;
@@ -461,8 +462,9 @@ export function createStaff(catalog, state, { random, does }) {
     for (const order of does.unmade()) {
       const { station } = catalog.recipe(order.recipe);
       const g = guest(order.guest);
-      const all = stationsOf(catalog, state, h.job).filter((p) => catalog.station(p.item) === station && state.staff.some((s) => mayWork(catalog, state, s, p))).map((piece) => ({ piece, away: fromStation(piece, g), walk: way(catalog.room, h, piece) }));
-      const [place] = open.filter((p) => catalog.station(p.piece.item) === station).map((p) => ({ ...p, ...all.find((a) => a.piece === p.piece) })).sort((a, b) => a.away + a.walk - b.away - b.walk || a.i - b.i);
+      const staffed = stationsOf(catalog, state, h.job).filter((p) => catalog.station(p.item) === station && state.staff.some((s) => mayWork(catalog, state, s, p)));
+      const all = chosenFor(catalog, state, g, staffed).map((piece) => ({ piece, away: fromStation(piece, g), walk: way(catalog.room, h, piece) }));
+      const [place] = open.filter((p) => all.some((a) => a.piece === p.piece)).map((p) => ({ ...p, ...all.find((a) => a.piece === p.piece) })).sort((a, b) => a.away + a.walk - b.away - b.walk || a.i - b.i);
       if (!place) continue;
       const mine = until(h, place.piece);
       // Whoever could start sooner at this station does it.
@@ -475,14 +477,14 @@ export function createStaff(catalog, state, { random, does }) {
         // Not worth it when the closest station is free again before that, or somebody starts there any moment.
         if (Math.max(busy, until(h, close.piece)) < mine || (busy < SOON && others.some((s) => until(s, close.piece) < SOON * 2))) continue;
       }
-      choices.push({ order, ...place, cost: place.away + place.walk - g.waited * AGE });
+      choices.push({ order, ...place, may: all.map((a) => a.piece), cost: place.away + place.walk - g.waited * AGE });
     }
     const [first] = choices.sort((a, b) => a.cost - b.cost);
     if (!first) return null;
     const { piece, i } = first;
     const station = catalog.station(piece.item);
     // Others of its kind come along, those that belong to another station only when nobody is free to make them there.
-    const same = choices.filter((c) => c !== first && catalog.station(c.piece.item) === station && (c.piece === piece || !free)).sort((a, b) => Number(b.piece === piece) - Number(a.piece === piece));
+    const same = choices.filter((c) => c !== first && catalog.station(c.piece.item) === station && (c.piece === piece || (!free && c.may.includes(piece)))).sort((a, b) => Number(b.piece === piece) - Number(a.piece === piece));
     const orders = [first, ...same].map((c) => c.order).slice(0, does.batch(station));
     return { kind: 'make', orders, at: piece.id, place: i, to: atMiddle(catalog, state, piece, i) ?? does.frontOf(piece.id), dir: (piece.dir + 2) % 4, face: piece.id, time: MAKE * (1 + MORE * (orders.length - 1)) };
   }

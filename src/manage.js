@@ -24,7 +24,7 @@ export const askedFor = (catalog, state) => {
 };
 
 // open, redraw and button come from panels.js.
-export function createManage({ catalog, state, cafe, audio, changed, art, open, close, areas, redraw, button }) {
+export function createManage({ catalog, state, cafe, audio, changed, art, open, close, areas, redraw, button, supply }) {
   const { text } = catalog;
   let tab = 'team';
   // Whose cards show: those who wait in one room, and those with one job.
@@ -144,7 +144,7 @@ export function createManage({ catalog, state, cafe, audio, changed, art, open, 
       hire.dataset.id = `hire-${job}`;
       return el('div', { className: 'item helper' }, face(id), el('div', {}, el('h3', { textContent: `${who.name} · ${jobName(job)}` }), el('p', { textContent: `${who.text} ${text(`role_${job}`)} ${text('wage', { n: wageOf(catalog, { skill: 1, job }) })}` })), hire);
     });
-    return [el('p', { textContent: text(crew(state).length ? 'team_help' : 'team_empty') }), ...mine,
+    return [el('p', { textContent: text(crew(state).length ? 'team_help' : 'team_empty') }), ...(catalog.room.kitchen && catalog.room.lowers.length ? [button(text('supply_open'), () => { audio.play('tap'); supply(() => show('team')); }, 'honey')] : []), ...mine,
       el('h3', { textContent: text('hire_title') }), ...roles];
   }
 

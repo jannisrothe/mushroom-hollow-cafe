@@ -12,6 +12,7 @@ import { GREEN } from './pictures.js';
 import { newState } from './state.js';
 import { unpackCovers } from './covers.js';
 import { unpackVisitors } from './visitors.js';
+import { unpackSupply } from './supply.js';
 
 const KEY = 'mushroom-hollow';
 const ASIDE = 'mushroom-hollow-aside';
@@ -81,7 +82,8 @@ function unpack(all, raw, before = []) {
   const rooms = size === 3 && Number.isInteger(raw.rooms) && raw.rooms > 0 ? Math.min(MOST.rooms, raw.rooms) : 0;
   const kitchens = Math.min(rooms + Number(place === 'hollow' && size === 3), Number.isInteger(raw.kitchens) && raw.kitchens > 0 ? raw.kitchens : 0);
   const spots = spotsOf(raw.spots);
-  const catalog = { ...all, room: all.roomFor({ place, size, upgrades: raw.upgrades, rooms, kitchens, spots }) };
+  const hatches = Object.fromEntries(Object.entries(raw.hatches ?? {}).filter(([id, x]) => /^(hatch|(hatch|pass)_\d{1,3})$/.test(id) && Number.isInteger(x)));
+  const catalog = { ...all, room: all.roomFor({ place, size, upgrades: raw.upgrades, rooms, kitchens, spots, hatches }) };
   const fresh = newState(catalog);
   const isObject = (v) => v !== null && typeof v === 'object';
   const count = (v, fallback = 0) => (Number.isInteger(v) && v >= 0 ? v : fallback);
@@ -98,6 +100,8 @@ function unpack(all, raw, before = []) {
     rooms,
     kitchens,
     spots,
+    hatches,
+    supply: unpackSupply(catalog, raw),
     sites: raw.upgrades.includes('lake_cafe') ? Math.min(MOST.sites, count(raw.sites)) : 0,
     coins: Math.max(0, raw.coins) + back,
     // Level 7 used to start at 118. Nobody loses it.
@@ -201,7 +205,7 @@ function unpack(all, raw, before = []) {
   state.pip.dir = [0, 1, 2, 3].includes(dir) ? dir : 0;
   const cafes = [state];
   // What the shared team of a café looked like is up to that café's own entry.
-  for (const c of others) cafes.push(unpack(all, { ...raw, rooms: undefined, kitchens: undefined, spots: undefined, managing: undefined, ...c }, cafes));
+  for (const c of others) cafes.push(unpack(all, { ...raw, rooms: undefined, kitchens: undefined, spots: undefined, hatches: undefined, supply: undefined, managing: undefined, ...c }, cafes));
   state.nextId = cafes.at(-1).nextId;
   // What can't be bought can't be missing either, in all cafés together.
   if (!main) for (const item of ['coffee_machine', 'pantry']) if (!cafes.some((c) => owning(catalog, { ...c, storeroom: state.storeroom }, item))) store(item);

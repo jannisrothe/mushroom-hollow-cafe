@@ -2,11 +2,13 @@
 import { el } from './dom.js';
 import { costOf } from './layout.js';
 import { pictureUrl } from './pictures.js';
-import { lookOf, surfaces } from './covers.js';
+import { lookOf, roomName, surfaces } from './covers.js';
+import { hatches } from './grid.js';
 import { free, loose } from './plan.js';
+import { closest, kitchensOf, missing, roomOfHatch, setOut, supplyOf, toggleKitchen, usualOut } from './supply.js';
 
 // game: as in panels.js, with open(), close(), button() and built(item) of the panels.
-export function createPlan({ catalog, state, layout, audio, changed, open, close, button, built, back }) {
+export function createPlan({ catalog, state, layout, audio, changed, decorate, open, close, button, built, back }) {
   const { text } = catalog;
   const same = (a, b) => a.rooms.join() === b.rooms.join() && a.kitchens.join() === b.kitchens.join();
 
@@ -137,5 +139,47 @@ export function createPlan({ catalog, state, layout, audio, changed, open, close
     ]);
     return undefined;
   }
-  return { build, arrange, cover };
+
+  // Which kitchens cook for a room, and at which hatch its dishes come out. leave: where to go afterwards.
+  function supply(leave = back, room = 'main', first = true) {
+    const names = (keys) => new Intl.ListFormat('en-GB').format(keys.map((key) => roomName(catalog, key)));
+    const { from, out } = supplyOf(state, room);
+    const kitchens = kitchensOf(catalog);
+    const again = (to, focus) => {
+      audio.play('tap');
+      changed();
+      supply(leave, to, false);
+      document.querySelector(focus)?.focus({ preventScroll: true });
+    };
+    const auto = button(text('supply_closest'), () => { closest(state, room); again(room, '.plan [aria-pressed=true]'); });
+    auto.disabled = !from.length;
+    const lacking = missing(catalog, state, room).map((s) => catalog.item(s).name.toLowerCase());
+    const outs = hatches(catalog.room).map(({ id }) => {
+      const b = button(roomName(catalog, roomOfHatch(id)), () => { setOut(state, room, id === usualOut(room) ? null : id); again(room, `[data-id=out-${id}]`); });
+      b.dataset.id = `out-${id}`;
+      b.ariaPressed = String(id === (out ?? usualOut(room)));
+      return b;
+    });
+    const body = document.querySelector('#sheet-body');
+    const at = first ? 0 : body.scrollTop;
+    open(text('supply_title'), [
+      el('p', { textContent: text('supply_help') }),
+      map([...house(), ...tiles(catalog.room.plan)].map(({ key, spot, label, picture }) => {
+        const cooks = kitchens.includes(key);
+        const on = cooks ? from.includes(key) : key === room;
+        return { spot, picture, label: cooks && on ? `✓ ${label}` : label, name: label, pressed: on, className: cooks ? 'cooks' : '', act: () => {
+          if (cooks) toggleKitchen(state, room, key);
+          again(cooks ? room : key, `.plan [data-spot="${spot}"]`);
+        } };
+      })),
+      el('h3', { textContent: roomName(catalog, room) }),
+      el('p', { role: 'status', textContent: [from.length ? text('supply_from', { list: names(kitchens.filter((k) => from.includes(k))) }) : text('supply_auto'),
+        ...(lacking.length ? [text('supply_missing', { list: new Intl.ListFormat('en-GB').format(lacking) })] : [])].join(' ') }),
+      el('div', { className: 'row' }, auto),
+      ...(outs.length > 1 ? [el('p', { textContent: text('supply_out') }), el('div', { className: 'tabs', role: 'group', ariaLabel: text('supply_out') }, ...outs)] : []),
+      el('div', { className: 'row' }, button(text('supply_move'), () => { close(); decorate(); }, 'honey'), button(text('done'), leave, 'green')),
+    ]);
+    body.scrollTop = at;
+  }
+  return { build, arrange, cover, supply };
 }

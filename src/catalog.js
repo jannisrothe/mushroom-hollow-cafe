@@ -42,24 +42,35 @@ export function createCatalog({ items, recipes, guests, text, levels, managing, 
   // The room of a café: the building, a kitchen behind the back wall, and any number of tiles beside and below it.
   // One and the same object for the same room, because its walls are remembered.
   const built = new Map();
-  function roomFor({ place: at, size, upgrades, rooms = 0, kitchens = 0, spots = null }) {
+  function roomFor({ place: at, size, upgrades, rooms = 0, kitchens = 0, spots = null, hatches = {} }) {
     const home = at === 'hollow';
     const kitchen = !home || upgrades.includes('back_kitchen');
     const deep = (home ? Number(size === 3) : 0) + rooms;
-    const id = JSON.stringify([at, size, kitchen, deep, kitchens, deep ? spots : null]);
+    const id = JSON.stringify([at, size, kitchen, deep, kitchens, deep ? spots : null, hatches]);
     if (!built.has(id)) {
       const room = levels.rooms[home ? Math.min(size, 2) : 2];
       const plan = fill(deep, deep ? kitchens : 0, spots);
-      const tile = ([c, r], hatch) => ({ c, r, x: c * TILE.w, top: r * TILE.d, y: r * TILE.d + TILE.wall, end: (r + 1) * TILE.d, w: TILE.room, hatch: { x: c * TILE.w + hatch.x, w: hatch.w } });
-      const lowers = plan.rooms.map((s, i) => ({ ...tile(s, levels.deep.hatch), floor: levels.deep.floors[i % levels.deep.floors.length] }));
-      const sides = plan.kitchens.map((s) => tile(s, levels.deep.kitchen.hatch));
+      const ways = links(plan);
+      // The frames of the kitchen doors are a little wider than the doors.
+      // hatches: how far along its wall each hatch was moved. Where a door or stairs are now it is back in its old place.
+      const hatchAt = (name, { x, w }, doors) => {
+        const own = hatches[name];
+        return { x: Number.isInteger(own) && own >= 0 && own + w <= TILE.room && !doors.some((o) => own < o.x + o.w && o.x < own + w) ? own : x, w };
+      };
+      const tile = ([c, r], name, usual) => {
+        const x = c * TILE.w;
+        const hatch = hatchAt(name, usual, ways.filter((l) => l.dir === 'down' && l.to.join() === `${c},${r}`).map((l) => ({ x: l.x - x, w: l.w })));
+        return { c, r, x, top: r * TILE.d, y: r * TILE.d + TILE.wall, end: (r + 1) * TILE.d, w: TILE.room, hatch: { ...hatch, x: x + hatch.x } };
+      };
+      const lowers = plan.rooms.map((s, i) => ({ ...tile(s, `hatch_${i + 1}`, levels.deep.hatch), floor: levels.deep.floors[i % levels.deep.floors.length] }));
+      const sides = plan.kitchens.map((s, i) => tile(s, `pass_${i + 1}`, levels.deep.kitchen.hatch));
       const all = [...lowers, ...sides];
       built.set(id, {
-        ...room, plan, lowers, sides, links: links(plan), depth: room.d,
+        ...room, plan, lowers, sides, links: ways, depth: room.d,
         left: Math.min(0, ...all.map((t) => t.x)), w: Math.max(room.w, ...all.map((t) => t.x + t.w)),
         top: Math.min(kitchen ? levels.kitchen.top : 0, ...all.map((t) => t.y)), d: Math.max(room.d, ...all.map((t) => t.end)),
         // With a kitchen behind the wall there is nothing to look out at.
-        ...(kitchen ? { windows: [], kitchen: levels.kitchen } : {}), look: place(at),
+        ...(kitchen ? { windows: [], kitchen: { ...levels.kitchen, hatch: hatchAt('hatch', levels.kitchen.hatch, levels.kitchen.doors.map((o) => ({ x: o.x - 1, w: o.w + 2 }))) } } : {}), look: place(at),
       });
     }
     return built.get(id);

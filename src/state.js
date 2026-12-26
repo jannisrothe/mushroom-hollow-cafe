@@ -22,6 +22,10 @@ export function newState(catalog) {
     kitchens: 0,
     // Where they are on the plan (see plan.js): { rooms, kitchens }, the root room first. null: where they always were.
     spots: null,
+    // How far along its wall each hatch was moved, by its id in grid.js. Whatever is not in it is where it was built.
+    hatches: {},
+    // Which kitchens cook for which room, and where its dishes come out, see supply.js.
+    supply: {},
     coins: start.coins,
     renown: 0,
     day: 1,

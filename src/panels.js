@@ -134,7 +134,7 @@ export function createPanels(game) {
       b.ariaSelected = String(group === tab);
       return b;
     }));
-    const nodes = [tabs, ...(tab === 'buildings' && catalog.room.lowers.length ? [button(text('plan_open'), () => { audio.play('tap'); plan.arrange(); }, 'honey')] : []), ...(tab === 'recipes' ? askedFor(catalog, state) : []), el('div', {}, ...catalog.items.filter((i) => i.price && i.group === tab).sort((a, b) => a.level - b.level).map(row))];
+    const nodes = [tabs, ...(tab === 'buildings' && catalog.room.lowers.length ? [button(text('plan_open'), () => { audio.play('tap'); plan.arrange(); }, 'honey'), ...(catalog.room.kitchen ? [button(text('supply_open'), () => { audio.play('tap'); plan.supply(); }, 'honey')] : [])] : []), ...(tab === 'recipes' ? askedFor(catalog, state) : []), el('div', {}, ...catalog.items.filter((i) => i.price && i.group === tab).sort((a, b) => a.level - b.level).map(row))];
     if (error) nodes.push(el('div', { className: 'bought error', role: 'alert', textContent: error }));
     if (bought) {
       const line = el('div', { className: 'bought', role: 'status' }, el('span', { textContent: text('bought', { name: bought.name }) }));
@@ -207,7 +207,7 @@ export function createPanels(game) {
   }
 
   const plan = createPlan({ ...game, open, close, button, built, back: () => shop() });
-  const manage = createManage({ ...game, open, close, redraw, button });
+  const manage = createManage({ ...game, open, close, redraw, button, supply: (leave) => plan.supply(leave) });
 
   // ---------- settings ----------
   function settings({ sure = false } = {}) {

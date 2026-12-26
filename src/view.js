@@ -972,13 +972,16 @@ export function createView(canvas, catalog, sprites, art) {
           const wide = ref.w * CELL + 44;
           const high = (wide * art.doorway.height) / art.doorway.width;
           c.drawImage(art.doorway, ref.x * CELL - 22, 2 - high, wide, high);
-        } else if (kind === 'pass') drawPiece(state, ref);
+        } else if (kind === 'pass') {
+          if (show.selected === ref.id && !show.ghost) cells(ref, 'rgb(255 226 130 / .55)');
+          const box = drawPiece(state, ref, riding(ref) ? 0.35 : 1);
+          // Only there to be moved.
+          if (show.decorating) boxes.push({ kind: 'piece', ref, box });
+        }
         else if (kind === 'piece') {
           if (show.selected === ref.id && !show.ghost) cells(ref, 'rgb(255 226 130 / .55)');
           const cooks = state.staff.filter((h) => working(h) && h.task.at === ref.id);
           boxes.push({ kind, ref, box: drawPiece(state, ref, riding(ref) || ref.id === gone ? 0.35 : 1, cooks.length && !show.still ? (Math.floor(show.time * 14) % 2) * SHAKE[catalog.station(ref.item)] : 0) });
-          // It is part of the house, so there is nothing to take hold of.
-          if (isHatch(ref.id) && show.decorating) boxes.pop();
           if (cooks.length) {
             const { box } = boxes.at(-1);
             for (const part of workers(catalog, ref) > 1 ? cooks.map((h) => half(ref, box, h.task.place)) : [box]) busyStation(catalog.station(ref.item), part, show.still ? 0.4 : show.time);

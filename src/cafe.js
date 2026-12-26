@@ -2,7 +2,7 @@
 // It never touches the screen. What happened is reported through events().
 import { comfort, visitWorth } from './comfort.js';
 import { createFeasts } from './feasts.js';
-import { area, floorOf, front, hatches, inside, isHatch, key, passes, seatPiece, seats, solid } from './grid.js';
+import { area, front, hatches, inside, isHatch, key, passes, seatPiece, seats, solid } from './grid.js';
 import { level, owning } from './layout.js';
 import { available, bustle, choose, createMenu, newsOf, priceLevel, priceOf, share } from './menu.js';
 import { findPath, nearestFree } from './path.js';
@@ -13,6 +13,7 @@ import { createRequests } from './requests.js';
 import { brought, createStaff, managed, pickUp, trays } from './staff.js';
 import { enter } from './state.js';
 import { createVisitors, isVisitor } from './visitors.js';
+import { hatchFor } from './supply.js';
 
 const PIP_SPEED = 150 / 24;
 const GUEST_SPEED = 74 / 24;
@@ -427,7 +428,7 @@ export function createCafe(catalog, state, { random = Math.random } = {}) {
     random,
     does: {
       find, say, walk, outside: OUTSIDE, route, lookAt, standAt, unmade, batch, takeOrder, serve, collect,
-      hatchFor: (table) => hatches(catalog.room)[floorOf(catalog.room, find(table) ?? { x: 0, y: 0 })].id,
+      hatchFor: (table) => hatchFor(catalog, state, find(table) ?? { x: 0, y: 0 }).id,
       frontOf: (id) => find(id) && stationSpot(find(id)),
       running, order, soothe, late, reseat: moves.grant,
       canOrder: () => available(catalog, state).length > 0,

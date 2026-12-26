@@ -7,7 +7,7 @@ import { GREEN } from './pictures.js';
 import { crew, jobs } from './staff.js';
 import { enter } from './state.js';
 
-const KEPT = ['coins', 'placed', 'storeroom', 'upgrades', 'recipes', 'stock', 'owned', 'outfit', 'uniform', 'floor', 'wallpaper', 'covers', 'tables', 'today', 'did', 'deliveries'];
+const KEPT = ['coins', 'placed', 'storeroom', 'upgrades', 'recipes', 'stock', 'owned', 'outfit', 'uniform', 'floor', 'wallpaper', 'covers', 'hatches', 'tables', 'today', 'did', 'deliveries'];
 // How much of a new ingredient comes with the recipe that needs it.
 const SUPPLY = 8;
 const yes = (extra) => ({ ok: true, ...extra });
@@ -192,11 +192,41 @@ export function createLayout(catalog, state) {
     return null;
   }
 
+  // A hatch only moves along its own wall, off doors, stairs and whatever stands or hangs there.
+  const holes = () => [...hatches(catalog.room), ...passes(catalog.room)];
+  const along = ({ id, x }) => {
+    const [kind, n] = id.split('_');
+    return { ...state.hatches, [id]: x - (n ? catalog.room[kind === 'pass' ? 'sides' : 'lowers'][n - 1].x : 0) };
+  };
+  function checkHatch({ id, item, x, y }) {
+    const now = holes().find((o) => o.id === id);
+    const [w] = catalog.item(item).size;
+    const off = along({ id, x })[id];
+    if (y !== now.y || off < 0 || off + w > TILE.room) return 'wall';
+    const then = { ...catalog, room: catalog.roomFor({ ...state, hatches: along({ id, x }) }) };
+    const there = [...hatches(then.room), ...passes(then.room)].find((o) => o.id === id);
+    if (there.x !== x) return 'doorway';
+    // A list of its own, so that what is known about the café as it is stays known.
+    const placed = [...state.placed];
+    if (placed.some((p) => problem(then, placed, p, false) && !problem(catalog, state.placed, p, false))) return 'overlap';
+    return front(then, placed, there) ? null : 'unreachable';
+  }
+
   function check(piece) {
+    if (catalog.item(piece.item).hatch) return checkHatch(piece);
     return (piece.id && inUse(piece.id) ? 'in_use' : null) ?? problem(catalog, state.placed, piece);
   }
 
   function move(id, x, y, dir, on = null) {
+    const hole = holes().find((o) => o.id === id);
+    if (hole) {
+      const why = checkHatch({ ...hole, x, y });
+      if (why) return no(why);
+      remember();
+      state.hatches = along({ id, x });
+      enter(catalog, state);
+      return yes({ piece: { ...hole, x } });
+    }
     const piece = find(id);
     const moved = { ...piece, x, y, dir, on };
     const why = check(moved);
@@ -385,6 +415,7 @@ export function createLayout(catalog, state) {
     undo() {
       if (!past.length) return no('nothing_to_undo');
       Object.assign(state, past.pop());
+      enter(catalog, state);
       return yes();
     },
     // Back to work: nobody may be left standing inside the furniture.
