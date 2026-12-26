@@ -4,7 +4,7 @@ import { STEPS, area, floorOf, hatches, indoors, inside, isHatch, key, kitchenAt
 import { nearestFree } from './path.js';
 import { late } from './reputation.js';
 
-// A day off costs this part of the wage. In the morning they come in one after the other, all within so many seconds.
+// A day off costs this part of the wage. After it they come in one after the other, all within so many seconds.
 const HALF = 0.5;
 const [APART, WITHIN] = [0.6, 6];
 // Calm steps. Good rounds make up for it, see serve().
@@ -264,7 +264,7 @@ export function uncovered(catalog, state) {
 // Whether some server will bring this dish. Not when nobody looks after the table.
 export function brought(catalog, state, { guest }) {
   const at = state.placed.find((p) => p.id === state.guests.find((g) => g.id === guest)?.table);
-  return state.staff.some((h) => h.job === 'serve' && (!at || serves(state, h, at.id)));
+  return state.staff.some((h) => h.job === 'serve' && (!at || state.closing || serves(state, h, at.id)));
 }
 
 export function restaff(catalog, state, list) {
@@ -275,8 +275,8 @@ export function restaff(catalog, state, list) {
     const h = state.staff.at(-1);
     [h.x, h.y] = home(catalog, state, h);
     h.off = off === true;
-    // At night only the manager is there, and nobody on a day off.
-    if (!h.off && !resting && (!state.closed || h.job === 'manage')) continue;
+    // Everybody stays for the night, apart from those on a day off.
+    if (!h.off && !resting) continue;
     h.away = 'home';
     if (h.off || (resting && !state.closed)) state.resting.push(state.staff.pop());
   }
@@ -290,7 +290,8 @@ export function createStaff(catalog, state, { random, does }) {
   const guest = (id) => state.guests.find((g) => g.id === id);
   // Two on a plain tray, one more for every better tray and every training.
   const table = (id) => state.placed.find((p) => p.id === id);
-  const covers = (h, id) => Boolean(table(id)) && serves(state, h, id);
+  // Once the door is shut they all help out at every table, so nobody waits for the last dishes.
+  const covers = (h, id) => Boolean(table(id)) && (state.closing || serves(state, h, id));
   // Dishes on the stations for this server's tables.
   // What another server is on the way to fetch is theirs.
   const claimed = (h, r) => state.staff.some((o) => o !== h && o.task?.dishes?.includes(r));
@@ -380,7 +381,7 @@ export function createStaff(catalog, state, { random, does }) {
         const { x, y } = does.find(at);
         const longest = mine(h).filter((r) => r.at === at).map((r) => guest(r.guest)).filter(Boolean).sort((a, b) => b.waited - a.waited)[0];
         // The hatch is in the wall, people stand in front of it.
-        list.push({ kind: 'fetch', x: x + 2, y: isHatch(at) ? y + 1 : y, late: longest ? late(longest) : 0, waited: longest?.waited ?? 0, go: () => fetch(h, at) });
+        list.push({ kind: 'fetch', at, x: x + 2, y: isHatch(at) ? y + 1 : y, late: longest ? late(longest) : 0, waited: longest?.waited ?? 0, go: () => fetch(h, at) });
       }
     }
     if (does.canOrder()) {
@@ -398,8 +399,10 @@ export function createStaff(catalog, state, { random, does }) {
   // or a dish for somebody else. So a server walks a round instead of coming back for every single thing.
   function serve(h) {
     // What somebody else with nothing to do is closer to is theirs.
-    const free = state.staff.filter((s) => s !== h && s.job === 'serve' && !s.task && !s.tray.length);
-    const closer = (v, far) => v.kind !== 'bring' && free.some((s) => (!v.table || covers(s, v.table)) && way(catalog.room, s, v) < far - 0.5);
+    const free = state.staff.filter((s) => s !== h && s.job === 'serve' && !s.task && !s.tray.length && !s.away && !s.off);
+    // Only if they would do it: the table is one of theirs, or a dish there is for one.
+    const would = (s, v) => (v.kind === 'fetch' ? mine(s).some((r) => r.at === v.at) : covers(s, v.table));
+    const closer = (v, far) => v.kind !== 'bring' && free.some((s) => would(s, v) && way(catalog.room, s, v) < far - 0.5);
     const list = errands(h).map((v) => ({ ...v, far: way(catalog.room, h, v) })).filter((v) => !closer(v, v.far));
     const best = (some, cost) => some.toSorted((a, b) => cost(a) - cost(b))[0];
     // Of those who have waited too long, not always the closest one, or somebody far away would wait for ever.
@@ -495,7 +498,7 @@ export function createStaff(catalog, state, { random, does }) {
   // Whoever was given a place stays there, and no table may end up without a server.
   function transfer() {
     const [job, n] = Object.entries(piles()).sort((a, b) => b[1] - a[1])[0];
-    const size = (team) => state.staff.filter((h) => h.job === team).length;
+    const size = (team) => state.staff.filter((h) => h.job === team && !h.off).length;
     const free = state.staff.filter((h) => !['manage', job].includes(h.job) && !h.off && !h.away && !h.task && h.idle > 4 && h.since > SETTLE && size(h.job) > 1 && !placedBy(h)
       && (h.job !== 'serve' || !uncovered(catalog, { ...state, staff: state.staff.filter((s) => s !== h) }).length));
     return n >= PILE && free.length ? { who: (free.find((h) => h.best === job) ?? free[0]).id, job } : null;
@@ -601,9 +604,7 @@ export function createStaff(catalog, state, { random, does }) {
     if (['order', 'bring'].includes(kind) && state.tables[here]) does.collect(here, h);
   }
 
-  // The manager looks after things while the café is closed.
-  const atNight = (h) => state.closed && h.job !== 'manage';
-  // Out through the door, for the night or for a day off.
+  // Out through the door, for a day off.
   function goHome(h) {
     const { door } = catalog.room;
     does.route(h, [door.x, door.y + 1]);
@@ -668,7 +669,7 @@ export function createStaff(catalog, state, { random, does }) {
       h.left = h.task.time;
       return does.route(h, h.task.to);
     }
-    if (h.off || atNight(h)) return goHome(h);
+    if (h.off) return goHome(h);
     h.idle += THINK;
     if (h.moving) return on();
     const to = home(catalog, state, h);
@@ -715,17 +716,17 @@ export function createStaff(catalog, state, { random, does }) {
       state.resting = state.resting.filter((s) => s !== h);
       state.staff.push(h);
     } else if (on) {
-      if (h.away !== 'going' || state.closed) return;
+      if (h.away !== 'going') return;
       // Nearly out already, so back in through the door.
       const { door } = catalog.room;
       if (h.path.length < 2) return Object.assign(h, { away: 'coming', path: [[door.x, door.y + 1]] });
       h.away = null;
       settle(h);
-    } else if (state.closed || absent(h)) gone(h);
+    } else if (absent(h)) gone(h);
     // What they had not begun is for the others.
     else if (h.task && h.path.length && !['bring', 'pass'].includes(h.task.kind)) Object.assign(h, { task: null, path: [], think: 0 });
   }
-  // A new day: everybody on shift comes in through the door.
+  // A new day: whoever had a day off comes in through the door, the others are here already.
   function arrive() {
     for (const h of state.staff.filter((s) => s.off)) gone(h);
     const back = state.resting.filter((h) => !h.off);
@@ -733,7 +734,8 @@ export function createStaff(catalog, state, { random, does }) {
     state.staff.push(...back);
     const { door } = catalog.room;
     const [x, y] = does.outside;
-    for (const [i, h] of state.staff.filter((s) => s.away || s.job !== 'manage').entries()) Object.assign(h, { away: 'coming', wait: (i + 1) * Math.min(APART, WITHIN / state.staff.length), x, y, dir: 3, path: [[door.x, door.y + 1]], task: null, tray: [], idle: 0 });
+    const coming = state.staff.filter((s) => s.away);
+    for (const [i, h] of coming.entries()) Object.assign(h, { away: 'coming', wait: (i + 1) * Math.min(APART, WITHIN / coming.length), x, y, dir: 3, path: [[door.x, door.y + 1]], task: null, tray: [], idle: 0 });
   }
 
   // The first ones cost more and more, after that the price stays.
@@ -793,7 +795,7 @@ export function createStaff(catalog, state, { random, does }) {
       settle(h);
     },
     covers(id) {
-      const here = seats(catalog, state.placed).filter((s) => covers(find(id), s.table));
+      const here = seats(catalog, state.placed).filter((s) => serves(state, find(id), s.table));
       return { tables: new Set(here.map((s) => s.table)).size, seats: here.length };
     },
     applicants,
