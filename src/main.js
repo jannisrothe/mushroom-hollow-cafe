@@ -319,11 +319,16 @@ function play({ sprites, ...data }, catalog, art) {
   $('#settings').onclick = () => panels.settings();
   $('#notebook').onclick = () => panels.notebook();
   $('#now').onclick = () => say(whatNow(catalog, state).text, 7);
-  const zoomText = () => { $('#zoom').textContent = text(view.cam.out ? 'zoom_in' : 'zoom_out'); };
-  $('#zoom').onclick = () => {
-    view.zoom(!view.cam.out);
-    zoomText();
+  const zoom = (step, at) => {
+    view.zoom(step, at);
+    zoomButtons();
   };
+  function zoomButtons() {
+    $('#zoom-in').disabled = !view.canZoom(1);
+    $('#zoom-out').disabled = !view.canZoom(-1);
+  }
+  $('#zoom-in').onclick = () => zoom(1);
+  $('#zoom-out').onclick = () => zoom(-1);
   $('#level').onclick = () => {
     const now = level(catalog, state.renown);
     say(now === catalog.levels.length ? text('renown_top', { n: now }) : text('renown', { n: now, left: Math.ceil((catalog.levels[now] - state.renown) / 2) }));
@@ -409,6 +414,7 @@ function play({ sprites, ...data }, catalog, art) {
       openAreas(helper.id);
       return true;
     },
+    zoom,
     dragStart: (x, y) => tool()?.dragStart(x, y),
     drag(x, y, dx, dy) {
       if (tool()) tool().drag(x, y, dx, dy);
@@ -554,6 +560,7 @@ function play({ sprites, ...data }, catalog, art) {
       const frameOf = `${panel} ${innerWidth} ${innerHeight}`;
       if (frameOf !== framed) Object.assign(view.cam, { fit: arranging, inset: panel ? $(panel).offsetHeight + 30 : 74 });
       framed = frameOf;
+      zoomButtons();
       if (!evening.open) audio.setPaused(panels.open);
     }
     bench.draw(dt);
@@ -570,7 +577,6 @@ function play({ sprites, ...data }, catalog, art) {
   } catch {
     // No storage, no memory of the sound setting.
   }
-  zoomText();
   store();
   if (note) say(text(`save_${note}`), 12);
   $('.loading').remove();

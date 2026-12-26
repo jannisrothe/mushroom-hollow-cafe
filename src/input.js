@@ -2,9 +2,11 @@
 const SLOP = 7;
 // A finger that rests this long means the same as a right-click.
 const HOLD = 500;
+// How far the wheel turns for one step of zooming.
+const TURN = 80;
 const DIRECTIONS = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0], KeyW: [0, -1], KeyS: [0, 1], KeyA: [-1, 0], KeyD: [1, 0] };
 
-export function bindInput(canvas, { tap, menu, dragStart, drag, drop, key, free, hover }) {
+export function bindInput(canvas, { tap, menu, dragStart, drag, drop, key, zoom, free, hover }) {
   const held = new Set();
   let down = null;
   let resting = null;
@@ -50,9 +52,23 @@ export function bindInput(canvas, { tap, menu, dragStart, drag, drop, key, free,
     if (e.pointerType !== 'touch') ask(e.clientX, e.clientY);
   });
   canvas.addEventListener('pointerleave', () => hover(null));
+  let rolled = 0;
+  canvas.addEventListener('wheel', (e) => {
+    e.preventDefault();
+    if (!free()) return;
+    // Some mice count in lines. Two fingers pinching on a trackpad arrive as a tiny turn with ctrl.
+    rolled += e.deltaY * (e.deltaMode ? 30 : e.ctrlKey ? 8 : 1);
+    if (Math.abs(rolled) < TURN) return;
+    zoom(rolled < 0 ? 1 : -1, [e.clientX, e.clientY]);
+    rolled = 0;
+  }, { passive: false });
 
   addEventListener('keydown', (e) => {
     if (!free() || e.ctrlKey || e.metaKey || e.altKey || e.target.closest?.('input, textarea')) return;
+    if (e.key === '+' || e.key === '=' || e.key === '-') {
+      zoom(e.key === '-' ? -1 : 1);
+      return;
+    }
     const onButton = e.target.closest?.('button, a');
     if (DIRECTIONS[e.code]) {
       e.preventDefault();

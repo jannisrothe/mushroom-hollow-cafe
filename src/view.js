@@ -21,6 +21,9 @@ const PARTS = 8;
 const TALL = 2900;
 // On a small screen a wide café is not made any smaller than this.
 const LEAST = 0.13;
+// One step of zooming, and how many there are closer than usual.
+const STEP = 1.3;
+const CLOSER = 2;
 // How far a station trembles while it is in use.
 const SHAKE = { coffee_machine: 1, tea_station: 0.5, bread_counter: 0, oven: 0 };
 // Decor on a table where somebody eats.
@@ -42,6 +45,14 @@ const feet = (person) => (person.y + 0.5) * CELL + 8;
 
 // The guests Pip has something for on the tray.
 export const carriedFor = (state) => new Set(state.pip.tray.map((d) => d.guest));
+
+// How large everything is drawn at a level of zooming. 0 is the usual size (base), the lowest shows the whole building.
+export function zoomAt(level, whole, base, near) {
+  const low = whole < base ? Math.min(-1, Math.round(Math.log(whole / base) / Math.log(STEP))) : 0;
+  const high = Math.round(Math.log(near / base) / Math.log(STEP)) + CLOSER;
+  const now = Math.max(low, Math.min(high, level));
+  return { level: now, low, high, scale: now === low && low < 0 ? whole : base * STEP ** now };
+}
 
 // Everything in the room from back to front.
 export function drawOrder(catalog, state) {
@@ -91,7 +102,9 @@ export function createView(canvas, catalog, sprites, art) {
   const roofHeight = () => ((indoors(room) * CELL + 60) * art.roof.height) / art.roof.width;
   const world = () => ({ left: Math.min(LEFT, room.left * CELL - 84), top: Math.min((room.kitchen?.top ?? 0) * CELL - roofHeight() + 14, room.top * CELL - 34) - WALL, right: room.w * CELL + 84, bottom: room.d * CELL + 60 });
   let WORLD = world();
-  const cam = { x: 0, y: 0, scale: 1, out: false, free: false, ready: false, inset: 74, fit: false };
+  const cam = { x: 0, y: 0, scale: 1, free: false, ready: false, inset: 74, fit: false, level: 0, fitLevel: 0 };
+  // While zooming: the point on the screen that stays where it is.
+  let gliding = null;
   const flips = new Map();
   const wardrobe = createWardrobe(catalog, art);
   const pops = [];
@@ -401,13 +414,32 @@ export function createView(canvas, catalog, sprites, art) {
     canvas.height = Math.round(h * dpr);
   }
 
-  function limits() {
+  function zoomNow() {
     // With very many rooms below each other, the whole building would be too small to see anything.
     const whole = Math.max(LEAST, Math.min(size.w / (WORLD.right - WORLD.left), (size.h - 60) / Math.min(TALL, WORLD.bottom - WORLD.top)));
     const near = Math.max(1.1, Math.min(2, size.w / 420, size.h / 520));
     // While decorating, the room should fit between the top bar and the storeroom.
-    if (cam.fit) cam.scale = Math.min(near, Math.max(0.8, (size.h - cam.inset - 70) / (WALL + room.d * CELL + 14)));
-    else cam.scale = cam.out ? Math.min(whole, near) : near;
+    const base = cam.fit ? Math.min(near, Math.max(0.8, (size.h - cam.inset - 70) / (WALL + room.d * CELL + 14))) : near;
+    return zoomAt(cam.fit ? cam.fitLevel : cam.level, whole, base, near);
+  }
+
+  function rescale(dt, still) {
+    const { scale } = zoomNow();
+    if (!gliding || still || Math.abs(scale / cam.scale - 1) < 0.005) {
+      if (gliding) scaleTo(scale);
+      gliding = null;
+      cam.scale = scale;
+    } else scaleTo(cam.scale + (scale - cam.scale) * (1 - Math.exp(-dt * 12)));
+  }
+
+  function scaleTo(scale) {
+    const [x, y] = gliding;
+    cam.x += x / cam.scale - x / scale;
+    cam.y += y / cam.scale - y / scale;
+    cam.scale = scale;
+  }
+
+  function limits() {
     const keep = (value, low, high, view) => (high - low <= view ? (low + high - view) / 2 : Math.max(low, Math.min(high - view, value)));
     const [vw, vh] = [size.w / cam.scale, size.h / cam.scale];
     cam.x = keep(cam.x, WORLD.left, WORLD.right, vw);
@@ -934,6 +966,7 @@ export function createView(canvas, catalog, sprites, art) {
         room = catalog.room;
         WORLD = world();
       }
+      rescale(show.dt, show.still);
       limits();
       if (!cam.free) follow(show.target ?? [state.pip.x + 0.5, state.pip.y + 0.5], show.dt);
       limits();
@@ -1170,11 +1203,15 @@ export function createView(canvas, catalog, sprites, art) {
       cam.x -= dx / cam.scale;
       cam.y -= dy / cam.scale;
     },
-    zoom(out) {
-      const [x, y] = [cam.x + size.w / cam.scale / 2, cam.y + size.h / cam.scale / 2];
-      cam.out = out;
-      limits();
-      [cam.x, cam.y] = [x - size.w / cam.scale / 2, y - size.h / cam.scale / 2];
+    // One step closer (1) or further away (-1), towards a point on the screen or its middle.
+    zoom(step, at) {
+      cam[cam.fit ? 'fitLevel' : 'level'] = zoomNow().level + step;
+      // While the view follows Pip, Pip stays in the middle.
+      gliding = at && cam.free ? at : [size.w / 2, size.h / 2];
+    },
+    canZoom(step) {
+      const { level, low, high } = zoomNow();
+      return step > 0 ? level < high : level > low;
     },
     // Where on the screen something in the room is, from the left.
     toScreen: (x) => (x - cam.x) * cam.scale,

@@ -49,6 +49,8 @@ button:disabled { color: #9a8069; background: var(--soft); cursor: default; }
 .pill { display: flex; align-items: center; gap: 7px; min-height: 44px; padding: 4px 12px 7px; font-size: 16px; white-space: nowrap; }
 .pill img { height: 24px; }
 #ui > header .small { white-space: nowrap; }
+#zoom { display: flex; gap: 6px; }
+#ui #zoom button { min-width: 44px; padding: 0 0 3px; font-size: 22px; line-height: 1; }
 #coins { font-size: 19px; }
 #stock span { display: flex; align-items: center; gap: 5px; }
 #stock .short { color: var(--red); }
